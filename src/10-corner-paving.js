@@ -415,6 +415,28 @@ const westCampusPaving = [
     ],
     cars: [[-817.70,-500.01,.04],[-815.36,-499.89,.04],[-819.11,-489.63,1.52]],
   },
+  // 2410 Leon, covered drive aligned with the Leon Street curb cut.
+  { material: 'driveway',
+    outline: [
+      [-974.66,-368.15], [-957.00,-366.58], [-953.28,-366.43], [-951.15,-365.89],
+      [-951.56,-360.20], [-954.12,-359.65], [-957.10,-359.54], [-975.26,-361.25]
+    ],
+  },
+  // 2500 Leon, paved path from 25th to the sheltered stair.
+  { material: 'concrete',
+    outline: [
+      [-970.87,-391.66], [-968.73,-391.55], [-968.55,-395.58],
+      [-970.69,-395.74]
+    ],
+  },
+  // 2417 Leon, frontage apron and the paved approach along the north wall.
+  { material: 'concrete',
+    outline: [
+      [-934.58,-358.07], [-935.25,-363.02], [-934.78,-366.84], [-931.93,-369.12],
+      [-926.19,-368.72], [-919.16,-367.87], [-918.96,-366.49], [-929.73,-366.67],
+      [-930.43,-356.90], [-933.01,-356.53]
+    ],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -429,7 +451,8 @@ function westCampusPavedAt(x,z) {
   const robbins = x >= -966 && x <= -929 && z >= 192 && z <= 223;
   const kappa = x >= -864 && x <= -790 && z >= -606 && z <= -544;
   const sanGabriel = x >= -824 && x <= -793 && z >= -517 && z <= -482;
-  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel) return false;
+  const leon = x >= -976 && x <= -918 && z >= -396 && z <= -356;
+  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }

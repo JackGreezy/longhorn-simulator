@@ -115,6 +115,13 @@ const sanGabrielPlaceGround=[
  [[-821.23,-515.54],[-822.07,-504.2],[-815.8,-503.74],[-815.8,-515.14]],
  [[-807.38,-483.73],[-799.17,-483.12],[-798.9,-486.66],[-799.69,-486.72],[-799.68,-486.85],[-807.14,-486.85]]
 ];
+const leon2410Posts=[
+ [-973.35,-369.88],[-968.27,-369.35],[-963.25,-368.88],[-957.94,-368.43],
+ [-974.03,-361.16],[-969.13,-360.72],[-964.13,-360.30],[-958.58,-359.71],
+ [-969.2,-365.42],[-964.26,-364.94],[-959.12,-364.43]
+];
+const leon2410=blds.find(b=>b.name==='2410 Leon Street Apartments');
+if(leon2410)leon2410.undercroftPosts=leon2410Posts;
 for(const b of blds)if(b.kind==='open-carport'){
  const ring=b.poly;
  let start=0,length=0;
@@ -142,8 +149,9 @@ const CS=16,segs=new Map();
 const addSeg=(a,b)=>{const i0=Math.floor((Math.min(a[0],b[0])-1)/CS),i1=Math.floor((Math.max(a[0],b[0])+1)/CS),j0=Math.floor((Math.min(a[1],b[1])-1)/CS),j1=Math.floor((Math.max(a[1],b[1])+1)/CS);
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*4096+j;(segs.get(k)||segs.set(k,[]).get(k)).push([a[0],a[1],b[0],b[1]])}};
 for(const b of blds){
- const rings=b.openRoofPosts
-  ? b.openRoofPosts.map(([x,z])=>{
+ const posts=b.openRoofPosts||b.undercroftPosts;
+ const rings=posts
+  ? posts.map(([x,z])=>{
      const d=OPEN_ROOF_POST_HALF;
      return [[x-d,z-d],[x+d,z-d],[x+d,z+d],[x-d,z+d]];
    })
