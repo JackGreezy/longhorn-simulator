@@ -108,6 +108,7 @@ A('rec','Anna Hiss Gymnasium','AHG','','Historic gym used for classes and recrea
 A('rec','Lee and Joe Jamail Texas Swimming Center','TSC','','Competition pool for the swim team and events. Public and student swim times are on the official pages.','https://texassports.com/',{u:1,t:'pool swimming'});
 A('rec','Texas Rec Sports (programs and intramurals)',null,'','Intramurals, sport clubs, group fitness and outdoor trips. Sign up on the official site.','https://www.utrecsports.org/',{t:'intramural club sports fitness'});
 /* ---- Sports venues ---- */
+A('sports','Caven Lacrosse and Sports Center at Clark Field','xz','South of Jester Circle','UT RecSports facility with a synthetic multi-use field and a 444-yard jogging loop. The track bends around the field near Waller Creek.','',{xz:[463.5,533.5],t:'running track lacrosse jogging'});
 A('sports','Darrell K Royal–Texas Memorial Stadium','DKR','','Football stadium. Tickets and gameday info are on the athletics site.','https://texassports.com/',{t:'football stadium dkr'});
 A('sports','Moody Center','MOODY','','Arena for basketball and concerts. Tickets through the official site.','https://moodycenteratx.com/',{t:'basketball arena concerts'});
 A('sports','UFCU Disch-Falk Field','xz','East side of campus','Baseball stadium.','https://texassports.com/',{xz:[1147,783],u:1,t:'baseball'});

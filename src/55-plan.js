@@ -259,6 +259,7 @@ function drawPlan(){const cl=plan.items.filter(i=>i.type==='Class'),ac=plan.item
   on('f-pin',()=>{
     pend=grab();
     $('plan').hidden=true;
+    $('bigdir').hidden=true;
     $('maph').textContent='Click the spot to drop a pin';
     pickMode=p=>{if(p){pend.pin=p;pend.locText=''}$('plan').hidden=false;drawPlan()};
     view.x=-200;view.z=0;view.s=.8;

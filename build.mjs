@@ -1,6 +1,7 @@
 // Bundles src/*.js into dist/: web build, single-file build, and a wrapper-less page for artifact hosting.
 import{readFileSync as r,writeFileSync as w,mkdirSync,readdirSync,cpSync}from'node:fs';
 import{createHash}from'node:crypto';
+import {buildDirectory} from './build-directory.mjs';
 mkdirSync('dist',{recursive:true});
 const guideSteps=['classes','activities','routes','utrp-source','hornslink-source'];
 const inlineGuide=Object.fromEntries(guideSteps.map(step=>[
@@ -60,3 +61,5 @@ w('dist/favicon.ico',r('brand/favicon.ico'));
 w('dist/campus.json',r('campus.json'));
 for(const f of['mask.webp','mask-preview.webp','tone.jpg','rooms.json','weather.json'])w('dist/'+f,r(f));
 w('dist/passing-period-standalone.html',doc(inlineLogo(h).replace('/*CAMPUS_INLINE*/',()=>'window.GROUND="data:image/webp;base64,'+r('mask.webp').toString('base64')+'";window.TONE="data:image/jpeg;base64,'+r('tone.jpg').toString('base64')+'";window.WXDATA='+r('weather.json','utf8')+';window.ROOMDATA='+r('rooms.json','utf8').replace(/</g,'\\u003c')+';window.CAMPUS='+r('campus.json','utf8').replace(/</g,'\\u003c'))));
+
+console.log('Built '+buildDirectory()+' campus directory pages.');

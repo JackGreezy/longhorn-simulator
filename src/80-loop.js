@@ -14,7 +14,7 @@ cv.addEventListener('pointermove',e=>{if(stick&&e.pointerId===stick.id){let dx=(
   if(document.pointerLockElement===cv){look(e.movementX,e.movementY);return}if(drag&&e.pointerId===drag.id){look((e.clientX-drag.x)*1.6,(e.clientY-drag.y)*1.6);drag.x=e.clientX;drag.y=e.clientY}});
 const up=e=>{if(stick&&e.pointerId===stick.id){stick=null;sv=[0,0];$('stick').hidden=true}if(drag&&e.pointerId===drag.id){const d=drag;drag=null;if(e.type==='pointerup'&&mode==='play'&&!ins&&performance.now()-d.t<350&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6){const k=pickBuilding(e.clientX,e.clientY);if(k)openRooms(k)}}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function look(x,y){camYaw+=x*.0028*SET.c.sens;camPitch=clamp(camPitch+y*.002*SET.c.sens*(SET.c.invY?-1:1),-1.25,camView==='first'?1.2:1.1);lastLook=time}
-function openMap(){if(mode!=='play')return;mode='map';release();$('maph').textContent='Tap anywhere to drop a pin';view.x=outP().x;view.z=outP().z;view.s=1.4;bigMap();pinCard();$('big').hidden=false;$('bigx').focus()}function closeMap(){$('big').hidden=true;if(pickMode){const f=pickMode;pickMode=null;f(null);return}if(mode==='map')mode='play'}
+function openMap(){if(mode!=='play')return;mode='map';release();$('bigdir').hidden=false;$('maph').textContent='Tap anywhere to drop a pin';view.x=outP().x;view.z=outP().z;view.s=1.4;bigMap();pinCard();$('big').hidden=false;$('bigx').focus()}function closeMap(){$('big').hidden=true;if(pickMode){const f=pickMode;pickMode=null;f(null);return}if(mode==='map')mode='play'}
 $('mini').onclick=$('bmap').onclick=openMap;$('bigx').onclick=closeMap;$('bpause').onclick=pause;
 $('bsnd').onclick=()=>{snd=!snd;store.set('snd',snd);$('bsnd').setAttribute('aria-pressed',snd);$('wave').style.display=snd?'':'none'};$('wave').style.display=snd?'':'none';
 $('start').onclick=begin;$('wander').onclick=wander;$('myweek').onclick=()=>openPlan();$('prompt').onclick=()=>act?act[1]():useScooter();$('bfast').onclick=()=>fastBtn(5);$('bfast2').onclick=()=>fastBtn(2);$('bfly').onclick=()=>flyBtn();$('bjump').onclick=jump;$('bjump').hidden=!touch||MOB;
@@ -94,6 +94,8 @@ ren.setAnimationLoop(t=>{
     tick(dt);
     firstFrame=false;
     loading?.ready();
+    const directoryPlace=new URLSearchParams(location.search).get('place');
+    if(directoryPlace)openDirectory('all',directoryPlace);
     if(terrainPreview){
       // Let the cover paint and accept input before downloading and uploading the large texture.
       setTimeout(()=>{

@@ -11,7 +11,7 @@ const output = resolve(process.argv[2]);
 const staging = await mkdtemp(join(tmpdir(), 'passing-period-build-'));
 
 try {
-  for (const name of ['build.mjs', 'index.html', 'loading.js', 'src', 'vendor', 'guide-images', 'brand', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'rooms.json', 'weather.json']) {
+  for (const name of ['build.mjs', 'build-directory.mjs', 'index.html', 'loading.js', 'src', 'vendor', 'guide-images', 'brand', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'rooms.json', 'weather.json']) {
     await cp(join(root, name), join(staging, name), { recursive: true });
   }
   execFileSync(process.execPath, ['build.mjs'], { cwd: staging });
@@ -28,7 +28,7 @@ try {
   const [webBundle] = (await readFile(join(dist, 'index.html'), 'utf8')).match(/game\.[0-9a-f]{16}\.js/) || [];
   if (!webBundle) throw new Error('Missing versioned game bundle.');
   await mkdir(output);
-  for (const name of ['index.html', 'game.js', webBundle, 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'weather.json']) {
+  for (const name of ['index.html', 'game.js', webBundle, 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'weather.json', 'directory', 'sitemap.xml', 'robots.txt']) {
     await cp(join(dist, name), join(output, name), { recursive: true });
   }
   await writeFile(join(output, 'rooms.json'), JSON.stringify(archive));

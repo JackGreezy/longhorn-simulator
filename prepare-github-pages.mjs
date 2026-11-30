@@ -11,7 +11,7 @@ const output = 'pages-dist';
 const [webBundle] = (await readFile('dist/index.html', 'utf8')).match(/game\.[0-9a-f]{16}\.js/) || [];
 if (!webBundle) throw new Error('Missing versioned game bundle.');
 await mkdir(output, { recursive: true });
-for (const name of ['index.html', 'game.js', webBundle, 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'rooms.json', 'weather.json']) {
+for (const name of ['index.html', 'game.js', webBundle, 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'rooms.json', 'weather.json', 'directory', 'sitemap.xml', 'robots.txt']) {
   await cp('dist/' + name, output + '/' + name, { recursive: true });
 }
 await writeFile(output + '/.nojekyll', '');
