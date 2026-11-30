@@ -2957,6 +2957,45 @@ def site_grade(records, outline):
     return round(min(heights) - .6, 1), round(median(heights), 1)
 
 
+
+def correct_historic_nueces_frontages(records):
+    sites = [
+        ("Nueces Mosque", (-476.4, 320.0), (-461.72, 324.09), (-464.9, 324.0),
+         "#ded0a0", "#5a5c59"),
+        ("Nueces Mosque, 1906 Nueces", (-482.6, 334.7), (-462.8, 336.4), (-466.9, 336.4),
+         "#e3ce93", "#5b5d59"),
+        ("Gerhard-Schoch House", (-443.4, -38.0), (-431.75, -36.62), (-435.35, -36.85),
+         "#beaa86", "#64616a"),
+    ]
+    new_nodes = {
+        ((-462.8, 336.4), (-455.38, 251.85)): (-461.72, 324.09),
+        ((-435.2, 12.9), (-430.8, -50.2)): (-431.75, -36.62),
+    }
+    for (start, end), node in new_nodes.items():
+        for row in records:
+            if row[:2] != ["r", "f"]:
+                continue
+            nodes = list(zip(row[3][::2], row[3][1::2]))
+            if start in nodes and end in nodes:
+                i, j = nodes.index(start), nodes.index(end)
+                if node not in nodes[min(i, j)+1:max(i, j)]:
+                    if abs(i-j) != 1:
+                        raise ValueError(f"Unexpected sidewalk subdivision at {node}")
+                    row[3][2*max(i, j):2*max(i, j)] = node
+                break
+        else:
+            raise ValueError(f"Missing Nueces sidewalk at {node}")
+    for name, center, node, entry, wall, roof in sites:
+        building, = [row for row in records if row[0] == "b"
+                     and survey.building_polygon(row).covers(Point(center))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13], building[14] = wall, roof, list(entry)
+        spur = ["r", "f", 1.45, list(node + entry), ""]
+        if spur not in records:
+            records.append(spur)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campus", type=Path)
@@ -3032,6 +3071,7 @@ def main():
     detail_yugo_ruckus(records)
     detail_lower_west_campus_towers(records)
     connect_tower_entrances(records)
+    correct_historic_nueces_frontages(records)
     connect_west_campus_civic_buildings(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)

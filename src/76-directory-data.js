@@ -138,7 +138,9 @@ A('shops','CVS Pharmacy','p:CVS Pharmacy','Near campus','Pharmacy and convenienc
 A('shops','Quarters Market','p:Quarters Market','West Campus','Convenience market in West Campus.','',{u:1,t:'groceries convenience'});
 A('shops','Rio Mart','p:Rio Mart','West Campus','Convenience store in West Campus.','',{u:1,t:'groceries convenience'});
 A('shops','Clown Dog Bikes','p:Clown Dog Bikes','North of campus','Bicycle shop for repairs and sales.','',{u:1,t:'bike repair bicycle'});
+A('arts','Gerhard-Schoch House','Gerhard-Schoch House','2212 Nueces St','Austin historic landmark with a two-story porch and a projecting front gable. View the house from Nueces Street.','https://services.austintexas.gov/edims/document.cfm?id=339118',{t:'historic landmark architecture'});
 /* ---- Faith ---- */
+A('faith','Nueces Mosque','Nueces Mosque, 1906 Nueces','1906 Nueces St','The Nueces Street site occupies two converted houses. Check the mosque website for current prayer locations and reconstruction updates.','https://www.nuecesmosque.com/',{t:'masjid muslim prayer islam'});
 A('faith','Religious and spiritual life',null,'','Many campus ministries and congregations are mapped near campus (listed below). The Dean of Students lists registered faith-based student organizations.','https://deanofstudents.utexas.edu/',{u:1,t:'church mosque temple hillel chaplain'});
 /* ---- Transit, bikes, parking ---- */
 A('transit','UT Shuttle','xz','Routes across campus','Free campus shuttle routes. Check the official page for current routes, stops and live bus times.','https://shuttle.utexas.edu/',{xz:[-228,-15],u:1,t:'bus shuttle campus'});

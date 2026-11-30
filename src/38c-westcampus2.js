@@ -63,7 +63,6 @@ const tower=(G,F,s,d,wd,hTop,o)=>{const c=WP(F,s,d+wd/2,0);if(![[-1,-1],[1,-1],[
   const fr=[mkF(c[0]+F.nx*wd/2,c[2]+F.nz*wd/2,F.nx,F.nz,wd),mkF(c[0]+F.ux*wd/2,c[2]+F.uz*wd/2,F.ux,F.uz,wd),mkF(c[0]-F.ux*wd/2,c[2]-F.uz*wd/2,-F.ux,-F.uz,wd),mkF(c[0]-F.nx*wd/2,c[2]-F.nz*wd/2,-F.nx,-F.nz,wd)];
   for(const f of fr){f.g=F.g;const yb=hTop-4.2;farc(G,f,0,yb,1.5,3.1,.06,GLASS);farc(G,f,0,yb+.25,2,3.4,.03,o.trim);if(o.low)farc(G,f,0,F.g+3,.9,2.4,.06,GLASS)}
   ppyr(G,c[0],hTop,c[2],wd/2+.3,o.sp,F.rot,C(o.roof));return true};
-const dome=(G,x,y,z,r,col,n=12,m=6)=>{const c=C(col);for(let j=0;j<m;j++){const a0=j/m*Math.PI/2,a1=(j+1)/m*Math.PI/2;for(let i=0;i<n;i++){const t0=i/n*TAU,t1=(i+1)/n*TAU,P=(a,t)=>[x+Math.cos(t)*Math.cos(a)*r,y+Math.sin(a)*r,z+Math.sin(t)*Math.cos(a)*r];const A=P(a0,t0),B=P(a0,t1),D=P(a1,t1),E2=P(a1,t0);quadH(G,A,B,D,E2,c,Math.cos((t0+t1)/2),Math.sin((a0+a1)/2),Math.sin((t0+t1)/2))}}};
 
 /* ---- the 38b rose windows on the three churches I redo are replaced by mine ---- */
 const REDO=/^(University Christian Church|University United Methodist Church|Saint Austin Catholic Church)$/;
@@ -129,10 +128,6 @@ const CH=[
  /* Church of Scientology of Austin, Guadalupe: 1970s building, reopened 2024 after a renovation: pale cladding, glass entry box (plain lettering only) */
  [/^Church of Scientology of Austin$/,[1,0],(G,b,E,F)=>{if(fok(F,0,3.6)){const g=F.g;fb(G,F,0,1.5,g-.2,7,5.4,3,'#cfcac0');fq(G,F,-2.9,2.9,g+.3,g+4.7,3.02,GLASS);fb(G,F,0,2.2,g+5.4,10,.4,4.4,'#e0dbcf');for(const s of[-1.4,1.4]){const p=WP(F,s,4.1,g);cyl(G,p[0],g,p[2],.12,.12,5.4,C('#8a8f92'),6)}steps(G,F,6,2.9)}
    for(let k=-3;k<=3;k++){if(F.L<18)break;if(k===0)continue;fb(G,F,k*2.6,.3,F.g,.35,wallH(b,F),.6,'#d4cfc3')}}],
- /* Nueces Mosque (Islamic center), Nueces: no source on form; small dome and a short minaret */
- [/^Nueces Mosque$/,null,(G,b,E,F)=>{let mx=0,mz=0;for(const p of b.poly){mx+=p[0];mz+=p[1]}mx/=b.poly.length;mz/=b.poly.length;if(insideP(b.poly,mx,mz)&&insideP(b.poly,mx+2.6,mz)&&insideP(b.poly,mx-2.6,mz)&&insideP(b.poly,mx,mz+2.6)&&insideP(b.poly,mx,mz-2.6)){cyl(G,mx,b.roof,mz,2.3,2.3,.9,C('#e9e3d3'),12);dome(G,mx,b.roof+.9,mz,2.2,'#e9e3d3')}
-   const cn=b.poly.map(p=>[p,(p[0]+p[1]*.3)]).sort((a,c)=>c[1]-a[1]).find(q=>{const p=q[0],ux=mx-p[0],uz=mz-p[1],l=Math.hypot(ux,uz)||1,x=p[0]+ux/l*1.5,z=p[1]+uz/l*1.5;return insideP(b.poly,x,z)&&insideP(b.poly,x+.9,z)&&insideP(b.poly,x-.9,z)&&insideP(b.poly,x,z+.9)&&insideP(b.poly,x,z-.9)});
-   if(cn){const p=cn[0],ux=mx-p[0],uz=mz-p[1],l=Math.hypot(ux,uz)||1,x=p[0]+ux/l*1.5,z=p[1]+uz/l*1.5,y=b.roof;box(G,x,y,z,1.3,7.4,1.3,C('#efe9dc'));box(G,x,y+5.2,z,2,.35,2,C('#d9d3c0'));box(G,x,y+7.4,z,1.6,.3,1.6,C('#d9d3c0'));ppyr(G,x,y+7.7,z,.7,2.4,0,C('#3e7a66'))}}],
  /* University Avenue Church of Christ: plain brick meeting house with a columned porch (guess) */
  [/^University Avenue Church of Christ$/,null,(G,b,E,F)=>{const R=rectFit(b.poly,Math.atan2(F.nz,F.nx));if(R)gable(G,R,b.roof,Math.min(4.5,R.hw*.45),'#7a746c','#a45a40');portico(G,F,{w:9,H:5.4,n:4,col:'#f4f0e6',ped:1.6,d:3})}],
  /* LDS institute, San Antonio: low brick building with a small white steeple (guess) */

@@ -824,6 +824,9 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'nuecesMosque',re:/^Nueces Mosque$/,sign:{t:'NUECES MOSQUE',c:'#f5edda'}},
+ {k:'nueces1906',re:/^Nueces Mosque, 1906 Nueces$/},
+ {k:'gerhardSchoch',re:/^Gerhard-Schoch House$/},
  {k:'superCoop',re:/^College Houses Super Co-op$/,sign:{t:'COLLEGE HOUSES',c:'#e8e6da'}},
  {k:'vanderbilt',re:/^Vanderbilt Condominiums$/,sign:{t:'VANDERBILT',c:'#f1e2c6'}},
  {k:'overlook',re:/^Overlook Condominiums$/},
@@ -6034,7 +6037,143 @@ function overlookCondos(b){
  return true;
 }
 
+function nuecesMosqueHouses(b,s){
+ const G=gOf(GA,b.cx,b.cz),outline=b.poly;
+ const edges=edgesOf(outline,(x,z)=>insideP(outline,x,z));
+ const north=s.k==='nuecesMosque',wall=north?'#e0d3a8':'#e5cd89',trim='#d6af58',roof='#565955';
+ const street=edges.filter(e=>e.nx>.85&&(north?e.mz<321:e.mz>331));
+ const front=street.sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const grade=Y(...b.entrance),floor=grade+(north?.55:.24),eave=floor+2.66;
+ const part=(e,u,y,d,w,h,t,col)=>midrisePart(G,e,u,y,d,w,h,t,col);
+ fillUp(G,[outline],eave-.09,CO('#777874'));
+ for(const e of edges){
+  strip(G,e,b.base,floor,1,'flat','#a5a08b',0,undefined,.002);
+  strip(G,e,floor,eave,1,'saladoLaps',wall,64,undefined,.003);
+  part(e,e.L/2,eave-.15,.038,e.L,.13,.105,trim);
+  if(e.L<3)continue;
+  const count=Math.max(1,Math.round(e.L/(e===front?2.25:4.15)));
+  for(let i=0;i<count;i++){
+   const u=e.L*(i+.5)/count;
+   if(north&&e.nx>.85&&e.mz>=321)continue;
+   if(!north&&e===front&&i===0)continue;
+   historicSash(G,e,u,floor+.58,.045,.71,1.33,2,2,trim,'#526365');
+  }
+ }
+ const u=front.L*.5;
+ if(north){
+  const back=-Math.max(...outline.map(([x,z])=>-((x-front.ax)*front.nx+(z-front.az)*front.nz)));
+  historicRoof(G,front,-.27,front.L+.19,.28,back-.1,eave,b.roof,0,[roof,roof,wall]);
+  historicRoof(G,front,front.L+.19,front.L+5.65,-1.72,back+.25,eave-.07,b.roof-.57,0,[roof,roof,wall]);
+  part(front,u,eave+.38,.31,3.29,.68,.15,'#5375a2');
+  s._sign=sign(front,u,eave+.71,.39,s.sign.i,s.sign.c,.395);
+
+  // The low roof shelters a separate porch and blue entry steps beside the signed gable.
+  const near=front.L+.25,far=front.L+5.89,mid=(near+far)/2;
+  part(front,mid,floor-.18,.07,far-near,.18,2.9,'#a39b80');
+  part(front,mid,eave-.12,.22,far-near+.23,.23,3.4,'#a08049');
+  for(const post of [near+.27,far-.28])
+   part(front,post,floor,1.34,.20,eave-floor-.14,.21,trim);
+  part(front,near+1.60,floor+.82,1.33,2.45,.08,.09,trim);
+  for(let i=0;i<13;i++)part(front,near+.41+i*.19,floor+.04,1.33,.040,.78,.041,'#dcc99c');
+  for(let i=0;i<3;i++)part(front,far-.89,grade,1.60-i*.29,1.53,(i+1)*(floor-grade)/3,.31,'#496b88');
+
+  // The sidewalk gate aligns with the porch rather than the forward gable.
+  for(let i=0;i<46;i++){
+   const pos=-.33+i*.198;
+   if(pos>far-1.63)continue;
+   const [x,,z]=PT(front,pos,0,2.28),y=Y(x,z);
+   part(front,pos,y,2.28,.181,1.11,.067,'#dacfaa');
+  }
+ }else{
+  // The southern house has a street-side pitched roof and a lower rear addition.
+  const gable=edgesOf([[-468.46,331.79],[-469.17,342.40],[-476.57,341.88],[-475.87,331.28]],
+   (x,z)=>insideP(outline,x,z)).find(e=>e.nx>.85&&e.L>10);
+  if(gable)surveyedRoof(G,[[-468.46,331.79],[-469.17,342.40],[-476.57,341.88],[-475.87,331.28]],
+   gable,eave,b.roof,'side',roof);
+  const door=street.find(e=>e.mz>336&&e.mz<338);
+  if(door){
+   const p=.82;
+   part(door,p,floor,.047,1.06,2.01,.12,'#9b743b');
+   part(door,p,floor+.04,.126,.81,1.92,.055,'#655e47');
+   part(door,p,floor-.16,.75,1.27,.17,1.34,'#849295');
+  }
+ }
+ return true;
+}
+
+function gerhardSchochHouse(b){
+ const G=gOf(GA,b.cx,b.cz),outline=b.poly,edges=edgesOf(outline,(x,z)=>insideP(outline,x,z));
+ const front=edges.find(e=>e.nx>.85&&e.L>11);
+ if(!front)return false;
+ const grade=Y(...b.entrance),floor=grade+.63,upper=floor+3.05,eave=upper+2.88;
+ const brick='#c9b18a',trim='#e9deca',red='#7d4940',roof='#5c5b65';
+ const part=(e,u,y,d,w,h,t,col)=>midrisePart(G,e,u,y,d,w,h,t,col);
+ const drawBrick=(e,y0,y1,d)=>strip(G,e,y0,y1,1,'wedgewoodBrick','#e3d8bb',64,undefined,d);
+ for(const e of edges){
+  if(e===front)continue;
+  drawBrick(e,b.base,eave,.014);
+  if(e.L<3.1)continue;
+  const count=Math.max(1,Math.round(e.L/3.5));
+  for(let i=0;i<count;i++)for(const y of [floor+.57,upper+.54])
+   historicSash(G,e,e.L*(i+.5)/count,y,.07,.73,1.63,2,2,red,'#3d4749');
+ }
+ const bay=4.9;
+ const section=(from,to,d)=>{
+  const [ax,,az]=PT(front,from,0,d);
+  return {...front,ax,az,L:to-from};
+ };
+ drawBrick(section(0,bay,.19),b.base,eave,.013);
+ drawBrick(section(bay,front.L,-1.25),b.base,eave,.013);
+ part(front,bay+.02,b.base,-.59,.20,eave-b.base,1.35,brick);
+ for(const y of [floor,upper]){
+  for(const u of [1.34,3.25])historicSash(G,front,u,y+.44,.26,.79,1.79,2,2,red,'#3e5254');
+  for(const u of [bay+3.57,bay+6.21])historicSash(G,front,u,y+.35,-1.21,.69,1.72,2,2,red,'#3d4847');
+  part(front,bay+1.47,y,-1.18,1.25,2.12,.15,red);
+  historicSash(G,front,bay+1.47,y+.69,-1.073,.64,1.11,2,1,trim,'#536262');
+  part(front,(bay+front.L)/2,y-.15,-.46,front.L-bay,.16,1.68,'#968a76');
+  {
+   const d=.36,posts=[bay+.19,bay+2.63,bay+5.09,front.L-.17];
+   part(front,(bay+front.L)/2,y+2.61,d,front.L-bay,.27,.20,trim);
+   for(const u of posts){
+    part(front,u,y,d,.135,2.61,.145,trim);
+    part(front,u,y+2.36,d,.23,.23,.21,trim);
+   }
+   for(let i=0;i<posts.length-1;i++){
+    const a=posts[i]+.12,c=posts[i+1]-.12;
+    if(y===floor&&i===0)continue;
+    part(front,(a+c)/2,y+.78,d,c-a,.068,.077,trim);
+    for(const pair of [[a,c],[c,a]]){
+     qf(G,PT(front,pair[0],y+.08,d),PT(front,pair[1],y+.75,d),
+      PT(front,pair[1],y+.818,d),PT(front,pair[0],y+.15,d),[front.nx,0,front.nz],CO(trim));
+    }
+   }
+  }
+ }
+ const entry=bay+1.47;
+ for(let i=0;i<4;i++)part(front,entry,grade,.92-i*.28,1.36,(i+1)*(floor-grade)/4,.32,'#a4998b');
+ const pitch=[roof,roof,'#855354'];
+ const depth=Math.max(...outline.map(([x,z])=>-((x-front.ax)*front.nx+(z-front.az)*front.nz)));
+ fillUp(G,[outline],eave-.011,CO(roof));
+ surveyedRoof(G,outline,front,eave,b.roof-.49,'hip',roof);
+ historicRoof(G,front,-.16,bay+.32,.66,-depth*.61,eave,b.roof,0,pitch);
+
+ // Low brick piers and iron pickets frame the sidewalk gate.
+ const fenceY=grade-.03;
+ for(const u of [.10,3.77,bay+.45,bay+2.73,front.L-.20])
+  part(front,u,fenceY,2.35,.40,1.47,.41,brick);
+ for(let u=.26;u<front.L-.22;u+=.22){
+  if(Math.abs(u-entry)<.68)continue;
+  part(front,u,fenceY,2.38,.039,1.26,.039,'#414f50');
+ }
+ for(const [a,c] of [[.10,entry-.70],[entry+.70,front.L-.20]])
+  part(front,(a+c)/2,fenceY+.94,2.38,c-a,.055,.061,'#414f50');
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='nuecesMosque'||s.k==='nueces1906')return nuecesMosqueHouses(b,s);
+ if(s.k==='gerhardSchoch')return gerhardSchochHouse(b);
  if(s.k==='superCoop')return superCoop(b,s);
  if(s.k==='vanderbilt')return vanderbiltCondos(b,s);
  if(s.k==='overlook')return overlookCondos(b);

@@ -289,7 +289,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 718885,-525.7,-343.3,289.7,701 W 25TH ST,,lidar,0.898,#bdb9bb,West Campus,unreviewed,,
 485821,-399.3,-1110.2,289.6,620 W 29TH ST,,austin-2023,0.998,,West 29th corridor,storefront-photo,Friendly Rio Market,https://alcalde.texasexes.org/2024/02/west-campus-market-provides-venue-and-music-community
 486446,-289.1,-384.6,287.7,,,austin-2023,0.997,#7b797c,West Campus,unreviewed,,
-567165,-482.6,334.7,287.7,1906 1/2 NUECES ST | 1906 NUECES ST,,lidar,0.822,#5c5b5f,West Campus,unreviewed,,
+567165,-482.6,334.7,287.7,1906 1/2 NUECES ST | 1906 NUECES ST,"Nueces Mosque, 1906 Nueces",lidar,0.822,#5b5d59,West Campus,partial-photo,"Nueces Mosque, 1908 and 1906 Nueces",https://services.austintexas.gov/edims/document.cfm?id=478026 | https://services.austintexas.gov/edims/document.cfm?id=295294#page=4 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.nuecesmosque.com/
 1329362,-1000.0,-121.9,287.6,2220 LEON ST,,lidar,0.897,#dddbd4,West Campus,unreviewed,,
 512707,-752.4,130.0,287.3,906 W 21ST ST,,lidar,0.891,#696667,West Campus,unreviewed,,
 484377,-490.7,-100.3,286.3,2303 1/2 RIO GRANDE ST | 2303 RIO GRANDE ST,Kuehne–Moore House,lidar,0.894,#81858b,West Campus,street-photo,"Kuehne–Moore House, 2303 Rio Grande",https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1197 | https://services.austintexas.gov/edims/document.cfm?id=79734 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -331,7 +331,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 508247,-580.6,66.2,253.6,704 W 22ND ST,704 West 22nd Street,lidar,0.843,#5c5352,West Campus,partial-photo,704 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=13 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 258489,-1109.3,22.1,252.7,1114 W 22ND ST,1114 West 22nd Street,lidar,0.881,#707275,West Campus,street-photo,1114 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=32 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 487825,-487.4,-134.4,251.3,2307 RIO GRANDE ST,,lidar,0.898,#787370,West Campus,street-photo,Gatlin House and detached rear apartment,https://services.austintexas.gov/edims/document.cfm?id=484157 | https://services.austintexas.gov/edims/document.cfm?id=484546 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-634062,-476.4,320.0,251.1,,Nueces Mosque,lidar,0.88,#6e6a67,West Campus,unreviewed,,
+634062,-476.4,320.0,251.1,,Nueces Mosque,lidar,0.88,#5a5c59,West Campus,street-photo,"Nueces Mosque, 1908 and 1906 Nueces",https://services.austintexas.gov/edims/document.cfm?id=478026 | https://services.austintexas.gov/edims/document.cfm?id=295294#page=4 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.nuecesmosque.com/
 158970,-1166.5,-86.7,249.4,1204 W 22ND HALF ST,,lidar,0.894,#545357,West Campus,unreviewed,,
 501980,-674.5,-940.6,249.0,,,austin-2023,0.997,#85868a,West Campus,unreviewed,,
 549297,-893.9,-298.6,249.0,,,lidar,0.854,,West Campus,unreviewed,,
@@ -368,7 +368,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 625285,-426.9,300.0,223.2,1909 NUECES ST,,lidar,0.889,#5d5358,West Campus,unreviewed,,
 587600,-795.6,-1242.6,222.8,2847 SHOAL CREST AVE,2847 Shoal Crest Avenue,austin-2023,0.997,#726d6e,West Campus,partial-photo,2847 Shoal Crest,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1389 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 567551,-431.5,-788.7,222.6,2717 RIO GRANDE ST,2717 Rio Grande Street,austin-2023,0.998,#565151,West Campus,street-photo,2717 Rio Grande,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1212 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-676294,-445.3,-38.5,220.0,2212 1/2 NUECES ST | 2212 NUECES ST | 601 1/2 W 23RD ST,,lidar,0.783,,West Campus,unreviewed,,
+676294,-445.3,-38.5,220.0,2212 1/2 NUECES ST | 2212 NUECES ST | 601 1/2 W 23RD ST,Gerhard-Schoch House,lidar,0.783,#64616a,West Campus,street-photo,"Gerhard-Schoch House, 2212 Nueces",https://commons.wikimedia.org/wiki/File:Gerhard_Schoch_House_Austin_Texas_2026.jpg | https://services.austintexas.gov/edims/document.cfm?id=339118#page=3 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 25038,-1184.9,-84.2,218.6,1206 W 22ND HALF ST,,lidar,0.885,#4c4846,West Campus,unreviewed,,
 718298,-521.0,-947.1,217.4,2813 SALADO ST,2813 Salado Street,austin-2023,0.998,#4a3f3e,West Campus,street-photo,2813 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1280 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 589672,-850.0,-1119.8,216.9,2832 SHOAL CREST AVE,,austin-2023,0.999,#626565,West Campus,unreviewed,,
