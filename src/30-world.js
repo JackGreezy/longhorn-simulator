@@ -191,7 +191,8 @@ for(let i=0;i<blds.length;i++){
   if(i%96===0&&loading?.frameDue())await loading.phase(54+7*i/blds.length,'Building campus and terrain…');
   const b=blds[i];if(b.kind==='guad-2828-retail')continue;if(Z1>1400&&/^(Texas State Capitol|Capitol Exten)/.test(b.name))continue;if(b.code==='DKR'||b.code==='MOODY'||b.code==='GRE'||b.name==='The Diner at Victory Lap'||/^Saint Austin Catholic (School|Church)$/.test(b.name)||WCN_PTS.some(p=>insideP(b.poly,p[0],p[1]))||(b.name&&WCS_NAMES.test(b.name))||(b.house&&b.gname&&GREEK_NEW.has(b.gname))||(!b.code&&RAMPS.some(p=>Math.hypot(p[0]-b.cx,p[1]-b.cz)<10)&&areaOf(b.poly)<500))continue;
   const metalRoof=b.kind==='metal-outbuilding',outbuilding=metalRoof||b.kind==='outbuilding';
-  const plainWalls=outbuilding||b.kind==='ino-restaurant'||b.kind==='guad-retail';
+  const saloon=b.name==='Mockingbird Saloon';
+  const plainWalls=saloon||outbuilding||b.kind==='ino-restaurant'||b.kind==='guad-retail';
   const st=plainWalls?'r':styleOf(b),Q=S[st];b.st=st;
   let tint=plainWalls?C(b.col):WH;if(['stucco','apt','tan','redbrick','hirise'].includes(st)&&!b.code)tint=C('#ffffff').lerp(C(b.col),.28).multiplyScalar(1.08);
   if(b.name==='Chabad House')tint=C('#f0d6a9');
@@ -201,14 +202,14 @@ for(let i=0;i<blds.length;i++){
     b.name==='Orange Tree Condominiums'?(x,z)=>Math.floor((x+z)/9)%3===0?'orangeTreeStone':'orangeTree':null)}
   if(!Q0&&Q?.base&&top>yb+1){const o=inset(b.poly,-.22);if(o)walls(o,yb-.2,yb+.25,'r',LD)}
   const G=cell('r',b.cx,b.cz);
-  if(!whole){fillR(cell(metalRoof?'metalRoof':'roof',b.cx,b.cz),[b.poly,...b.holes],top,roofC(b),false,true);
+  if(!whole){fillR(cell(metalRoof?'metalRoof':'roof',b.cx,b.cz),[b.poly,...b.holes],top,saloon?C('#777672'):roofC(b),false,true);
     /* parapet */if(areaOf(b.poly)>200&&!OVER[b.code]){const o=inset(b.poly,-.12),pc=st==='cret'||st==='brick'||st==='square'?LD:C(b.col).lerp(C('#e2d8c4'),.5);if(o)walls(o,top-.35,top+.55,'r',pc)}}
   let upper=b.tiers.at(-1);
   const inT=(x,z)=>upper&&upper!==b.tiers[0]&&upper.s.some(s=>{const p=s[0];for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];if(segDist(x,z,[p[i][0],p[i][1],q[0],q[1]])[0]<3.2)return true}return false});
   for(const t of b.tiers)for(const s of t.s){const a=areaOf(s[0]),small=a<120&&t.y1-t.y0<6,ws=small?'r':st;
     const pk=b.code==='EER'?(x,z)=>inT(x,z)?(z>b.cz+42&&Math.abs(x-b.cx)<26?'eerS':'eer'):'atrium':null;
-    for(const r of s)walls(r,t.y0,t.y1,ws,small?C('#cfc6b6'):tint,pk);fillR(cell('roof',b.cx,b.cz),s,t.y1,roofC(b,1.08),false,true);
-    if(!small){const o=inset(s[0],-.12);if(o)walls(o,t.y1-.3,t.y1+.5,'r',C('#ded3bd'))}}
+    for(const r of s)walls(r,t.y0,t.y1,ws,small?C('#cfc6b6'):tint,pk);fillR(cell('roof',b.cx,b.cz),s,t.y1,saloon?C('#deddd5'):roofC(b,1.08),false,true);
+    if(!small){const o=inset(s[0],-.12);if(o)walls(o,t.y1-.3,t.y1+.5,'r',C(saloon?'#d4d2ca':'#ded3bd'))}}
   for(const t of b.tiles){const c=b.roofColor?roofC(b):CLAY[Math.abs(b.cx|0)%3],o=t.ov[0],cc=cell('tile',b.cx,b.cz);
     if(t.e>top+.4){const w=inset(o,1)||o;walls(w,top,t.e,st,tint)}
     /* sloped skirt */const rings=[...t.ov,...t.inn.map(s=>s[0])],v=rings.map(r=>r.map(p=>new T.Vector2(p[0],p[1]))),all=rings.flat(),nO=t.ov.flat().length;let f=[];try{f=T.ShapeUtils.triangulateShape(v[0],v.slice(1))}catch{}

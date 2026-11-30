@@ -585,8 +585,11 @@ function mockingbirdFront(c){
  c.b(0,.31,2.72,W+.12,1.57,.23,cream);
  for(let y=2.81;y<4.26;y+=.117)c.b(0,.428,y,W+.12,.018,.021,'#aaa9a1');
  c.b(0,.37,4.29,W+.2,.12,.40,'#e2e1d7');
- c.b(0,.58,2.63,W+.12,.14,.74,'#b5b3aa');
- c.b(0,.95,2.60,W+.15,.10,.08,'#88867d');
+ c.b(0,.73,2.64,W+.12,.12,1.04,'#b5b3aa');
+ c.b(0,1.22,2.59,W+.15,.11,.09,'#88867d');
+ c.b(0,1.01,2.61,W-.42,.036,.036,dark);
+ for(let u=-W*.45;u<W*.46;u+=.38)c.b(u,1.02,2.545,.043,.068,.043,'#f4dbac',GLT);
+ for(const u of [-W*.48,W*.095,W*.48])c.b(u,.52,.03,.18,2.56,.12,brick);
 
  const entry=W*.26,window=-W*.065,sign=-W*.295,sideDoor=-W*.415;
  c.b(entry,.365,.02,W*.32,2.60,.09,dark);
@@ -602,11 +605,27 @@ function mockingbirdFront(c){
  c.b(window,.474,.95,ww-.13,1.55,.027,'#534e40',GG);
  c.b(window,.49,.83,ww+.25,.12,.20,'#7b6651');
  c.b(window,.50,2.14,ww,.34,.032,'#282823');
- c.b(window,.524,2.17,ww*.46,.27,.027,'#e2dbc8');
+ c.sign((g,w,h)=>{
+  g.fillStyle='#d7cfbb';g.fillRect(0,0,w,h);
+  g.strokeStyle=g.fillStyle=dark;g.lineWidth=h*.033;
+  g.beginPath();g.moveTo(w*.12,h*.85);g.lineTo(w*.76,h*.33);g.lineTo(w*.91,h*.46);
+  g.moveTo(w*.65,h*.43);g.lineTo(w*.82,h*.15);g.stroke();
+  g.beginPath();g.ellipse(w*.53,h*.48,w*.076,h*.16,-.31,0,Math.PI*2);g.fill();
+  g.beginPath();g.moveTo(w*.50,h*.48);g.lineTo(w*.29,h*.74);g.lineTo(w*.55,h*.58);g.fill();
+  g.beginPath();g.ellipse(w*.587,h*.35,w*.04,h*.10,0,0,Math.PI*2);g.fill();
+  g.beginPath();g.moveTo(w*.61,h*.30);g.lineTo(w*.67,h*.36);g.lineTo(w*.61,h*.41);g.fill();
+ },window,.549,2.17,ww*.46,.27);
  for(const u of [window-ww*.23,window+ww*.23])c.b(u,.55,2.14,.034,.34,.029,'#cec5b4');
  for(const u of [window-ww*.33,window+ww*.33])c.b(u,.49,.91,.053,1.60,.05,timber);
  c.sign(drawSign('PARKING IN BACK',{bg:timber,fg:'#f2ece0',font:'cond',ar:5.1}),window,.477,.48,ww-.35,.31);
  c.b(sideDoor,.363,.04,.86,2.43,.07,dark);
+ const planter=entry-W*.08;
+ c.cy(planter,1.16,0,.44,.51,.39,'#747e7b',16);
+ for(let y=.09;y<.39;y+=.075)c.cy(planter,1.16,y,.48,.49,.022,'#a5ada6',16);
+ c.cy(planter,1.16,.37,.47,.47,.035,'#40382d',16);
+ for(const [offset,rise] of [[-.22,.14],[-.1,.24],[.03,.12],[.15,.2],[.25,.11]]){
+  c.cy(planter+offset,1.18,.40,.075,.024,rise,'#607847');
+ }
 
  const signW=W*.19;
  c.b(sign,.39,.16,signW+.09,2.28,.12,'#473f35');
@@ -1239,9 +1258,10 @@ function mockingbirdSite(){
  const side=findFace(-201,-594,'Mockingbird Saloon',[0,1],b=>b.name==='Mockingbird Saloon');
  if(!side)return;
  const c=mkCtx(side,side.L-.24,side.L*.5),W=c.W;
- c.b(0,.30,0,W,4.32,.19,'#bda797');
- for(let y=.12;y<4.28;y+=.145)c.b(0,.408,y,W,.014,.016,'#a29083');
- c.b(0,.34,4.28,W+.13,.12,.23,'#e2e1d7');
+ c.b(0,.25,0,W,2.37,.18,'#793f3a');
+ c.b(0,.25,2.37,W,1.96,.18,'#bdb3a2');
+ for(let y=.12;y<4.28;y+=.145)c.b(0,.349,y,W,.014,.016,y<2.37?'#91524a':'#a3988a');
+ c.b(0,.26,4.28,W+.13,.12,.23,'#dedcd3');
 
  // January 2025 City aerial, in world metres. The fenced patio interrupts
  // the row of alley parking; the drive aisle connects to Guadalupe.
