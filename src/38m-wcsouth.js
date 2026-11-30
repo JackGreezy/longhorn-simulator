@@ -933,7 +933,7 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
- {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega) Parking Canopy$/},
+ {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)) Parking Canopy$/},
  {k:'boardwalkLeon',re:/^Boardwalk Townhomes$/,sign:{t:'BOARDWALK',c:'#4f473c'}},
  {k:'hardinGrant',re:/^Hardin House Grant House$/,wing:{facade:'wedgewoodBrick',wall:'#ad925e',trim:'#b5a279',rail:'#5a6759',levels:1,rise:1.42,frontDirection:[0,-1]},sign:{t:'GRANT HOUSE',c:'#4c473b'}},
  {k:'hardinApartments',re:/^Hardin House Apartments$/,wing:{facade:'wedgewoodBrick',wall:'#bfad90',trim:'#b6aa91',rail:'#4e5246',levels:2,rise:.19,frontDirection:[1,0]}},
@@ -960,6 +960,8 @@ const SP=[
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
  {k:'leon2500',re:/^2500 Leon Street Apartments$/,sign:{t:'2500 LEON ST',c:'#34312a'}},
+ {k:'west25CompanionNorth',re:/^1108 West 25th Street Apartments$/},
+ {k:'west25CompanionSouth',re:/^110[57] West 25th Street Apartments$/},
  {k:'leon2410',re:/^2410 Leon Street Apartments$/},
  {k:'leon2417',re:/^2417 Leon Street Offices$/},
  {k:'sanGabrielPlace',re:/^San Gabriel Place Condominiums$/},
@@ -8152,13 +8154,14 @@ function surveyedOffsetWings(G,b,eave,divide,profile){
 }
 
 function leon25StreetCorner(b,s){
- const office=s.k==='leon2417',north=s.k==='leon2500';
+ const office=s.k==='leon2417',north=s.k==='leon2500'||s.k==='west25CompanionNorth';
+ const companion=s.k.startsWith('west25Companion');
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const pick=filter=>edges.filter(filter).sort((a,c)=>c.L-a.L)[0];
- const front=pick(e=>office?e.nx<-.8:e.nx>.8);
+ const front=pick(e=>office?e.nx<-.8:companion?e.nz*(north?1:-1)>.8:e.nx>.8);
  const roofAxis=pick(e=>e.nz>.8);
  if(!front||!roofAxis)return false;
- const base=office?35.0:north?35.83:36.83;
+ const base=companion?b.mid+3.35:office?35.0:north?35.83:36.83;
  const eave=b.roof-(office?2.14:north?2.24:2.30);
  const wall=office?'#d9d3bf':north?'#d1c5ad':'#d4cab8';
  const trim=office?'#335574':north?'#c3b9a5':'#827e72',glass='#536268';
@@ -8204,7 +8207,7 @@ function leon25StreetCorner(b,s){
   surveyedRoof(G,b.poly,front,eave,b.roof,'front',b.roofColor,wall);
  }else{
   surveyedRoof(G,b.poly,roofAxis,eave,b.roof,'side',b.roofColor,wall);
-  if(north){
+  if(s.sign){
    midrisePart(G,front,front.L*.50,base+.20,.096,Math.min(4.9,front.L*.7),.67,.095,'#d1c5ad');
    s._sign=sign(front,front.L*.5,base+.55,.32,s.sign.i,s.sign.c,.16);
    const entry=edges.find(e=>e.nz>.85&&e.mx>-971&&e.mx<-964&&e.L>4);
@@ -9279,6 +9282,25 @@ function surveyedResidentialWing(b,s){
 function openParkingCanopy(b){
  const G=gOf(GA,b.cx,b.cz),roof=b.roof,underside=roof-.23;
  const chi=b.name.startsWith('Chi Omega'),trim=chi?'#696962':'#a7a49c',post=chi?'#595956':'#87867e';
+ if(b.name.startsWith('Nob Hill')){
+  const minZ=Math.min(...b.poly.map(p=>p[1])),maxZ=Math.max(...b.poly.map(p=>p[1]));
+  const north=b.poly.filter(p=>p[1]<b.cz),south=b.poly.filter(p=>p[1]>=b.cz);
+  const height=points=>Math.max(...points.map(p=>Y(...p)))+2.62;
+  const y0=height(north),y1=height(south);
+  const at=z=>lerp(y0,y1,(z-minZ)/(maxZ-minZ));
+  const face=(ring,lift)=>ring.map(([x,z])=>[x,at(z)+lift,z]);
+  qf(G,...face(b.poly,0),UP,CO(b.roofColor));
+  qf(G,...face(b.poly,-.20),[0,-1,0],CO('#74736c'));
+  for(const e of edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z))){
+   const a=PT(e,0,at(e.az),0),c=PT(e,e.L,at(e.az+e.uz*e.L),0);
+   qf(G,a,c,[c[0],c[1]-.20,c[2]],[a[0],a[1]-.20,a[2]],[e.nx,0,e.nz],CO(trim));
+  }
+  for(const [x,z] of b.openRoofPosts){
+   const y=Y(x,z),width=2*OPEN_ROOF_POST_HALF;
+   box(G,x,y,z,width,at(z)-.20-y,width,CO(post));
+  }
+  return true;
+ }
  fillUp(G,[b.poly],roof,CO(b.roofColor));
  fillUp(G,[b.poly],underside,CO('#767470'),[0,-1,0]);
  for(const e of edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z)))
@@ -9454,7 +9476,7 @@ function build(b,s){
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
- if(s.k==='leon2410'||s.k==='leon2417'||s.k==='leon2500')return leon25StreetCorner(b,s);
+ if(s.k==='leon2410'||s.k==='leon2417'||s.k==='leon2500'||s.k.startsWith('west25Companion'))return leon25StreetCorner(b,s);
  if(s.k==='sanGabrielPlace')return sanGabrielPlace(b);
  if(s.k==='escalaNorth'||s.k==='escalaSouth'||s.k==='escalaPoolHouse')return escalaAtSanGabriel(b,s);
  if(s.k==='kappaSigmaLodge')return kappaSigmaLodge(b,s);
