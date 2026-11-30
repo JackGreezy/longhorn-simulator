@@ -1,12 +1,12 @@
 /* ---------- 71d: Engineering Education and Research Center (EER), interior. Registers CUSTOM_IN.EER. Runs after 70-inside.js.
-   One scene, one world group that slides down as you climb (me.y stays 0), so the 9-storey atrium is a single open space.
+   One scene, one world group that slides down as you climb (me.y stays 0), using a shared scene for the atrium and both towers.
    Local frame: origin = middle of the atrium, x east along its long axis, z south, level n floor at y = 4.4 n.
    Sourced facts are in data-prep/eer-interior.md; floor plans are not public, so room layout is invented. ---------- */
 {
  LN.eer='My code works on my laptop and in the lab. It does not work in the demo. That is engineering.|Free screws at the Garage. Free encouragement too, but you have to ask.|I am not procrastinating. I am letting the solder cool.|Nine floors and the elevator still takes the same time as my compile.|Do not worry about the smell. It is only PLA. Probably.|My robot did a very small dance. I am calling it a success.|Look up. Everyone here looks up. The roof is the best thing in the building.|I came for the lecture and stayed for the outlets.|The third printer is the lucky one. Do not ask about the second printer.|It is not a bug. It is an undocumented feature with feelings.|I have been in this atrium for three hours and I have only had one idea. It was lunch.|Please stand back from the laser cutter. It is very good at its one job.|Measure twice, cut once, then lose the measurement.|My teammate says the rocket is ready. My teammate says that a lot.|The whiteboard is my second brain. The first one is on a break.|Yes, the stairs are a spiral. No, you will not be dizzy. You will be fine. Mostly.|If a circuit starts to smoke, that is the magic leaving. Unplug it.|The E-Loft has the best view of the creek. Also the best nap.|I measure my semester in coffee and in soldered joints.|Welcome to the biggest building I have ever gotten lost in on purpose.|Lost? Every floor has the same elevator. It is a trap and a kindness.|Sorry, I am holding up the bridge. I stopped to think about trusses.|A truss is just a triangle that went to college.|I tried to explain my project to my grandmother. She asked if it had cheese.|Rule of the shop: wear glasses, tie your hair back, tell somebody where you are.|My capstone team has a group chat, a group spreadsheet, and zero group sleep.|The drone does not like me. The drone likes the ceiling.|You need an idea? There is a room full of cardboard and pipe cleaners. Seriously.|We call the big stair the corkscrew. It does not mind.|Have you tried turning it off and on again? Have you tried sleeping and waking up?|Every great project here started as a napkin. Now it is a laminated napkin.|Be kind to the new students. We all asked where the second floor was.|I printed a tiny tower. It is the best thing I have ever made.|It is only a short circuit if you are in a hurry.|Somebody left a perfect cube on the table. We are all afraid to touch it.|The best bug I ever found was in my own comment.|Look at that glass. Look at that light. Now look at my homework, still due.|The whiteboard says we solved it. The whiteboard also says buy milk.|Careful on the glass bridge. You will want to look down. That is okay. Look anyway.|Free tip: the elevator remembers the floors you wish you were on.|My professor says the building is a teaching tool. The roof is the best lesson.|I can build a bridge but I cannot find my bus pass.|A wise machinist told me: a sharp tool is a safe tool, and a safe tool is a friend.|The race car team has not slept in a week. The race car is very shiny.|Somebody named the robot arm Gerald. Gerald is very polite.|Let us be honest: the real engineering is getting the lab booked.|Low voltage, high hopes.|The vending machine ate my dollar. I forgive it. It has a hard job.|Ask me about my senior design project. Actually do not. Ask me about lunch.|I love a good diagram. I love a good snack more.|Stop by the Idea Lab. The first rule is that there are no bad ideas, only unlabeled ones.|The auditorium has no bad seats. It has some great naps.|Watch your head. The ideas up here are low hanging.|All of my best work happens ten minutes before the deadline and two hours after the pizza.|Fact: every capacitor is secretly a very small battery with commitment issues.|Our hovering drone is working. It has been working for two minutes. We are not talking about it.|I like to walk the bridges between meetings. It counts as a commute.|We are all just trying to make a bigger idea fit in a smaller budget.|I did a spreadsheet to decide which spreadsheet to use.|Please do not lean on the glass. It is very proud of itself.|Newest rule: if it beeps, tell somebody. If it hums, thank it.|If you see an unattended wire, give it a hug and a label.|They told me engineering was hard. They did not mention how much of it is waiting for the 3D printer.|A kind word to a freshman is worth ten extra credit points.|Sharing is caring. Especially soldering irons. Actually, never share those.|I check on the roof every afternoon. It is still there. Reassuring.|This building has more outlets than I have ideas, and I am grateful for both.|Come back at night. The glass roof does something nice with the lights.|Fun fact: nobody has ever carried a sofa up the spiral stair. We think.'.split('|');
  LN.eerBot='Beep. Greetings, human. Please remain calm and caffeinated.|I move, therefore I compute.|Gerald reporting. I picked up the cup. I put down the cup. I am thriving.|I am not a toy. I am a very patient arm.|Sorry. I was thinking in degrees of freedom.'.split('|');
  LN.eerLec='Today we study the sine wave. It goes up. It goes down. It has a strong work ethic.|Any questions? Excellent. Let us pretend that was a yes.|Remember: nothing in this room is truly random, except my chalk.|If the slides are tiny, please move to the front row. Or become taller.'.split('|');
- const LH=4.4,NLV=10,ROOFY=LH*NLV,PI=Math.PI,AX=30,GZ=6,SPX=10,SPZ=2.4,SPR=2.65,SPA=PI/2;/* spiral: centre, outer radius, start angle */
+ const LH=4.4,NLV=10,ATRIUM_ROOF=LH*4+.18,PI=Math.PI,AX=30,GZ=6,SPX=10,SPZ=2.4,SPR=2.65,SPA=PI/2,STAIR_TOP=3,STAIR_TURNS=STAIR_TOP-1,STAIR_ARC=STAIR_TURNS*2*PI;/* spiral: centre, outer radius, start angle */
  const CK={},CC=h=>CK[h]||(CK[h]=C(h)),bx=(G,x,y,z,w,h,d,c,r=0)=>box(G,x,y,z,w,h,d,CC(c),r),cy=(G,x,y,z,r0,r1,h,c,n=10)=>cyl(G,x,y,z,r0,r1,h,CC(c),n);
  const pk=a=>a[Math.random()*a.length|0],m3=(G,a,b,r,c,n=4)=>limb0(G,a,b,r,CC(c),n);
  const LIME='#e0d6bd',WHT='#f3f1ea',CONC='#b4b1a8',CONCD='#8e8c86',WOODL='#c39a69',WOODD='#7d5636',STL='#4b5359',STLL='#9ba2a8',BLK='#25292d',ORG='#bf5700';
@@ -207,7 +207,7 @@
    if(n===1)slab(1,-30,-24,-6,6);
    if(n===4){slab(4,30,37,-6,6);slab(4,-37,-30,-6,6)}
    /* landings of the spiral stair */
-   if(n>=1&&n<=4){RECT(G,8.9,11.1,4.6,6.0,n*LH,FL_,CE_)}
+   if(n>=1&&n<=STAIR_TOP){RECT(G,8.9,11.1,4.6,6.0,n*LH,FL_,CE_)}
    /* skybridges across the void */
    for(const b of BR)if(b.n===n)RECT(G,b.x-1.6,b.x+1.6,-6,6,n*LH,CC('#bdb7aa'),CE_)}
   /* level 0 sits on the court slabs outside */
@@ -215,7 +215,7 @@
   /* ground beyond the courts */
   G.quad([-260,-.2,-260],[-260,-.2,260],[260,-.2,260],[260,-.2,-260],UP,CC('#8c9a74'));
   /* perimeter walls, with window bands on the inside */
-  const win=[];for(const[a,b,c,d]of PER){const L=Math.hypot(c-a,d-b),ux=(c-a)/L,uz=(d-b)/L,rot=Math.atan2(uz,ux);if(!(a===-25&&c===36&&b===-36)){bx(G,(a+c)/2,0,(b+d)/2,L,ROOFY,.4,LIME,rot);win.push([a,b,c,d,L])}
+  const win=[];for(const[a,b,c,d]of PER){const L=Math.hypot(c-a,d-b),ux=(c-a)/L,uz=(d-b)/L,rot=Math.atan2(uz,ux);if(!(a===-25&&c===36&&b===-36)){bx(G,(a+c)/2,0,(b+d)/2,L,NLV*LH,.4,LIME,rot);win.push([a,b,c,d,L])}
    S.seg[0].push([a,b,c,d]);for(let n=1;n<NLV;n++)S.seg[n].push([a,b,c,d])}
   S.win=win;
   /* gallery walls as far-level proxies: solid band with window slots (each level gets one, hidden when the level is built) */
@@ -223,7 +223,7 @@
   /* rails on every level, with gaps where you can cross */
   for(let n=1;n<NLV;n++){const g1=[],g2=[];const add=(x0,x1,a,b)=>{a.push([x0+40,x1+40])};
    if(n===1){add(-30,-24,g1,g1);add(-30,-24,g2,g2)}if(n===4)for(const[a,b]of[[30,37],[-37,-30]]){add(a,b,g1,g1);add(a,b,g2,g2)}if(n===3)add(17,29,g1,g1);
-   if(n>=1&&n<=4)add(8.9,11.1,g2,g2);for(const b of BR)if(b.n===n){add(b.x-1.6,b.x+1.6,g1,g1);add(b.x-1.6,b.x+1.6,g2,g2)}
+   if(n>=1&&n<=STAIR_TOP)add(8.9,11.1,g2,g2);for(const b of BR)if(b.n===n){add(b.x-1.6,b.x+1.6,g1,g1);add(b.x-1.6,b.x+1.6,g2,g2)}
    railLine(S,n,-40,-6,40,-6,g1);railLine(S,n,-40,6,40,6,g2)}
   /* level 4 terrace rails */
   railLine(S,4,37,-6,37,6,[]);railLine(S,4,-37,-6,-37,6,[]);
@@ -236,25 +236,25 @@
   for(let k=0;k<8;k++){const x=-24+k*1.25+.625,h=LH-(k+1)*.55;bx(G,x,0,0,1.25,h,12,k%2?WOODL:'#b58957');bx(G,x,h-.01,0,1.25,.02,12,'#d5ad7e');if(k%3===1)bx(G,x,h,-3+k*.7,.5,.12,.4,'#bf5700')}
   bx(G,-27,0,0,6,LH-.02,12,'#cfc8b6');bx(G,-27,LH-.02,0,6,.02,12,'#a49e90');
   /* end curtain walls: steel mullions and transoms, glass is a translucent quad */
-  for(const x of[-30,30]){S.GL.quad([x,0,-6],[x,ROOFY+2.8,-6],[x,ROOFY+2.8,6],[x,0,6],[x<0?1:-1,0,0],CC('#c8dce6'));for(let k=0;k<=12;k++)bx(G,x,0,-6+k,.1,ROOFY+2.8-.5*Math.abs(-6+k)*0,.1,STL);for(let n=0;n<=NLV;n++)bx(G,x,n*LH+.2,0,.1,.14,12,STL);for(const s of[-1,1])bx(G,x,0,s*6,.4,ROOFY+2.8,.4,STL)}
+  for(const x of[-30,30]){S.GL.quad([x,0,-6],[x,ATRIUM_ROOF,-6],[x,ATRIUM_ROOF,6],[x,0,6],[x<0?1:-1,0,0],CC('#c8dce6'));for(let k=0;k<=12;k++)bx(G,x,0,-6+k,.1,ATRIUM_ROOF,.1,STL);for(let n=0;n<4;n++)bx(G,x,n*LH+.2,0,.1,.14,12,STL);for(const s of[-1,1])bx(G,x,0,s*6,.4,ATRIUM_ROOF,.4,STL)}
   /* doors in the end walls (frames over the glass) */
   for(const[x,n]of[[-30,1],[30,0]]){bx(G,x,n*LH,-1.8,.2,2.7,.12,BLK);bx(G,x,n*LH,1.8,.2,2.7,.12,BLK);bx(G,x,n*LH+2.7,0,.2,.12,3.6,BLK);bx(G,x,n*LH,0,.12,2.7,.06,BLK)}
   /* roof: ridged glass, steel trusses every 4.8 m, perforated shade canopy under it */
-  const RH=3.6;for(let k=0;k<13;k++){const x=-28.8+k*4.8;m3(G,[x,ROOFY,-10],[x,ROOFY+RH,0],.09,STL,4);m3(G,[x,ROOFY,10],[x,ROOFY+RH,0],.09,STL,4);m3(G,[x,ROOFY-.5,-10],[x,ROOFY-.5,10],.07,STL,4);for(const s of[-1,1]){for(let j=0;j<3;j++){const z0=s*(j*3.33+.2),z1=s*((j+1)*3.33),y1=ROOFY+RH*(1-Math.abs(z0)/10)*.0+RH*(1-Math.abs(z1)/10)*0;m3(G,[x,ROOFY-.5,z0*1.0],[x,ROOFY+RH*(1-Math.abs(z1)/10)-.05,z1],.04,STLL,4)}}m3(G,[x,ROOFY-.5,0],[x,ROOFY+RH,0],.05,STLL,4)}
-  for(let k=0;k<5;k++){const z=-9+k*4.5,y=ROOFY+RH*(1-Math.abs(z)/10);m3(G,[-30,y,z],[30,y,z],.05,STLL,4)}m3(G,[-30,ROOFY+RH,0],[30,ROOFY+RH,0],.1,STL,5);
-  for(const s of[-1,1]){S.GL.quad([-30,ROOFY,s*10],[-30,ROOFY+RH,0],[30,ROOFY+RH,0],[30,ROOFY,s*10],[0,.95,-s*.3],CC('#bfd9e6'))}
-  for(const x of[-30,30])S.GL.tri([x,ROOFY,-10],[x,ROOFY+RH,0],[x,ROOFY,10],[x<0?1:-1,0,0],CC('#bfd9e6'));
-  for(let k=0;k<32;k++)bx(G,-29+k*1.87,ROOFY-.8,0,.6,.05,19.6,'#f4f4f0');
+  const RH=3.6;for(let k=0;k<13;k++){const x=-28.8+k*4.8;m3(G,[x,ATRIUM_ROOF,-10],[x,ATRIUM_ROOF+RH,0],.09,STL,4);m3(G,[x,ATRIUM_ROOF,10],[x,ATRIUM_ROOF+RH,0],.09,STL,4);m3(G,[x,ATRIUM_ROOF-.5,-10],[x,ATRIUM_ROOF-.5,10],.07,STL,4);for(const s of[-1,1]){for(let j=0;j<3;j++){const z0=s*(j*3.33+.2),z1=s*((j+1)*3.33);m3(G,[x,ATRIUM_ROOF-.5,z0],[x,ATRIUM_ROOF+RH*(1-Math.abs(z1)/10)-.05,z1],.04,STLL,4)}}m3(G,[x,ATRIUM_ROOF-.5,0],[x,ATRIUM_ROOF+RH,0],.05,STLL,4)}
+  for(let k=0;k<5;k++){const z=-9+k*4.5,y=ATRIUM_ROOF+RH*(1-Math.abs(z)/10);m3(G,[-30,y,z],[30,y,z],.05,STLL,4)}m3(G,[-30,ATRIUM_ROOF+RH,0],[30,ATRIUM_ROOF+RH,0],.1,STL,5);
+  for(const s of[-1,1]){S.GL.quad([-30,ATRIUM_ROOF,s*10],[-30,ATRIUM_ROOF+RH,0],[30,ATRIUM_ROOF+RH,0],[30,ATRIUM_ROOF,s*10],[0,.95,-s*.3],CC('#bfd9e6'))}
+  for(const x of[-30,30])S.GL.tri([x,ATRIUM_ROOF,-10],[x,ATRIUM_ROOF+RH,0],[x,ATRIUM_ROOF,10],[x<0?1:-1,0,0],CC('#bfd9e6'));
+  for(let k=0;k<32;k++)bx(G,-29+k*1.87,ATRIUM_ROOF-.8,0,.6,.05,19.6,'#f4f4f0');
   /* wood ceiling and other slats over the north wall glass */
   /* spiral stair: a perforated steel tube wrapped by treads, held up by a V column */
-  const th=SPA,N=24,turns=3,tr=(i)=>[SPX+Math.cos(th+i*PI*2/N),SPZ+Math.sin(th+i*PI*2/N)];
+  const th=SPA,N=24,turns=STAIR_TURNS;
   for(let i=0;i<N*turns;i++){const a=th+(i+.5)*PI*2/N,r=1.75,y=LH+(i+.5)*LH/N;bx(G,SPX+Math.cos(a)*r,y-.05,SPZ+Math.sin(a)*r,1.85,.07,.56,i%2?'#cfa56e':'#c39a69',a)}
   for(let i=0;i<=N*turns;i+=1){const a=th+i*PI*2/N,y=LH+i*LH/N,x=SPX+Math.cos(a)*SPR,z=SPZ+Math.sin(a)*SPR;if(i<N*turns){const a2=th+(i+1)*PI*2/N,y2=LH+(i+1)*LH/N;m3(G,[x,y+1.0,z],[SPX+Math.cos(a2)*SPR,y2+1.0,SPZ+Math.sin(a2)*SPR],.04,STLL,4)}if(i%2===0)bx(G,x,y,z,.05,1.0,.05,STL)}
-  const tube=new T.Mesh(new T.CylinderGeometry(.8,.8,3*LH+3.4,28,1,true),new T.MeshLambertMaterial({map:rep(canvas(512,1024,(g,w,h)=>{g.fillStyle='#6d757b';g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';for(let r=0;r<12;r++){const y=h-(r+.5)*h/12,u=r/11,dw=10+u*26,dh=18+u*50;for(let c=0;c<4;c++){const x=(c+(r%2?.5:0)+.25)*w/4;g.beginPath();g.moveTo(x,y-dh);g.lineTo(x+dw,y);g.lineTo(x,y+dh);g.lineTo(x-dw,y);g.closePath();g.fill()}}})),alphaTest:.5,side:T.DoubleSide}));tube.material.map.repeat.set(3,1);tube.position.set(SPX,LH-1.2+(3*LH+3.4)/2,SPZ);world.add(tube);
+  const tube=new T.Mesh(new T.CylinderGeometry(.8,.8,STAIR_TURNS*LH+2.2,28,1,true),new T.MeshLambertMaterial({map:rep(canvas(512,1024,(g,w,h)=>{g.fillStyle='#6d757b';g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';for(let r=0;r<12;r++){const y=h-(r+.5)*h/12,u=r/11,dw=10+u*26,dh=18+u*50;for(let c=0;c<4;c++){const x=(c+(r%2?.5:0)+.25)*w/4;g.beginPath();g.moveTo(x,y-dh);g.lineTo(x+dw,y);g.lineTo(x,y+dh);g.lineTo(x-dw,y);g.closePath();g.fill()}}})),alphaTest:.5,side:T.DoubleSide}));tube.material.map.repeat.set(3,1);tube.position.set(SPX,LH-1.2+(STAIR_TURNS*LH+2.2)/2,SPZ);world.add(tube);
   m3(G,[SPX-1.7,0,SPZ-.3],[SPX,LH-.3,SPZ],.14,STL,6);m3(G,[SPX+1.7,0,SPZ+.3],[SPX,LH-.3,SPZ],.14,STL,6);cy(G,SPX,0,SPZ,.9,.9,.12,'#777b7f',10);cy(G,SPX,LH-.4,SPZ,1.0,.9,.18,'#5b6268',14);
   /* stair collision rings: outer rail with a gap at the landing, inner column */
   {const ring=(r,k,gap)=>{const o=[];for(let i=0;i<k;i++){const a=i*PI*2/k,b=(i+1)*PI*2/k,m=(a+b)/2;const d=Math.abs(((m-SPA+PI)%(PI*2)+PI*2)%(PI*2)-PI);if(gap&&d<.46)continue;o.push([SPX+Math.cos(a)*r,SPZ+Math.sin(a)*r,SPX+Math.cos(b)*r,SPZ+Math.sin(b)*r])}return o};S.stairOut=ring(SPR,28,true);S.stairIn=ring(.92,12,false);
-   for(let n=0;n<=4;n++)S.seg[n].push(...S.stairIn);for(let n=1;n<=4;n++){S.seg[n].push(...S.stairOut);S.seg[n].push([8.9,4.6,8.9,6],[11.1,4.6,11.1,6])}
+   for(let n=0;n<=STAIR_TOP;n++)S.seg[n].push(...S.stairIn);for(let n=1;n<=STAIR_TOP;n++){S.seg[n].push(...S.stairOut);S.seg[n].push([8.9,4.6,8.9,6],[11.1,4.6,11.1,6])}
    S.stairSeg=(v)=>{const a=[...S.stairOut,...S.stairIn],R=(ang)=>[SPX+Math.cos(ang)*.9,SPZ+Math.sin(ang)*.9,SPX+Math.cos(ang)*(SPR+.05),SPZ+Math.sin(ang)*(SPR+.05)];if(v===1)a.push(R(SPA-.46));if(v===2)a.push(R(SPA+.46));return a}}
   /* exterior: a few trees in the courts, seen through the glass */
   for(const[x,z]of[[-52,-14],[-50,12],[-58,0],[52,-12],[54,10],[60,0],[-46,24],[48,26]]){cy(G,x,0,z,.35,.3,3.2,'#6b4a2e',6);cy(G,x,2.4,z,2.4,.3,3.6,'#4f7f3e',8)}
@@ -333,12 +333,12 @@
   lamps(B);finish(B);mkNpcs(B);demos(B);RT.world.add(B.g);B.g.visible=false;RT.LB[n]=B;RT.LG[n]=B.g;RT.LS[n]=RT.sh.seg[n].concat(B.segs);};
  /* hiAt: relative ceiling height (metres above the floor you stand on) for the current spot */
  const hiAt=()=>{const x=me.x,z=me.z,H=RT.H;let c;
-  if(Math.abs(x)<=30.2&&Math.abs(z)<6.2&&!(RT.lv===0&&x<-24))c=ROOFY+3;else if(RT.lv===4&&Math.abs(x)>30)c=ROOFY+30;
+  if(RT.lv<=STAIR_TOP&&Math.abs(x)<=30.2&&Math.abs(z)<6.2&&!(RT.lv===0&&x<-24))c=ATRIUM_ROOF+3.6*(1-Math.min(1,Math.abs(z)/10));else if(RT.lv===4&&Math.abs(x)>30)c=H+20;
   else if(x>MUL.x0&&x<MUL.x1&&z>MUL.z0&&z<MUL.z1&&H<=LH+.2)c=2*LH-.2;else if(x>-6&&x<-2.8&&z>-36&&z<-21&&H<=LH+.2)c=2*LH-.15;else c=(Math.floor((H+.05)/LH)+1)*LH-.15;
   return Math.max(2.5,c-H)};
  const cellOf=(B)=>{for(const c of B.cells)if(me.x>c.x0&&me.x<c.x1&&me.z>c.z0&&me.z<c.z1)return c;return null};
  const stairSegs=[];
- const setSegs=()=>{if(RT.onSt){const v=RT.th<SPA+PI?1:RT.th>SPA+5*PI?2:0;ins.segs=stairSegs[v]||(stairSegs[v]=RT.sh.stairSeg(v))}else ins.segs=RT.LS[RT.lv]||[]};
+ const setSegs=()=>{if(RT.onSt){const v=RT.th<SPA+PI?1:RT.th>SPA+STAIR_ARC-PI?2:0;ins.segs=stairSegs[v]||(stairSegs[v]=RT.sh.stairSeg(v))}else ins.segs=RT.LS[RT.lv]||[]};
  const hint=()=>{if(!RT.want)return;const t=RT.tgt;if(!t||!RT.LB[t.n])return RT.want&&toast('Room '+RT.want+' is on level '+FL(RT.want.replace('EER ',''))+'. Use the elevator in the north or south lobby.',5);if(RT.lv!==t.n){toast(`${RT.want} is on level ${t.n}. ${RT.lv<t.n?'Go up':'Go down'}: elevators in the north and south lobbies, or the spiral stair.`,5);return}const dx=t.x-me.x,dz=t.z-me.z,d=Math.hypot(dx,dz),a=((Math.atan2(dx,-dz)-me.yaw)%(PI*2)+PI*3)%(PI*2)-PI,dir=Math.abs(a)<.6?'straight ahead':Math.abs(a)>2.5?'behind you':a>0?'to your right':'to your left';toast(`${RT.want} is ${Math.round(d)} m away, ${dir}. Look for the orange diamond.`,4)};
  const tick=()=>{const now=performance.now()/1000,dt=Math.min(.1,RT.t?now-RT.t:.016);RT.t=now;const t=now;
   /* daylight */
@@ -346,11 +346,11 @@
   RT.pl.position.set(me.x,2.8,me.z);
   /* vertical position: stairs, ramps, levels */
   let target=RT.lv*LH;
-  if(RT.onSt){const dx=me.x-SPX,dz=me.z-SPZ,rr=Math.hypot(dx,dz),a=Math.atan2(dz,dx);let df=a-RT.th;df=((df%(PI*2))+PI*3)%(PI*2)-PI;RT.th=clamp(RT.th+df,SPA,SPA+6*PI);RT.H=LH+(RT.th-SPA)/(PI*2)*LH;target=RT.H;if(rr>2.8){RT.onSt=false;RT.lv=clamp(Math.round(RT.H/LH),1,4);RT.H=RT.lv*LH;ins.n=RT.lv;setSegs()}}
+  if(RT.onSt){const dx=me.x-SPX,dz=me.z-SPZ,rr=Math.hypot(dx,dz),a=Math.atan2(dz,dx);let df=a-RT.th;df=((df%(PI*2))+PI*3)%(PI*2)-PI;RT.th=clamp(RT.th+df,SPA,SPA+STAIR_ARC);RT.H=LH+(RT.th-SPA)/(PI*2)*LH;target=RT.H;if(rr>2.8){RT.onSt=false;RT.lv=clamp(Math.round(RT.H/LH),1,STAIR_TOP);RT.H=RT.lv*LH;ins.n=RT.lv;setSegs()}}
   else{let inR=null;for(const r of RAMPS)if((RT.lv===r.a||RT.lv===r.b)&&me.x>r.x0&&me.x<r.x1&&me.z>r.z0&&me.z<r.z1){inR=r;break}
    if(inR){target=inR.h(me.x,me.z);const nl=target>=LH-.12?inR.b:target<=.12?inR.a:RT.lv;if(nl!==RT.lv){RT.lv=nl;ins.n=nl;setSegs()}RT.H+=(target-RT.H)*Math.min(1,dt*16)}
    else{target=RT.lv*LH;RT.H+=(target-RT.H)*Math.min(1,dt*10);if(Math.abs(RT.H-target)<.02)RT.H=target}
-   if(RT.lv>=1&&RT.lv<=4&&!inR){const dx=me.x-SPX,dz=me.z-SPZ,rr=Math.hypot(dx,dz);if(rr<2.45&&rr>1.0){const df=((Math.atan2(dz,dx)-SPA)%(PI*2)+PI*3)%(PI*2)-PI;if(Math.abs(df)<.6){RT.onSt=true;RT.th=clamp(SPA+(RT.lv-1)*PI*2+df,SPA,SPA+6*PI);setSegs()}}}}
+   if(RT.lv>=1&&RT.lv<=STAIR_TOP&&!inR){const dx=me.x-SPX,dz=me.z-SPZ,rr=Math.hypot(dx,dz);if(rr<2.45&&rr>1.0){const df=((Math.atan2(dz,dx)-SPA)%(PI*2)+PI*3)%(PI*2)-PI;if(Math.abs(df)<.6){RT.onSt=true;RT.th=clamp(SPA+(RT.lv-1)*PI*2+df,SPA,SPA+STAIR_ARC);setSegs()}}}}
   RT.world.position.y=-RT.H;ins.hi=hiAt();
   /* build and show only the nearby levels */
   const vl=clamp(Math.round(RT.H/LH),0,NLV-1);if(!RT.busy){for(const n of[vl,vl-1,vl+1,vl+2,vl-2]){if(n>=0&&n<NLV&&!RT.LB[n]){try{ensure(n)}catch(e){RT.busy=1;console.warn('EER level',n,e)}break}}}
@@ -375,10 +375,36 @@
  RT.hintT=90;
  /* elevator and stairs */
  const coreMenu=()=>{mode='card';release();const L=RT.lv,btn=(txt,f)=>[txt,()=>{mode='play';f()}],B=[];if(L<NLV-1)B.push(btn('Stairs up to level '+(L+1),()=>goLevel(L+1)));if(L>0)B.push(btn('Stairs down to level '+(L-1),()=>goLevel(L-1)));
-  const nm=['Makerspace and cafe','Entrance and Inventionworks','Student services','E-Loft and capstone labs','Terraces','Research labs','Power lab','Robotics','Network operations','Offices'];
-  for(let n=NLV-1;n>=0;n--)if(n!==L)B.push(btn('Elevator to level '+n+': '+nm[n],()=>goLevel(n)));B.push(['Stay here',()=>mode='play']);sheet('<h2>Elevator and stairs</h2><p>Engineering Education and Research Center. Levels 0 to 9. Room layout is invented; room numbers are real.</p>',B)};
+  const nm=['Makerspace and café','Speedway entrance and Inventionworks','Student services','E-Loft','Terraces'];
+  for(let n=NLV-1;n>=0;n--)if(n!==L)B.push(btn('Elevator to level '+n+(nm[n]?' · '+nm[n]:''),()=>goLevel(n)));B.push(['Stay here',()=>mode='play']);sheet('<h2>Elevator and stairs</h2><p>Engineering Education and Research Center. Levels 0 to 9. The interior is modeled from public architectural references.</p>',B)};
 
- const goLevel=(n)=>{const s=me.z<0?-1:1;RT.onSt=false;ensure(n);RT.lv=n;RT.H=n*LH;ins.n=n;me.x=s*36;me.z=s*8.2;me.yaw=camYaw=s<0?PI:0;me.vy=0;setSegs();toast('Level '+n+'.',2)};
+ const goLevel=(n,spot)=>{
+  const side=me.z<0?-1:1;
+  RT.onSt=false;
+  ensure(n);
+  RT.lv=ins.n=n;
+  RT.H=n*LH;
+  [me.x,me.z,me.yaw]=spot||[side*36,side*8.2,side<0?PI:0];
+  camYaw=me.yaw;
+  me.y=me.vy=me.v=0;
+  me.air=false;
+  RT.world.position.y=-RT.H;
+  setSegs();
+  toast('Level '+n+'.',2);
+ };
+ $('beer-guide').onclick=()=>{
+  if(ins?.k!=='EER'||mode!=='play')return;
+  mode='card';release();
+  const visit=(label,level,x,z,yaw)=>[label,()=>{mode='play';goLevel(level,[x,z,yaw])}];
+  sheet('<h2>Explore the EER</h2><p>Pick a place to look around. Press E or tap the prompt when you reach a demo.</p>',[
+    visit('Grand Atrium · Level 1',1,-25,0,PI/2),
+    visit('Digital Fabrication Lab · 3D printer',0,13.4,-15.7,0),
+    visit('Texas Inventionworks · Robot arms',1,24.5,-21.6,0),
+    visit('Mulva Auditorium · Slides',0,-27.1,22,PI),
+    ['Elevator and stairs',coreMenu],
+    ['Keep exploring',()=>{mode='play'}],
+  ]);
+ };
  const exitFn=(k)=>{const cand=DOORS.filter(d=>d[0]===k);const keep=RT.from||{x:0,z:0};let d=cand[0];let bd=1e9;for(const c of cand){const q=Math.hypot(c[1]-keep.x,c[2]-keep.z);if(q<bd){bd=q;d=c}}const ox=d[1]+d[3]*2.6,oz=d[2]+d[4]*2.6;ins.out={x:ox,z:oz,y:Y(ox,oz),yaw:Math.atan2(d[3],-d[4])-PI};leave()};
  /* register */
  CUSTOM_IN.EER=function(room){
@@ -399,6 +425,6 @@
   ins={k:'EER',b:{name:'Engineering Education and Research Center'},f:{},list:[1],out:keep,want:null,n:RT.lv,segs:RT.LS[RT.lv]||[],cells:[],hi:3.9,tick,scene,eer:RT};
   st.ride=0;me.sc.visible=false;$('mini').hidden=true;me.x=sp[1];me.z=sp[2];me.y=0;me.vy=0;me.v=0;me.yaw=camYaw=sp[3];me.air=false;
   RT.world.position.y=-RT.H;
-  toast(want?`${want} is on level ${FL(room)}. Look for the orange diamond. Elevators are in the north and south lobbies.`:'Engineering Education and Research Center. Nine floors, one atrium. Look up.',6);
+  toast(want?`${want} is on level ${FL(room)}. Look for the orange diamond. Elevators are in the north and south lobbies.`:'Engineering Education and Research Center. Open the EER guide for the atrium, labs and auditorium.',6);
   return true};
 }

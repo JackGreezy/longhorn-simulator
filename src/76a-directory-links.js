@@ -154,5 +154,5 @@ const DIR_OFFICIAL={
   'gyro fusion':['https://gyrofusionatx.com/','2801 Guadalupe St','Mediterranean restaurant at the northwest corner of Guadalupe and West 28th Street.'],
   'clown dog bikes':['https://www.clowndogbikes.com/clown-dog-website-contact','2821 San Jacinto Blvd'],
   'the castilian':['https://www.americancampus.com/student-apartments/tx/austin/the-castilian','2323 San Antonio St'],
-  'caven lacrosse and sports center at clark field':['https://www.utrecsports.org/facilities/facility/caven-lacrosse-and-sports-center-at-clark-field','Clark Field, south of Jester Circle'],
+  'caven lacrosse and sports center at clark field':['https://www.utrecsports.org/facilities/facility/caven-lacrosse-and-sports-center-at-clark-field','1910 San Jacinto Blvd'],
 };

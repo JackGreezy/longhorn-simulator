@@ -88,6 +88,7 @@ A('study','Fine Arts Library','DFA','Doty Fine Arts Building','Art, music and th
 A('study','Tarlton Law Library','TNH','Townes Hall','Law library for law students and researchers.','https://tarlton.law.utexas.edu/',{u:1,t:'law library'});
 A('study','Benson Latin American Collection','SRH','Sid Richardson Hall','Research collection on Latin America and Latinx studies.','https://www.lib.utexas.edu/',{u:1,t:'library research latin'});
 A('study','Texas Union study spaces','UNB','Union Building','Lounges, study nooks and food in the student union.','https://universityunions.utexas.edu/',{u:1,t:'union study lounge'});
+A('study','Engineering Education and Research Center','EER','2501 Speedway','The Cockrell School’s EER houses the Grand Atrium, Texas Inventionworks, the Mulva Auditorium and engineering study spaces. Visit the atrium and try the maker-space demos in the simulator.','https://cockrell.utexas.edu/about/facilities/eerc-building/',{t:'eer eerc engineering inventionworks atrium maker space'});
 A('study','Gates Dell Complex (CS)','GDC','','Computer science building with open study areas and an atrium.','',{u:1,t:'computer science gates study'});
 A('study','Student Activity Center (SAC)','WCP','William C. Powers Jr. Student Activity Center','Student event and meeting spaces with food. Used for study and student organizations.','',{u:1,t:'sac powers student center'});
 /* ---- Campus dining ---- */
@@ -108,7 +109,7 @@ A('rec','Anna Hiss Gymnasium','AHG','','Historic gym used for classes and recrea
 A('rec','Lee and Joe Jamail Texas Swimming Center','TSC','','Competition pool for the swim team and events. Public and student swim times are on the official pages.','https://texassports.com/',{u:1,t:'pool swimming'});
 A('rec','Texas Rec Sports (programs and intramurals)',null,'','Intramurals, sport clubs, group fitness and outdoor trips. Sign up on the official site.','https://www.utrecsports.org/',{t:'intramural club sports fitness'});
 /* ---- Sports venues ---- */
-A('sports','Caven Lacrosse and Sports Center at Clark Field','xz','South of Jester Circle','UT RecSports facility with a synthetic multi-use field and a 444-yard jogging loop. The track bends around the field near Waller Creek.','',{xz:[463.5,533.5],t:'running track lacrosse jogging'});
+A('sports','Caven Lacrosse and Sports Center at Clark Field','xz','South of Jester Circle','UT RecSports facility with a synthetic multi-use field, a 444-yard jogging loop and a THRIVE 450 outdoor gym by Waller Creek.','',{xz:[463.5,533.5],t:'running track lacrosse jogging'});
 A('sports','Darrell K Royal–Texas Memorial Stadium','DKR','','Football stadium. Tickets and gameday info are on the athletics site.','https://texassports.com/',{t:'football stadium dkr'});
 A('sports','Moody Center','MOODY','','Arena for basketball and concerts. Tickets through the official site.','https://moodycenteratx.com/',{t:'basketball arena concerts'});
 A('sports','UFCU Disch-Falk Field','xz','East side of campus','Baseball stadium.','https://texassports.com/',{xz:[1147,783],u:1,t:'baseball'});

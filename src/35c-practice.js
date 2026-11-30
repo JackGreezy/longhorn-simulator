@@ -154,12 +154,72 @@ const LAXF={cx:463.5,cz:533.5,deg:129.4,L:100.584,W:54.864,y:0,goals:[],stands:[
   const track=new T.CatmullRomCurve3(trackPoints.map(([x,z])=>new T.Vector3(x,0,z)),true);
   const trackWidth=3.4;
   const trackPath=track.getSpacedPoints(Math.ceil(track.getLength()*2)).map(({x,z})=>[x,z]);
+  const trackMaterial=upLit(gmat(noiseTex('#a45f58',.14),6));
   const trackGeo=new Geo();
   ribbon(trackGeo,trackPath,trackWidth,col('#ffffff'),.22,2);
-  const trackMesh=addM(trackGeo,upLit(gmat(noiseTex('#a45f58',.14),6)),false);
+  const trackMesh=addM(trackGeo,trackMaterial,false);
   trackMesh.name='Clark Field jogging track';
   LAXF.track={path:trackPath,width:trackWidth,length:track.getLength()};
+  // Replace the concrete mask inside the loop with a draped turf apron.
+  const drape=(outlines,lift,material,name)=>{
+    const mesh=new Geo(), step=2;
+    const vertex=([x,z])=>[x,lift(x,z),z], uv=([x,z])=>[x*.35,z*.35];
+    for(const outline of outlines){
+      const xs=outline.map(p=>p[0]), zs=outline.map(p=>p[1]);
+      const minX=Math.floor(Math.min(...xs)),maxX=Math.max(...xs),minZ=Math.floor(Math.min(...zs)),maxZ=Math.max(...zs);
+      for(let z=minZ;z<maxZ;z+=step){
+        for(let x=minX;x<maxX;x+=step){
+          const patch=clipPoly(outline,[[x,z],[x+step,z],[x+step,z+step],[x,z+step]]);
+          for(let i=1;i+1<patch.length;i++){
+            const a=patch[0],b=patch[i],c=patch[i+1];
+            mesh.tri(vertex(a),vertex(b),vertex(c),UP,WHc,uv(a),uv(b),uv(c));
+          }
+        }
+      }
+    }
+    const surface=addM(mesh,material,false);
+    if(surface)surface.name=name;
+  };
+  const apron=track.getSpacedPoints(96).slice(0,-1).map(({x,z})=>[x,z]);
+  const halfLength=L/2-.65,halfWidth=W/2-.65;
+  const apronBands=[
+    [-120,-halfLength,-120,120],[halfLength,120,-120,120],
+    [-halfLength,halfLength,-120,-halfWidth],[-halfLength,halfLength,halfWidth,120],
+  ].map(([u0,u1,v0,v1])=>clipPoly(apron,[fr.w(u0,v0),fr.w(u1,v0),fr.w(u1,v1),fr.w(u0,v1)]));
+  drape(apronBands,(x,z)=>Math.min(Y(x,z)+.13,inP(x,z,P)?y-.045:Infinity),
+    upLit(gmat(noiseTex('#408047',.20),3)),'Clark Field turf apron');
+
+  // THRIVE 450, at the creek end of the track. Footprint traced from the city aerial.
   const X=GG('lax'),N=NG('lax');
+  const gymX=431.5,gymZ=588.25,gymY=Y(gymX,gymZ),steel=col('#424349'),posts=col('#633c2e'),pads=col('#272b2d');
+  drape([[[425.8,591.8],[425.8,586.9],[429,584.4],[435.1,583.7],[438.8,585.9],[441,593.1],[435.6,594.7],[428.7,594.4]]],
+    (x,z)=>Y(x,z)+.18,trackMaterial,'Clark Field outdoor fitness pad');
+  for(const dx of[-3,-.6,1.8])for(const dz of[-.8,.8]){
+    const x=gymX+dx,z=gymZ+dz;
+    cyl(X,x,Y(x,z),z,.072,.072,2.42,posts,8);
+  }
+  for(const dz of[-.8,.8])rail(X,gymX-3,gymY+2.38,gymZ+dz,gymX+1.8,gymZ+dz,.065,.065,steel);
+  for(let i=0;i<7;i++){
+    const x=gymX-2.85+i*.38;
+    rail(X,x,gymY+2.35,gymZ-.8,x,gymZ+.8,.055,.055,steel);
+  }
+  for(const h of[.45,.78,1.11,1.44,1.77,2.10]){
+    rail(X,gymX+1.8,gymY+h,gymZ-.8,gymX+1.8,gymZ+.8,.06,.06,steel);
+  }
+  for(const dz of[-.43,.43]){
+    const z=gymZ+dz;
+    rail(X,gymX+1.92,gymY+1.18,z,gymX+3.13,z,.065,.065,steel);
+    cyl(X,gymX+3.13,Y(gymX+3.13,z),z,.065,.065,1.22,posts,8);
+  }
+  for(let i=0;i<3;i++){
+    const x=gymX-2.7+i*.85,z=gymZ+1.7,h=.3+i*.15;
+    cyl(X,x,Y(x,z),z,.06,.075,h,posts,8);
+    cyl(X,x,Y(x,z)+h,z,.28,.28,.065,pads,12);
+  }
+  box(X,gymX-.5,gymY+.42,gymZ-1.55,.58,.11,1.45,pads);
+  for(const z of[gymZ-2.1,gymZ-1])cyl(X,gymX-.5,Y(gymX-.5,z),z,.06,.06,.46,posts,8);
+  pin(gymX,gymZ,'Clark Field Outdoor Gym');
+
   /* goals: 6 ft x 6 ft, pipes orange, nets white; crease circle is painted on the turf */
   for(const s of[-1,1]){const u=36.576*s,d=-s,gc=col('#e8690f'),nw=col('#f4f4f0'),z0=1.83;const P2=(du,v,h)=>{const q=fr.w(u+s*du,v);return[q[0],y+h,q[1]]};
    for(const v of[-.9144,.9144]){const q=fr.w(u,v);box(X,q[0],y,q[1],.07,z0,.07,gc,fr.rot)}const q=fr.w(u,0);box(X,q[0],y+z0,q[1],.07,.07,1.93,gc,fr.rot);
@@ -176,8 +236,13 @@ const LAXF={cx:463.5,cz:533.5,deg:129.4,L:100.584,W:54.864,y:0,goals:[],stands:[
   /* scoreboard: fully digital board at the north-east end */
   {const sb=new T.MeshLambertMaterial({map:canvas(512,256,(g,w,h)=>{g.fillStyle='#101214';g.fillRect(0,0,w,h);g.fillStyle='#bf5700';g.fillRect(0,0,w,46);g.fillStyle='#fff';g.font='900 33px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('TEXAS LACROSSE',w/2,24,490);g.font='800 24px Arial,sans-serif';g.fillText('HOME',w*.2,74);g.fillText('GUEST',w*.8,74);g.fillStyle='#ffb347';g.font='900 100px Courier New,monospace';g.fillText('7',w*.2,150);g.fillText('5',w*.8,150);g.font='800 54px Courier New,monospace';g.fillText('08:41',w*.5,138);g.fillStyle='#fff';g.font='700 22px Arial,sans-serif';g.fillText('QTR 3',w*.5,190);g.fillStyle='#ff5a3c';g.fillText('SHOT CLOCK 22',w*.5,226)}),side:T.DoubleSide});
    const q=fr.w(-58.5,-6);const m=new T.Mesh(new T.PlaneGeometry(9,4.5),sb);m.position.set(q[0],y+5.2,q[1]);m.rotation.y=-fr.rot+PI/2;scene.add(m);for(const d of[-3.4,3.4]){const p=fr.w(-58.5,-6+d);box(X,p[0],y,p[1],.3,7.4,.3,col('#383c40'))}box(X,q[0],y+2.9,q[1],.3,.3,9.3,col('#383c40'),fr.rot);LAXF.sb=[q[0],q[1]]}
-  /* bleachers along the south-east side (OSM bleachers ways), banners on the fence, fence and light poles */
-  const cc=[463.5,533.5],bs=[];bleacher(X,520,521.5,496,555,cc[0],cc[1],4,y,bs);bleacher(X,494,557.5,477,577,cc[0],cc[1],4,y,bs);LAXF.stands=bs;
+  // Aluminum bleacher banks on the creek sideline, with gaps between sections.
+  const bs=[];
+  for(const [start,end] of [[-43,-33],[-32,-22],[-21,-11],[-10,0],[4,14],[15,25],[26,36]]){
+    const a=fr.w(start,-30.6),b=fr.w(end,-30.6);
+    bleacher(X,...a,...b,463.5,533.5,3,(Y(...a)+Y(...b))*.5,bs);
+  }
+  LAXF.stands=bs;
   const o=grow(P,2.2);if(o){fence(X,[o[1],o[2],o[3],o[0],o[1]],{h:1.2,step:3.5,y:y,last:false,ok:(x,z)=>ok(x,z,.8)})}
   const bn=banner('TEXAS LACROSSE'),bn2=banner('HOOK EM LAX',0);banners(fr,[[bn,-8,-28.4,y+.75,5.6,1],[bn,8,-28.4,y+.75,5.6,1],[bn2,24,-28.4,y+.75,5.2,1],[bn,-30,-28.4,y+.75,5.6,1],[bn,-8,28.5,y+.75,5.6,-1],[bn2,10,28.5,y+.75,5.2,-1],[bn,30,28.5,y+.75,5.6,-1]]);
   for(const[u,v]of[[-52,-32],[52,-32],[-52,32],[52,32]]){const q=fr.w(u,v);if(ok(q[0],q[1],1.5))pole(X,q[0],q[1],22,fr.rot,Y(q[0],q[1]))}
