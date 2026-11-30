@@ -140,6 +140,25 @@ const LAXF={cx:463.5,cz:533.5,deg:129.4,L:100.584,W:54.864,y:0,goals:[],stands:[
  /* ================= 6. Clark Field = Caven Lacrosse and Sports Center (Texas Lacrosse home) ================= */
  {const P=[[517,512],[474,477],[410,555],[453,590]],fr=FRm(463.5,533.5,129.4),y=lvl(463.5,533.5,10),G=new Geo(),L=101.1,W=55.4;LAXF.y=y;Object.assign(LAXF,{fr,w:fr.w,loc:fr.loc,rot:fr.rot});
   const tex=mTex(L,W,10,g=>{stripes(g,L,W,'#2c7b43','#318349',4.572);laxMarks(g)});surf(G,fr,L,W,P,y);addM(G,tmat(tex),false);
+  // Austin 2025 aerial: the red jogging path bends around the field and the creek-side plaza.
+  const trackPoints=[
+    [405.6,550],[407,540],[418,524],[434,505],
+    [453,483],[462,474],[472,471.8],[489,474.3],
+    [513.5,479],[520.4,481.9],[525.7,488.5],[528.5,496.6],
+    [531.1,506],[531.1,512.6],[529,519.6],[524.1,527.2],
+    [514.4,540.6],[501.3,556.9],[490.3,569.9],[480.7,578],
+    [469.8,584.5],[460,591],[453,596.4],[442.5,597],
+    [430.7,595.5],[422.1,593.1],[417.1,589.5],[413.5,583.3],
+    [411.8,577.1],[411.8,569],[408.5,561.6],[406.4,555.8],
+  ];
+  const track=new T.CatmullRomCurve3(trackPoints.map(([x,z])=>new T.Vector3(x,0,z)),true);
+  const trackWidth=3.4;
+  const trackPath=track.getSpacedPoints(Math.ceil(track.getLength()*2)).map(({x,z})=>[x,z]);
+  const trackGeo=new Geo();
+  ribbon(trackGeo,trackPath,trackWidth,col('#ffffff'),.22,2);
+  const trackMesh=addM(trackGeo,upLit(gmat(noiseTex('#a45f58',.14),6)),false);
+  trackMesh.name='Clark Field jogging track';
+  LAXF.track={path:trackPath,width:trackWidth,length:track.getLength()};
   const X=GG('lax'),N=NG('lax');
   /* goals: 6 ft x 6 ft, pipes orange, nets white; crease circle is painted on the turf */
   for(const s of[-1,1]){const u=36.576*s,d=-s,gc=col('#e8690f'),nw=col('#f4f4f0'),z0=1.83;const P2=(du,v,h)=>{const q=fr.w(u+s*du,v);return[q[0],y+h,q[1]]};
@@ -158,7 +177,7 @@ const LAXF={cx:463.5,cz:533.5,deg:129.4,L:100.584,W:54.864,y:0,goals:[],stands:[
   {const sb=new T.MeshLambertMaterial({map:canvas(512,256,(g,w,h)=>{g.fillStyle='#101214';g.fillRect(0,0,w,h);g.fillStyle='#bf5700';g.fillRect(0,0,w,46);g.fillStyle='#fff';g.font='900 33px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('TEXAS LACROSSE',w/2,24,490);g.font='800 24px Arial,sans-serif';g.fillText('HOME',w*.2,74);g.fillText('GUEST',w*.8,74);g.fillStyle='#ffb347';g.font='900 100px Courier New,monospace';g.fillText('7',w*.2,150);g.fillText('5',w*.8,150);g.font='800 54px Courier New,monospace';g.fillText('08:41',w*.5,138);g.fillStyle='#fff';g.font='700 22px Arial,sans-serif';g.fillText('QTR 3',w*.5,190);g.fillStyle='#ff5a3c';g.fillText('SHOT CLOCK 22',w*.5,226)}),side:T.DoubleSide});
    const q=fr.w(-58.5,-6);const m=new T.Mesh(new T.PlaneGeometry(9,4.5),sb);m.position.set(q[0],y+5.2,q[1]);m.rotation.y=-fr.rot+PI/2;scene.add(m);for(const d of[-3.4,3.4]){const p=fr.w(-58.5,-6+d);box(X,p[0],y,p[1],.3,7.4,.3,col('#383c40'))}box(X,q[0],y+2.9,q[1],.3,.3,9.3,col('#383c40'),fr.rot);LAXF.sb=[q[0],q[1]]}
   /* bleachers along the south-east side (OSM bleachers ways), banners on the fence, fence and light poles */
-  const cc=[463.5,533.5],bs=[];bleacher(X,520,521.5,496,555,cc[0],cc[1],7,y,bs);bleacher(X,494,557.5,477,577,cc[0],cc[1],6,y,bs);LAXF.stands=bs;
+  const cc=[463.5,533.5],bs=[];bleacher(X,520,521.5,496,555,cc[0],cc[1],4,y,bs);bleacher(X,494,557.5,477,577,cc[0],cc[1],4,y,bs);LAXF.stands=bs;
   const o=grow(P,2.2);if(o){fence(X,[o[1],o[2],o[3],o[0],o[1]],{h:1.2,step:3.5,y:y,last:false,ok:(x,z)=>ok(x,z,.8)})}
   const bn=banner('TEXAS LACROSSE'),bn2=banner('HOOK EM LAX',0);banners(fr,[[bn,-8,-28.4,y+.75,5.6,1],[bn,8,-28.4,y+.75,5.6,1],[bn2,24,-28.4,y+.75,5.2,1],[bn,-30,-28.4,y+.75,5.6,1],[bn,-8,28.5,y+.75,5.6,-1],[bn2,10,28.5,y+.75,5.2,-1],[bn,30,28.5,y+.75,5.6,-1]]);
   for(const[u,v]of[[-52,-32],[52,-32],[-52,32],[52,32]]){const q=fr.w(u,v);if(ok(q[0],q[1],1.5))pole(X,q[0],q[1],22,fr.rot,Y(q[0],q[1]))}
