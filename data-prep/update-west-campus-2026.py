@@ -1821,6 +1821,44 @@ def detail_south_campus_condos(records):
             records.append(path)
 
 
+def detail_salado_apartment_block(records):
+    # Connect the three street-facing properties to the existing Salado sidewalk.
+    # Little Salado's surveyed footprint sits farther back toward San Pedro.
+    sidewalk = [-557, -781.9, -578.3, -521.6]
+    x0, z0, x1, z1 = sidewalk
+    sites = [
+        ("Casa de Salado", (-614, -636), -639.2, [-575.2, -639.2]),
+        ("Big Salado Apartments", (-586, -611), -611.3, [-570.9, -611.3]),
+        ("Salado Place Condominiums", (-600, -572), -570.7, [-586.2, -570.7]),
+        ("Little Salado Apartments", (-602, -593), None, [-614.1, -591.05]),
+    ]
+    points = [sidewalk[:2]]
+    for name, sample, street_z, entry in sites:
+        row, = [r for r in records if r[0] == "b"
+                 and survey.building_polygon(r).covers(Point(*sample))]
+        row[1] = name
+        row.extend([None] * (15-len(row)))
+        row[14] = entry
+        if street_z is None:
+            approach = [-632.4, -580.5, -631.4, -592.4]
+        else:
+            curb = [round(x0+(x1-x0)*(street_z-z0)/(z1-z0), 2), street_z]
+            points.append(curb)
+            approach = curb
+        path = ["r", "f", 1.56, approach+entry, ""]
+        if path not in records:
+            records.append(path)
+    # The City's aerial shows a small tree in the open court.
+    tree = ["t", -597.9, -645.1, 5.9, 3.1, 0]
+    if tree not in records:
+        records.append(tree)
+    points.append(sidewalk[2:])
+    for row in records:
+        if row[:3] == ["r", "f", 2.6] and row[3] == sidewalk:
+            row[3] = survey.flat(points)
+            break
+
+
 def connect_piazza_navona_and_tri_delta(records):
     sites = [
         ("Piazza Navona", (-607, -489),
@@ -2945,6 +2983,7 @@ def main():
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)
     connect_piazza_navona_and_tri_delta(records)
+    detail_salado_apartment_block(records)
     detail_guadalupe_2801(records)
     detail_guadalupe_2828(records)
     correct_addressed_footprints(records)

@@ -21,6 +21,14 @@ slot('dosRiosStone',[(g,R)=>{
   fr(g,shades[Math.floor(R()*shades.length)],x,y+.65,13.35,4.35);
  }
 }]);
+slot('casaWhiteBrick',[(g,R)=>{
+ fr(g,'#d8d5cd',0,0,TW,TH);
+ const colors=['#f0efe9','#e6e4dd','#f6f3ec','#eeebe4'];
+ for(let row=0;row*2.72<TH;row++){
+  for(let x=-7+(row%2)*3.5;x<TW;x+=7)
+   fr(g,colors[(R()*colors.length)|0],x,row*2.72,6.62,2.36);
+ }
+}]);
 slot('upperNuecesWall',[(g,R)=>{
  fr(g,'#dfddd4',0,0,TW,TH);
  for(let y=3;y<TH;y+=7)fr(g,'#c6c4ba',0,y,TW,1);
@@ -812,6 +820,10 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'casaSalado',re:/^Casa de Salado$/,facing:[1,0]},
+ {k:'bigSalado',re:/^Big Salado Apartments$/,facing:[1,0]},
+ {k:'littleSalado',re:/^Little Salado Apartments$/,facing:[-1,0]},
+ {k:'saladoPlace',re:/^Salado Place Condominiums$/,facing:[1,0],sign:{t:'2604',c:'#373e3f'}},
  {k:'piazzaNavona',re:/^Piazza Navona$/,facing:[0,-1],sign:{t:'PIAZZA NAVONA',c:'#e0d5bc'}},
  {k:'ubcSanctuary',re:/^University Baptist Church$/,facing:[1,0]},
  {k:'ubcEducation',re:/^University Baptist Education Building$/,facing:[-1,0]},
@@ -5657,7 +5669,126 @@ function piazzaNavona(b,s){
  return true;
 }
 
+function saladoApartmentBlock(b,s){
+ const G=gOf(GA,b.cx,b.cz),outline=b.poly,edges=edgesOf(outline,(x,z)=>insideP(outline,x,z));
+ const [x,z]=b.entrance,grade=Y(x,z),[nx,nz]=s.facing;
+ const distance=e=>segDist(x,z,[e.ax,e.az,e.ax+e.ux*e.L,e.az+e.uz*e.L])[0];
+ const front=edges.filter(e=>e.L>5.2&&e.nx*nx+e.nz*nz>.82).sort((a,c)=>distance(a)-distance(c))[0];
+ if(!front)return false;
+ const casa=s.k==='casaSalado',big=s.k==='bigSalado',little=s.k==='littleSalado',place=s.k==='saladoPlace';
+ const levels=big?4:place?3:2,eave=little?b.roof-3.2:b.roof;
+ const first=casa?b.mid-.02:place?grade+.09:eave-levels*3.03;
+ const trim=big?'#d7d7ce':little?'#a1b5b8':place?'#d8d2c3':'#4b4946';
+ const wall=big?'#a6a8a5':little?'#6b99b2':place?'#f7f3e7':'#faf9f5';
+ const part=(e,u,y,d,w,h,dd,c)=>midrisePart(G,e,u,y,d,w,h,dd,c);
+ const entry=clamp((x-front.ax)*front.ux+(z-front.az)*front.uz,place?2.4:1.8,front.L-(place?2.4:1.8));
+ for(const e of edges){
+  const bottom=yMinAlong(e)-.28,east=e.nx>.76,west=e.nx<-.76;
+  const stone=little?first+2.9:big?first+3.05:eave;
+  if(little||big)strip(G,e,bottom,stone,1,big?'flat':'dosRiosStone',big?'#a6a5a0':'#cbbda0',0,()=>0,0);
+  const start=little||big?stone:bottom;
+  if(place&&e===front){
+   const shifted=(u,L)=>({...e,ax:e.ax+e.ux*u,az:e.az+e.uz*u,L});
+   const opening=1.79;
+   for(const [u,length] of [[0,entry-opening],[entry+opening,e.L-entry-opening]])
+    strip(G,shifted(u,length),start,eave,3,'dosRiosStone',wall,0,()=>0,0);
+   strip(G,shifted(entry-opening,2*opening),start,eave,3,'dosRiosStone','#afa997',0,()=>0,-1.18);
+  }else strip(G,e,start,eave,little?2:levels,little?'saladoLaps':big?'flat':place?'dosRiosStone':'casaWhiteBrick',wall,0,()=>0,0);
+  if(!little)part(e,e.L*.5,eave-.15,.12,e.L+.12,.17,casa?.59:.28,casa?'#494643':trim);
+  if(e.L<4.5)continue;
+  const bays=Math.max(1,Math.round(e.L/(casa?5.39:big?4.42:3.72))),pitch=e.L/bays;
+  for(let i=0;i<bays;i++){
+   const u=(i+.5)*pitch,stairs=e===front&&Math.abs(entry-u)<pitch*.43;
+   if(stairs&&(!casa))continue;
+   for(let k=0;k<levels;k++){
+    const y=first+.57+k*(casa?2.79:2.96);
+    const balcony=casa?k===1&&(east||west):big?k>0&&east&&i%2===1:place?k>0&&east:false;
+    const w=casa?1.85:big?1.30:1.4;
+    if(casa)part(e,u,y-.06,.044,w+.12,balcony?2.0:1.61,.096,'#4b4845');
+    historicSash(G,e,u,y,.115,w,balcony?1.83:1.34,2,1,trim,'#53646b');
+    if(balcony){
+     const d=casa?.54:.72,reach=casa?1.02:1.40,span=Math.min(pitch-.33,w+.52);
+     part(e,u,y-.175,d,span,.17,reach,'#575451');
+     midriseRail(G,e,u-span/2,u+span/2,y-.02,reach,'#44494b');
+    }
+   }
+   if(casa&&(east||west)&&pitch>4.3){
+    for(const h of [.94,3.87])for(let c=0;c<3;c++)for(let r=0;r<3;r++)
+     part(e,u+pitch*.37+c*.112,first+h+r*.13,.064,.066,.066,.07,'#645f55');
+   }
+  }
+ }
+ if(little){
+  surveyedRoof(G,outline,front,eave,b.roof,'hip','#6b686c');
+  // This side meets the parking area toward San Pedro. The stairs rise
+  // along the blue upper façade to its landing.
+  part(front,entry,grade+.07,.21,1.06,2.22,.19,'#a65340');
+  const land=first+2.93;
+  part(front,entry,land-.13,.77,2.16,.205,1.49,'#666f6f');
+  midriseRail(G,front,entry-1.05,entry+1.05,land,1.43,'#323c41');
+  for(let i=0;i<11;i++){
+   const y=lerp(grade+.20,land-.13,i/10),u=entry-3.1+i*.216;
+   part(front,u,y,1.25,.30,.11,.85,'#6e7371');
+  }
+  return true;
+ }
+ fillUp(G,[outline],eave,CO(casa?'#686663':big?'#c6c4bc':'#686467'));
+ if(casa){
+  const gate={...front,ax:-578.25,az:-641.06,ux:-.073,uz:1,nx:1,nz:.073,L:4.08};
+  const y=Y(-576.7,-639.1);
+  for(let i=0;i<23;i++)part(gate,.12+i*.175,y,.05,i%11===0?.077:.034,2.03,.047,'#4f5050');
+  for(const h of [.18,1.67,1.98])part(gate,2.08,y+h,.05,4.03,.046,.045,'#454749');
+  const court=[[-603.04,-650.2],[-591.13,-649.3],[-592.40,-630.37],[-604.12,-631.22]];
+  const ground=court.map(([a,c])=>[a,Y(a,c)+.10,c]);
+  qf(G,...ground,UP,CO('#aaa08c'));
+  const garden=[[-600.75,-648],[-595.39,-647.64],[-595.88,-640.76],[-601.28,-641.17]];
+  qf(G,...garden.map(([a,c])=>[a,Y(a,c)+.125,c]),UP,CO('#666d49'));
+  for(const [a,c] of [[-608,-654],[-596,-654],[-583.2,-646.5],[-609.8,-625.8],[-583.8,-625.4]])
+   for(let q=0;q<3;q++)box(G,a+q*.9,eave,c+q*.22,.66,.38,.64,CO('#595b55'));
+  return true;
+ }
+
+ const dark='#414748';
+ if(big){
+  part(front,entry,grade+.07,.11,4.86,2.64,.20,dark);
+  for(let i=0;i<29;i++)part(front,entry+4.64*(i/28-.5),grade+.08,.239,.034,2.59,.031,'#747875');
+  for(const h of [.15,1.55,2.55])part(front,entry,grade+h,.258,4.75,.056,.063,'#6c756f');
+  for(const i of [-1,1])part(front,entry+i*2.62,grade,.46,.61,3.05,.63,'#bdbdb5');
+  part(front,entry,grade+2.69,.42,5.87,.43,.69,'#b8b7af');
+  for(const i of [-1,1]){
+   const u=clamp(entry+i*3.25,1.2,front.L-1.2);
+   for(let k=1;k<4;k++){
+    const y=first+k*3.03+.43;
+    const vertical=1.92;
+    part(front,u,y-.17,.10,1.55,vertical+.35,.14,'#d9d9d0');
+    historicSash(G,front,u,y,.19,.96,vertical,2,2,'#d6d7cd','#536870');
+   }
+  }
+  for(const [a,c] of [[-593,-615],[-580,-610],[-583,-604],[-591,-605]])
+   for(let i=0;i<3;i++)box(G,a+i*.94,eave,c,.62,.38,.62,CO('#888983'));
+  return true;
+ }
+ // Limestone entrance piers frame the recessed stair and its stacked landings.
+ const width=3.58;
+ part(front,entry,grade-.17,-.54,width,.19,1.48,'#b2aaa0');
+ for(const side of [-1,1])
+  part(front,entry+side*(width/2-.075),grade,-.53,.15,eave-grade-.22,1.4,'#b8ad93');
+ for(const j of [-1,1]){
+  const u=entry+j*2.02;
+  part(front,u,grade-.10,.29,.62,eave-grade-.04,.73,wall);
+  for(let h=.23;h<eave-grade-.2;h+=.24)
+   part(front,u,grade+h,.669,.58,.027,.027,'#a9a38d');
+ }
+ for(const h of [2.79,5.73]){
+  part(front,entry,grade+h,.47,width,.34,1.11,trim);
+  midriseRail(G,front,entry-width*.5,entry+width*.5,grade+h+.32,.985,'#43494b');
+ }
+ s._sign=sign(front,entry,grade+2.985,.29,s.sign.i,s.sign.c,1.04);
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='casaSalado'||s.k==='bigSalado'||s.k==='littleSalado'||s.k==='saladoPlace')return saladoApartmentBlock(b,s);
  if(s.k==='piazzaNavona')return piazzaNavona(b,s);
  if(s.k==='ubcSanctuary'||s.k==='ubcEducation')return universityBaptist(b,s);
  if(s.k==='parkPlace')return parkPlaceApartments(b,s);
