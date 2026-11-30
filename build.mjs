@@ -15,7 +15,7 @@ const imageAlt='Longhorn Simulator title beside an in-game walk along Guadalupe 
 const meta=`<title>${title}</title>
 <meta name="description" content="${desc}">
 <link rel="canonical" href="${site}">
-<link rel="icon" href="brand/favicon.ico" sizes="any">
+<link rel="icon" href="brand/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Longhorn Simulator">
