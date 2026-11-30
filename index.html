@@ -1,0 +1,193 @@
+<title>Longhorn Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;800;900&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: an exam blue book lies on the left edge of a sunlit campus; every HUD piece is a torn page of it. Single light look by choice. */
+:root{
+  --book:#b9d3e8; --page:#eef5fa; --ink:#15233f; --rule:#7fa4c4; --burnt:#bf5700; --oak:#3f6138; --lime:#e9dfc8; --sky:#8fcbe8;
+  --display:"Besley","Rockwell","Georgia",serif; --body:"Public Sans","Helvetica Neue",Arial,sans-serif;
+}
+html,body{height:100%;margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);overflow:hidden}
+*{box-sizing:border-box}[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--burnt);outline-offset:2px}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#gl{display:block;width:100%;height:100%;touch-action:none}
+.book{background:var(--book);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+#title{position:absolute;inset:0;display:flex;align-items:center;overflow:auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#cover{width:min(400px,100%);margin:auto 0 auto clamp(0px,4vw,64px);padding:24px 26px;display:grid;gap:16px}
+.cover-name{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:10px}
+.cover-name img{display:block;width:44px;height:44px}
+#cover h1{font:900 clamp(34px,8vw,47px)/.96 var(--display);margin:0;letter-spacing:-.02em}
+#cover p{margin:0;line-height:1.45}
+.line{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:10px;min-height:38px;border-bottom:2px solid var(--ink)}
+.line>span{font-weight:600}
+.line input[type=text]{background:none;border:0;padding:6px 0;font-family:var(--display);font-weight:500;font-size:18px;min-width:0;width:100%}
+.opts{display:flex;gap:6px;flex-wrap:wrap;padding-block:4px}
+.opts button{border:2px solid transparent;background:none;padding:4px 8px;cursor:pointer;font-weight:600}
+.opts button[aria-pressed=true]{border-color:var(--ink);background:var(--page)}
+.opts .sw{width:30px;height:30px;padding:0;border:2px solid var(--ink);background:var(--c)}
+.opts .sw[aria-pressed=true]{background:var(--c);box-shadow:inset 0 0 0 3px var(--page)}
+.go{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:var(--page);padding:12px 16px;font-weight:700;cursor:pointer}
+.btn.hot{background:var(--burnt);color:#fff;flex:1}
+.btn:hover{filter:brightness(1.06)} .btn:disabled{opacity:.6;cursor:default}
+small{font-size:12px;line-height:1.4}
+#hud{position:absolute;inset:0;pointer-events:none;--l:max(16px,env(safe-area-inset-left,0px));--r:max(16px,env(safe-area-inset-right,0px))}
+#slip{position:absolute;top:16px;left:var(--l);width:min(270px,calc(100% - 100px));padding:10px 14px;background:var(--page);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#slip .k{font-weight:600;font-size:13px}
+#slip .code{font:900 38px/1 var(--display)}
+#slip .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#bell{font:800 22px/1 var(--display);font-variant-numeric:tabular-nums}
+#bell.late{color:var(--burnt)}
+#marks{display:flex;gap:4px;margin-top:8px}
+#marks i{flex:1;height:24px;border:2px solid var(--ink);font:800 13px/20px var(--display);text-align:center;background:var(--book)}
+#marks i.now{background:var(--burnt);color:#fff}
+#heat{position:absolute;left:var(--l);bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;color:#fff;text-shadow:0 1px 3px var(--ink);font-weight:700}
+#tube{width:18px;height:120px;border:2px solid var(--ink);background:var(--page);display:flex;align-items:flex-end}
+#tube b{display:block;width:100%;background:var(--burnt);height:0}
+#buffs{display:grid;gap:4px}
+#mini{position:absolute;right:var(--r);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:clamp(110px,22vw,190px);aspect-ratio:1;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);pointer-events:auto;cursor:pointer;padding:0;background:var(--lime)}
+#street{position:absolute;left:0;right:0;bottom:100%;background:var(--ink);color:#fff;font-weight:700;font-size:13px;padding:4px 8px;text-align:center;line-height:1.2;text-wrap:balance;overflow-wrap:break-word;border:2px solid var(--ink);margin-inline:-2px}
+.steps{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.45}
+body.goo #credit{left:0;right:0;bottom:0;background:rgba(21,35,63,.82);padding:4px max(16px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px));font-size:11px;text-align:right;z-index:5}body.goo #credit b{font-size:13px;margin-right:6px}body.goo #mini,body.goo #heat{margin-bottom:24px}
+#rooms{place-items:start center}#rooms>div{width:min(560px,100%)}#rbody{display:grid;gap:12px}.rctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.rctl label{display:grid;gap:4px;font-weight:600;font-size:13px}.rctl select,.rctl input{font:400 16px var(--body);color:var(--ink);background:#fff;border:2px solid var(--ink);padding:8px 10px;border-radius:0}.rctl .btn[aria-pressed=true]{background:var(--burnt);color:#fff}.rsum{font-size:17px}.rlist{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:46vh;overflow:auto}.rlist li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 10px;border:2px solid var(--ink);background:#fff}.rlist .ok{background:#dcebd2}.rlist .no{background:#f3dccd}.rlist b{font-family:var(--display)}#netchip{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:var(--page);border:2px solid var(--ink);padding:5px 12px;font-weight:700;font-size:13px}
+#mini canvas{width:100%;height:100%;display:block}
+#tools{position:absolute;top:16px;right:var(--r);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:min(480px,calc(50% - 130px));pointer-events:auto;transform-origin:top right;transform:scale(var(--hs,1))}
+#tools button{width:44px;height:44px;border:2px solid var(--ink);background:var(--page);cursor:pointer;display:grid;place-items:center;padding:0}
+#tools #bsky[aria-pressed=true],#tools #bfast[aria-pressed=true],#tools #bfast2[aria-pressed=true],#tools #bfly[aria-pressed=true]{background:var(--burnt);color:#fff}
+#tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2}
+#toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);width:max-content;max-width:min(460px,calc(100% - 32px));padding:10px 16px;background:var(--ink);color:#fff;font-weight:600;text-align:center;line-height:1.4;opacity:0;transition:opacity .25s}
+#toast.on{opacity:1}
+#prompt{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);background:var(--burnt);color:#fff;border:2px solid var(--ink);padding:10px 16px;font-weight:700;pointer-events:auto;cursor:pointer}
+#stick{position:absolute;width:110px;height:110px;border:2px solid #fff;border-radius:50%;background:rgba(21,35,63,.25)}
+#stick b{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#fff}
+.sheet{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:rgba(21,35,63,.45);padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet>div{background:var(--page);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px 24px;width:min(480px,100%);display:grid;gap:14px}
+.sheet h2{font:900 32px/1 var(--display);margin:0}
+.sheet p{margin:0;line-height:1.5}
+.sheet table{border-collapse:collapse;width:100%}
+.sheet td{border-bottom:1px solid var(--rule);padding:6px 4px;font-variant-numeric:tabular-nums}
+.sheet td:last-child{text-align:right;font:800 18px var(--display)}
+#big>div{width:min(980px,100%)} #plan{place-items:start center} #plan>div{width:min(720px,100%)} #pbody{display:grid;gap:12px}
+#bigc{touch-action:none;cursor:crosshair;width:auto;max-width:100%;max-height:calc(100dvh - 150px);height:auto;margin-inline:auto;display:block;border:2px solid var(--ink)}
+#pbody label{display:grid;gap:4px;font-weight:600;font-size:13px;min-width:0}
+#pbody input,#pbody select,#pbody textarea{font:400 16px var(--body);color:var(--ink);background:#fff;border:2px solid var(--ink);padding:8px 10px;width:100%;min-width:0;border-radius:0}
+#pbody textarea{resize:vertical}.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.or{font-weight:700;border-top:1px solid var(--rule);padding-top:12px!important}
+.btn.sm{padding:6px 10px;font-size:13px}.btn.sm.hot{flex:none}.warn{color:#9a3d00;font-weight:600}.warn:empty{display:none}
+#plan .btn.sm{text-decoration:none;display:inline-block}
+.plan-import,.plan-manual{display:grid;gap:10px;border:1px solid var(--rule);padding:12px}
+.plan-import h3{font:800 21px/1.1 var(--display);margin:0}
+.plan-import p{font-size:14px}
+.plan-import ul,.plan-items{margin:0;padding:0;list-style:none}
+.plan-import li{padding:5px 0;border-top:1px solid var(--rule)}
+.plan-import li small,.plan-items small{display:block;overflow-wrap:anywhere}
+.plan-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#plan a.btn{color:var(--ink)}
+#plan a.btn:hover{background:var(--book)}
+.plan-guide{display:grid;gap:18px}
+.plan-guide h3{margin:0;font:800 21px/1.1 var(--display)}
+.plan-guide figure{display:grid;gap:10px;margin:0;padding:12px;border:1px solid var(--rule)}
+.plan-guide img{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+.plan-guide figcaption{display:grid;gap:8px}
+ .plan-guide p,.professor-name{overflow-wrap:anywhere}
+.professor-cards{display:grid;gap:6px;margin-block-start:8px}
+.professor-card{background:var(--book);border:1px solid var(--rule);padding:8px 10px;font-size:13px;min-width:0}
+.professor-name,.professor-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.professor-actions{margin-top:5px;font-size:12px}
+.professor-actions a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.professor-score{font-weight:800;font-variant-numeric:tabular-nums}
+#route-professors{font-size:12px;line-height:1.35;border-top:1px solid var(--rule);margin-top:5px;padding-top:5px}
+.plan-manual summary{font-weight:700;cursor:pointer}
+.plan-manual[open]>:not(summary){margin-block-start:10px}
+.plan-items li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.plan-items li>div:first-child{min-width:0}
+#pbody td:last-child{font:600 14px var(--body)}
+.legs{list-style:none;margin:0;padding:0;display:grid}.legs li{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:10px 4px;border-bottom:1px solid var(--rule)}.stop .t{font:800 17px var(--display);width:92px}.stop-details{flex:1;min-width:160px}.leg{background:var(--book);padding-inline:12px!important}.leg>span:nth-child(2){flex:1;min-width:140px}.leg.tight{background:#f3dfae}.leg.bad{background:#f3c3a4}
+kbd{font:700 12px var(--body);border:2px solid var(--ink);padding:1px 6px;background:var(--page)}
+#credit{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:2px;font-size:10px;color:#fff;text-shadow:0 1px 2px #15233f}
+@media(max-width:620px){#hud{--hs:1!important}#tools{display:grid;grid-template-columns:repeat(2,44px);max-width:none;justify-content:end}#lcol{display:flex;flex-direction:column;gap:8px;position:absolute;top:16px;left:var(--l);width:min(270px,calc(100% - 140px))}#lcol #slip{position:static;width:auto}#topc{position:static;transform:none;align-items:flex-start;text-align:left}.srow{grid-template-columns:1fr}#slip .code{overflow-wrap:anywhere}.sheet td{white-space:nowrap}#slip .code{font-size:30px}#tube{height:80px}}
+#lcol{display:contents}
+#topc{position:absolute;top:16px;left:50%;transform:translateX(-50%) scale(var(--hs,1));transform-origin:top center;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;text-align:center;max-width:220px}
+#topc #netchip{position:static;transform:none}
+#wxhud{background:var(--page);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:5px 12px}
+#wxt{font:800 18px/1.1 var(--display);font-variant-numeric:tabular-nums}
+#wxs{font-size:13px;font-weight:600;line-height:1.3}
+#wxk{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:4px;opacity:.75}
+#live{font-size:12px;font-weight:700;background:var(--ink);color:#fff;padding:3px 10px;border:2px solid var(--ink)}
+#slip,#heat,#mini{transform:scale(var(--hs,1))}#slip{transform-origin:top left}#heat{transform-origin:bottom left}#mini{transform-origin:bottom right}
+#hud.nomini #mini,#hud.noheat #heat,#hud.nowx #wxhud{display:none!important}
+#settings{place-items:start center}#settings>div{width:min(640px,100%)}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#stabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
+#sbody{display:grid;gap:2px}
+.sgrp{font:800 19px/1.1 var(--display);margin:12px 0 2px;border-bottom:1px solid var(--rule);padding-bottom:3px}
+.srow{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:6px 12px;align-items:center;min-height:42px;padding:3px 4px;border-bottom:1px solid var(--rule)}
+.srow>.slab{font-weight:600;font-size:14px}
+.srow.hit{background:#f3dfae}
+.sseg{display:flex;flex-wrap:wrap;gap:6px}
+.sbtn{border:2px solid var(--ink);background:var(--page);padding:5px 10px;font-weight:600;cursor:pointer;min-height:36px;border-radius:0}
+.sbtn[aria-pressed=true]{background:var(--burnt);color:#fff}
+.sbtn.sw{width:34px;padding:0;background:var(--c)}.sbtn.sw[aria-pressed=true]{background:var(--c);box-shadow:inset 0 0 0 3px var(--page)}
+.kbtn{min-width:104px;font-family:var(--display);font-weight:800}.kbtn.on{background:var(--ink);color:#fff}
+.srng{display:grid;grid-template-columns:1fr 56px;gap:8px;align-items:center}.srng input{width:100%;accent-color:var(--burnt);min-height:30px}.srng output{font-weight:700;font-variant-numeric:tabular-nums}
+.srow input[type=text]{font:400 16px var(--body);background:#fff;border:2px solid var(--ink);padding:8px 10px;width:100%;min-width:0;border-radius:0}
+#smsg{min-height:20px;font-weight:600;color:#9a3d00}
+#pincard{display:grid;gap:6px;border:2px solid var(--ink);background:var(--page);padding:10px 12px}
+#pincard .pn{font:800 20px/1.15 var(--display)}
+#big.haspin #bigc{max-height:calc(100dvh - 330px)}
+body.rm *{transition:none!important;animation:none!important}
+</style>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="hud" hidden>
+    <div id="lcol"><div id="slip">
+      <div class="k" id="course"></div>
+      <div class="row"><span class="code" id="code"></span><span id="bell"></span></div>
+      <div class="row k"><span id="clock"></span><span id="dist"></span></div>
+      <div id="marks"></div>
+      <div id="route-professors" hidden></div>
+    </div>
+    <div id="topc"><div id="wxhud" hidden><div id="wxt"></div><div id="wxs"><span id="wxl"></span><span id="wxk"></span></div></div><div id="live" hidden></div><div id="netchip" hidden></div></div></div>
+    <div id="tools">
+      <button id="bfast2" aria-pressed="false" aria-label="Double speed" style="font:900 16px var(--display)">2x</button><button id="bfast" aria-pressed="false" aria-label="Five times speed" style="font:900 16px var(--display)">5x</button><button id="bfly" aria-pressed="false" aria-label="Fly" style="font:900 16px var(--display)">Fly</button>
+      <button id="bsky" aria-pressed="false" aria-label="Time of day: Live time" hidden style="font:900 12px var(--display)">Live</button>
+      <button id="bjump" aria-label="Jump" hidden style="font:700 12px var(--body)">Jump</button>
+      <button id="bmap" aria-label="Open campus map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+      <button id="bsnd" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16 8c2 2 2 6 0 8M18.500 5c4 4 4 10 0 14"/></svg></button>
+      <button id="bpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button id="bset" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></svg></button>
+    </div>
+    <div id="heat"><div id="tube"><b id="merc"></b></div><div id="buffs"><span id="shade"></span><span id="buff"></span></div></div>
+    <button id="mini" aria-label="Open campus map"><canvas width="380" height="380"></canvas><span id="street"></span></button>
+    <div id="toast" role="status"></div>
+    <button id="prompt" hidden></button>
+    <div id="stick" hidden><b></b></div>
+  </div>
+  <div id="title">
+    <div id="cover" class="book">
+      <div class="cover-name"><h1>Longhorn Simulator</h1><img src="brand/logo.png" alt="" width="44" height="44"></div>
+      <p>Put in your classes, chapter, practices and clubs. Walk every route on the Forty Acres before you have to.</p>
+      <label class="line"><span>Name</span><input type="text" id="name" maxlength="18" placeholder="Print clearly" autocomplete="off"></label>
+      <div class="line"><span>Year</span><div class="opts" id="year"></div></div>
+      <div class="line"><span>Shirt</span><div class="opts" id="shirt"></div></div>
+      <div class="line" id="styleRow" hidden><span>Campus</span><div class="opts" id="styleOpts"><button data-s="sim" aria-pressed="true">Simulator</button><button data-s="google" aria-pressed="false">Google 3D</button></div></div>
+      <div class="line" id="netRow" hidden><span>Free roam</span><div class="opts"><button id="net" aria-pressed="false">Offline</button></div></div>
+      <small id="yearnote"></small>
+      <div class="go"><button class="btn hot" id="myweek" disabled>Build my week</button></div>
+      <div class="go"><button class="btn" id="wander" disabled>Wander campus</button><button class="btn" id="start" disabled>Laying out campus…</button><button class="btn" id="bset2">Settings</button></div>
+      <small id="best"></small>
+      <small>Unofficial fan project, not affiliated with the University of Texas. Map data © OpenStreetMap contributors (ODbL).</small>
+    </div>
+  </div>
+  <div class="sheet" id="big" hidden><div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 id="maph">Campus map</h2><div class="go"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="bigx">Close map</button></div></div><canvas id="bigc" width="1400" height="1000"></canvas><div id="pincard" hidden></div></div></div>
+  <div class="sheet" id="plan" hidden><div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>My week</h2><button class="btn" id="planx">Close</button></div>
+    <div class="opts" id="ptabs"><button data-t="classes">1. Classes</button><button data-t="acts">2. Activities</button><button data-t="routes">3. Routes</button><button data-t="ai">Ask AI</button><button data-t="guide">Screenshot guide</button></div><div id="pbody"></div><datalist id="places"></datalist></div></div>
+  <div class="sheet" id="rooms" hidden><div><div style="display:flex;justify-content:space-between;align-items:start;gap:12px"><h2 id="rname" style="font-size:26px"></h2><button class="btn" id="roomsx">Close</button></div><div id="rbody"></div></div></div>
+  <div class="sheet" id="sheet" hidden><div id="sheetin"></div></div>
+  <div class="sheet" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="sth"><div><div class="shead"><h2 id="sth">Settings</h2><button class="btn" id="setx">Close</button></div><div id="stabs" role="tablist"></div><div id="sbody"></div></div></div>
+  <div id="credit">© OpenStreetMap contributors</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>/*CAMPUS_INLINE*/</script>
+<script src="game.js"></script>

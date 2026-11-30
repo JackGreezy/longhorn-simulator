@@ -1,0 +1,12 @@
+/* ---------- pick a line that fits the place, the hour, the weather and the season ---------- */
+let _ctx=[],_ctxT=-9;
+function ctxPools(n){if(time-_ctxT<2.5&&!n)return _ctx;_ctxT=time;const o=[],add2=(k,w=1)=>{if(LN[k]&&LN[k].length)o.push([k,w])},h=((st.clock%1440)+1440)%1440/60,x=n?n.px:me.x,z=n?n.pz:me.z,near2=(c,r)=>{const t=targets[c];return t&&Math.hypot(t.b.cx-x,t.b.cz-z)<r};
+ if(h>=21||h<.5)add2('ctx_night',2);if(h<5)add2('ctx_late',3);if(h>=5&&h<9.5)add2('ctx_morning',2);if(h>=11&&h<13.5)add2('ctx_lunch');
+ try{if(WX.rain>.1)add2('ctx_rain',4);if(WX.fog>.3)add2('ctx_fog',2);const w=typeof wxNow==='function'?wxNow():null;if(w&&w.temp<=50)add2('ctx_cold',2);if(w&&w.temp>=90)add2('ctx_hot',3)}catch{}
+ try{const d=austinDate().ds,md=d.slice(5),wd=new Date(d+'T12:00:00Z').getUTCDay();if(wd===0||wd===6)add2('ctx_weekend');if(md>='11-24'&&md<='12-25')add2('ctx_holiday',1.5);if(md>='12-01'&&md<='12-15'||md>='04-28'&&md<='05-12')add2('ctx_finals',2)}catch{}
+ if(STAD.on&&Math.hypot(x-FC[0],z-FC[1])<500)add2('ctx_gameday',4);
+ const s=streetAt(x,z)||'';if(s==='Speedway')add2('ctx_speedway',2);if(/Guadalupe/.test(s))add2('ctx_drag',3);if(x<-300&&z<560)add2('ctx_wampus',3);if(near2('PCL',110))add2('ctx_pcl',3);if(near2('EER',110)||near2('ECJ',90)||near2('ETC',80))add2('ctx_eng',3);if(near2('GDC',90))add2('ctx_cs',3);if(near2('TNH',130)||near2('JON',90))add2('ctx_law',3);if(near2('ART',100)||near2('DFA',90)||near2('BMA',90)||near2('WIN',80))add2('ctx_art',3);if(near2('CBA',100)||near2('GSB',90)||near2('RRH',90))add2('ctx_biz',3);if(near2('UNB',90)||near2('WCP',80))add2('ctx_union',3);if(Math.hypot(x+20,z+70)<55)add2('ctx_turtle',4);if(near2('MAI',95))add2('ctx_tower',2);if(Math.hypot(x-FC[0],z-FC[1])<190)add2('ctx_dkr',2);if(x>820&&/Interstate/.test(s))add2('ctx_i35',3);if(z>980&&Math.hypot(x+91,z-1264)<330)add2('ctx_capitol',6);if(/San Jacinto|Waller/.test(s))add2('ctx_creek');if(GARS.some(b=>Math.abs(b.cx-x)<70&&Math.abs(b.cz-z)<70))add2('ctx_garage',1.5);if(stops.some(q=>Math.hypot(q[1]-x,q[2]-z)<16))add2('ctx_bus',3);
+ if(me.y-Y(me.x,me.z)>4)add2('ctx_fly',5);if(st.fast===5&&me.v>20)add2('ctx_fast',4);
+ return _ctx=o}
+/* half the time something general, half the time something that fits */
+function kidLine(n){const o=ctxPools(n);if(o.length&&Math.random()<.55){let t=0;for(const q of o)t+=q[1];let r=Math.random()*t;for(const[k,w]of o){if((r-=w)<=0)return k}}return'kids'}
