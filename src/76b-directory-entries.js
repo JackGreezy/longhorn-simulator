@@ -29,7 +29,7 @@ function directoryEntries(pois,stops){
   const slugFor=e=>e.name.normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const used=new Set();
   for(const e of all){
-    const base=slugFor(e);
+    const base=e.slug||slugFor(e);
     e.slug=base;
     if(used.has(dirPagePath(e)))e.slug=base+'-'+(e.xz?.map(Math.round).join('_')||e.o);
     used.add(dirPagePath(e));

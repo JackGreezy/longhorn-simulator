@@ -1930,6 +1930,42 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_icc_cooperatives(records):
+    # Existing sidewalk edges connect these frontages to the campus walking graph.
+    sites = [
+        ("House of Audre Lorde", (-394, -118), [-404.9, -116.3],
+         [-404.0, -186.2], [-415.2, -62.4], [-407.5, -148.0], [-410.5, -114.5]),
+        ("Helios Co-op", (-430.0, 298.4), [-436.6, 297.9],
+         [-451.7, 404.8], [-438.9, 245.4], [-449.0, 369.6], [-438.9, 245.4]),
+        ("Eden Co-op", (-572.0, 242.0), [-563.8, 241.3],
+         [-553.2, 232.5], [-561.3, 367.1], [-553.4, 234.9], [-555.7, 268.1]),
+        ("New Guild Cooperative", (-394.6, -77.4), [-397.1, -64.3],
+         [-415.2, -62.4], [-320.9, -178.8], [-415.2, -62.4], [-374.2, -58.5]),
+    ]
+    for name, center, entry, first, last, start, end in sites:
+        building, = [r for r in records if r[0] == "b"
+                     and survey.building_polygon(r).covers(Point(center))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[14] = entry
+
+        sidewalk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                     and r[3][:2] == first and r[3][-2:] == last]
+        axis = max(range(2), key=lambda i: abs(end[i]-start[i]))
+        fraction = (entry[axis]-start[axis])/(end[axis]-start[axis])
+        junction = [round(a+fraction*(b-a), 2) for a,b in zip(start, end)]
+        coords = sidewalk[3]
+        vertices = list(zip(coords[::2], coords[1::2]))
+        if tuple(junction) not in vertices:
+            start_index = vertices.index(tuple(start))
+            assert vertices[start_index+1] == tuple(end)
+            offset = (start_index+1)*2
+            coords[offset:offset] = junction
+        path = ["r", "f", 1.6, junction + entry, ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_rio_grande_at_26th(records):
     sites = [
         ("Tejas Club", (-513.0, -539.8), [-512.1, -531.65]),
@@ -3444,6 +3480,7 @@ def main():
     detail_leon_and_west_26th(records)
     detail_hotel_ella(records)
     detail_rio_grande_at_26th(records)
+    detail_icc_cooperatives(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)

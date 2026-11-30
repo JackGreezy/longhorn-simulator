@@ -984,7 +984,10 @@ const SP=[
  {k:'pointe',re:/^Tradition on Rio$/,sign:{t:'TRADITION ON RIO',c:'#ece8dc'}},
  {k:'crest',re:/^Crest at Pearl$/,pod:0,tst:'pearl',tsel:'corner',sign:{t:'CREST AT PEARL',c:'#5a4a3a',on:'top'}},
  {k:'coop21',re:/^21st Street Co-op$/,pod:0,tst:'coopStone',retail:0,sign:{t:'21ST STREET CO-OP',c:'#5a3d2a',on:'top'}},
- {k:'guild',re:/^New Guild Cooperative$/,pod:0,tst:'cooperative',tsel:'zero',retail:0,sign:{t:'NEW GUILD CO-OP',c:'#5a3d2a',on:'top'}},
+ {k:'guild',re:/^New Guild Cooperative$/,icc:{wall:'#e1dfcf',trim:'#4c7f71',nx:0,nz:1},sign:{t:'510',c:'#eee5ce'}},
+ {k:'audreLorde',re:/^House of Audre Lorde$/,icc:{wall:'#dedbcd',trim:'#526163',nx:-1,nz:0},sign:{t:'HOUSE OF AUDRE LORDE',c:'#4d5e53'}},
+ {k:'helios',re:/^Helios Co-op$/,icc:{wall:'#cfbd83',trim:'#8c7354',nx:-1,nz:0},sign:{t:'1909',c:'#f0e1bb'}},
+ {k:'eden',re:/^Eden Co-op$/,icc:{wall:'#83a0b5',trim:'#d0d2c5',nx:1,nz:0},sign:{t:'1910',c:'#ece5cd'}},
  {k:'hotelEllaHouse',re:/^Goodall Wooten House$/},
  {k:'hotelEllaWing',re:/^Hotel Ella Guest Wing$/},
  {k:'hotelEllaBallroom',re:/^Hotel Ella Ballroom$/,sign:{t:'HOTEL ELLA',c:'#efebdf'}},
@@ -6982,7 +6985,125 @@ function littlefieldApartments(b,s){
  return true;
 }
 
+function iccResidence(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const {wall,trim,nx,nz}=s.icc;
+ const audre=s.k==='audreLorde',helios=s.k==='helios',guild=s.k==='guild',eden=s.k==='eden';
+ const front=guild?{ax:-388.7,az:-66.5,ux:-.9972,uz:-.075,nx:-.075,nz:.9972,L:13.25,mx:-395.3,mz:-67.0}
+  :edges.filter(e=>e.nx*nx+e.nz*nz>.94).sort((a,b)=>b.L-a.L)[0];
+ if(!front)return false;
+ const L=front.L,u=L*(helios?.43:guild?.59:eden?.46:.39),roof=b.roof;
+ const P=(x,y,d)=>PT(front,x,y,d),part=(x,y,d,w,h,t,c)=>midrisePart(G,front,x,y,d,w,h,t,c);
+ const [frontX,,frontZ]=P(u,0,1.85),grade=Y(frontX,frontZ),deck=grade+(audre?.54:.64);
+ const eave=audre?roof-.85:helios?roof-3.85:guild?roof-2.4:roof-2.45;
+ const floorHeight=(eave-deck)/2,glass='#55615f';
+ const roofColor=helios?'#66524a':b.roofColor||'#696669';
+ for(const e of edges){
+  const ground=yMinAlong(e)-.27,streetward=e.nx*nx+e.nz*nz>.94;
+  const material=audre||guild?'flat':'saladoLaps';
+  strip(G,e,ground,eave,2,material,wall,null,null,0);
+  midrisePart(G,e,e.L/2,eave-.11,.075,e.L+.13,.13,.25,trim);
+  if(streetward||e.L<3.40)continue;
+  for(let i=0,n=Math.max(1,Math.round(e.L/4));i<n;i++){
+   for(let f=0;f<2;f++){
+    historicSash(G,e,(i+.5)*e.L/n,deck+.68+f*floorHeight,.036,1.10,1.35,2,2,trim,glass);
+   }
+  }
+ }
+ surveyedRoof(G,b.poly,front,eave,helios?roof-1.22:roof,guild?'gable':'hip',roofColor);
+ const frontWindow=(x,y,w,h,cols=2,d=.075)=>historicSash(G,front,x,y,d,w,h,cols,2,trim,glass);
+ const upper=deck+floorHeight+.52;
+ const porchW=L*(helios?.72:guild?.75:.52);
+ const porchD=helios?1.79:guild?1.21:eden?1.05:.81;
+ const portalW=1.48,doorTop=Math.min(deck+2.25,eave-.30);
+ const normal=[front.nx,0,front.nz];
+ const arched=audre||guild;
+ const fascia=deck+Math.min(floorHeight-.11,2.64);
+ if(arched){
+  const radius=audre?1.33:porchW*.43, spring=audre?fascia-.75:fascia-.63;
+  const depth=audre?.09:porchD;
+  if(guild){
+   part(u,deck-.18,depth/2,porchW,.24,depth+.12,'#a3a49a');
+   part(u,fascia-.03,depth*.46,porchW,.16,depth+.15,wall);
+   for(const side of [-1,1])part(u+side*(porchW/2-.14),deck,depth-.15,.35,fascia-deck,.30,wall);
+  }
+  part(u,deck,.054,portalW,doorTop-deck,.082,'#5b473b');
+  part(u,deck,.105,radius*2,spring-deck,.096,'#453d34');
+  for(let j=0;j<16;j++){
+   const a=j*Math.PI/16,c=(j+1)*Math.PI/16;
+   const arc=(r,extra,d)=>P(u+r*Math.cos(extra),spring+(audre?r:.59*r/radius)*Math.sin(extra),d);
+   tf(G,P(u,spring,.161),arc(radius,a,.161),arc(radius,c,.161),normal,CO('#453d34'));
+   qf(G,arc(radius,a,depth+.10),arc(radius,c,depth+.10),
+    arc(radius+.125,c,depth+.10),arc(radius+.125,a,depth+.10),normal,CO(wall));
+   if(guild)qf(G,arc(radius,a,depth+.102),arc(radius,c,depth+.102),
+    P(u+radius*Math.cos(c),fascia+.08,depth+.102),P(u+radius*Math.cos(a),fascia+.08,depth+.102),normal,CO(wall));
+  }
+  if(guild)frontWindow(u+.42,deck+.28,.92,1.77,2,.19);
+ }else{
+  part(u,deck,.095,portalW,doorTop-deck,.18,'#6c5441');
+  frontWindow(u,deck+.63,.70,1.28,2,.194);
+  part(u,fascia,.97,porchW+.30,.18,2.09,roofColor);
+  part(u,fascia-.16,porchD,porchW+.22,.16,.15,trim);
+  for(let i=0;i<(helios?4:2);i++){
+   const x=u+porchW*(i/(helios?3:1)-.5);
+   const [px,,pz]=P(x,0,porchD-.13);
+   if(helios)cyl(G,px,deck,pz,.080,.062,fascia-deck,CO('#9c6f51'),8);
+   else part(x,deck,porchD-.12,.14,fascia-deck,.15,trim);
+  }
+ }
+ part(u,grade-.12,porchD*.49,porchW,deck-grade+.12,porchD+.17,'#a79d8c');
+ for(let i=0;i<4;i++){
+  const z=porchD+.14+i*.29,h=Math.max(.08,(deck-grade)*(1-i/4));
+  part(u,grade-.09,z,Math.min(porchW*.52,2.04),h+.09,.32,guild?'#aa5a42':'#a39a8b');
+ }
+ if(audre){
+  for(const [at,w,cols] of [[.16,1.45,2],[.40,.41,1],[.68,2.56,4],[.91,1.32,2]])
+   frontWindow(L*at,upper,w,1.54,cols);
+  for(const at of [.16,.73,.90])frontWindow(L*at,deck+.52,at===.16?1.49:1.02,1.42);
+  const left=L*.03,right=L*.86;
+  for(let i=0;i<8;i++)part(lerp(left,right,i/7),grade,.91,.053,.86,.054,'#777d77');
+  for(const y of [grade+.51,grade+.84])part((left+right)/2,y,.91,right-left,.048,.049,'#777d77');
+ }else if(helios){
+  for(const at of [.21,.47,.70])frontWindow(L*at,upper,.95,1.67);
+  frontWindow(L*.19,deck+.62,.98,1.53);
+  const [tx,,tz]=P(L*.22,0,.09),radius=1.75;
+  const curve=(angle,r,y)=>[tx+Math.cos(angle)*r,y,tz+Math.sin(angle)*r];
+  for(let i=0;i<22;i++){
+   const a=i*TAU/22,c=(i+1)*TAU/22,m=(a+c)/2;
+   const outward=[Math.cos(m),0,Math.sin(m)];
+   qf(G,curve(a,radius,deck-.12),curve(a,radius,eave+.16),
+    curve(c,radius,eave+.16),curve(c,radius,deck-.12),outward,CO(wall));
+   qf(G,curve(a,radius+.032,upper-.32),curve(a,radius+.032,upper-.20),
+    curve(c,radius+.032,upper-.20),curve(c,radius+.032,upper-.32),outward,CO(trim));
+   tf(G,curve(a,radius+.10,eave+.17),curve(c,radius+.10,eave+.17),
+    [tx,roof+.03,tz],[outward[0]*.87,.49,outward[2]*.87],CO(roofColor));
+  }
+  for(const angle of [2.53,3.16,3.79]){
+   const dx=Math.cos(angle),dz=Math.sin(angle);
+   const panel={ax:tx+dx*(radius-.015),az:tz+dz*(radius-.015),ux:-dz,uz:dx,nx:dx,nz:dz};
+   for(const y of [deck+.57,upper])historicSash(G,panel,0,y,.023,.76,1.42,2,2,'#695849',glass);
+  }
+  const [x,,z]=P(L*.30,0,-4.20);
+  box(G,x,eave+.25,z,.58,2.72,.72,CO('#987457'),.08);
+ }else if(guild){
+  for(const at of [.22,.52,.81])frontWindow(L*at,upper,1.09,1.56);
+  frontWindow(L*.18,deck+.55,1.22,1.49);
+  historicRoof(G,front,L*.43,L*.98,.19,-7.7,eave-.13,roof,0,[roofColor,roofColor,wall]);
+  frontWindow(L*.704,eave+.22,.81,.79,1,.20);
+ }else if(eden){
+  for(const at of [.18,.43,.75])frontWindow(L*at,upper,1.40,1.38,3);
+  frontWindow(L*.19,deck+.60,1.22,1.35);
+  for(const at of [.85,.97])frontWindow(L*at,deck+.73,.76,1.18);
+  midriseRail(G,front,u-porchW*.47,u-porchW*.16,deck-.04,porchD+.04,trim);
+  midriseRail(G,front,u+porchW*.16,u+porchW*.47,deck-.04,porchD+.04,trim);
+ }
+ const signY=audre?fascia+.31:fascia-.36,signD=audre?.107:guild?porchD+.12:.22;
+ s._sign=sign(front,u,signY,audre?.22:.25,s.sign.i,s.sign.c,signD);
+ return true;
+}
+
 function build(b,s){
+ if(s.icc)return iccResidence(b,s);
  if(s.k==='tejasClub'||s.k==='houseOfCommons')return rioGrandeHouses(b,s);
  if(s.k==='littlefieldApartments')return littlefieldApartments(b,s);
  if(s.k==='hotelEllaHouse')return hotelEllaHouse(b);
@@ -7068,7 +7189,7 @@ function build(b,s){
  const measuredTop=mainTower?.y1??Math.max(b.roof,b.top||0);
  const hMeas=measuredTop-yF;let H=hMeas;
  if(s.fl){const He=s.fl*FH+1;if(H<He*.8)H=He}
- if(H<7&&!s.small&&s.k!=='guild'&&s.k!=='whitehall'&&s.k!=='coop21')return false;
+ if(H<7&&!s.small&&s.k!=='whitehall'&&s.k!=='coop21')return false;
  if(H>Math.max(b.roof,b.top||0)-yF+.5){b.roof=b.top=yF+H;b.wcsRaised=1}
  const nFl=Math.max(2,Math.round(H/FH));
  const roofY=yF+H;

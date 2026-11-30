@@ -44,6 +44,7 @@ for(const b of blds){const key=b.code||b.name;if(!key||targets[key]||/^(Cooling|
 PLACES.sort((a,b)=>(b.code-a.code)||a.label.localeCompare(b.label))}
 // Existing schedules can still identify Tradition on Rio by its former name.
 if(targets['Tradition on Rio'])Object.defineProperty(targets,'Pointe on Rio',{value:targets['Tradition on Rio']});
+if(targets['House of Audre Lorde'])Object.defineProperty(targets,'Seneca Falls Cooperative',{value:targets['House of Audre Lorde']});
 /* ---------- renderer ---------- */
 let ren;try{ren=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){const message='Turn on browser hardware acceleration to load the 3D campus.';$('start').textContent=message;loading?.fail(message);return}
 ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.4:1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
