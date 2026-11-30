@@ -27,7 +27,7 @@ node serve.mjs
 
 Open [localhost:8931](http://localhost:8931/). The local server binds to loopback and refreshes the public HornsLink calendar as the planner opens and while it remains open. `node test-solar.mjs` checks daylight and sunset calculations.
 
-The application uses vanilla JavaScript and Three.js. The build combines the numbered `src/` files into the browser bundle and copies the public assets to `dist/`.
+The application uses vanilla JavaScript and Three.js 0.160.0, served locally under its [MIT license](vendor/three-LICENSE.txt). The build combines the numbered `src/` files into the browser bundle and copies the public assets to `dist/`.
 
 ## Deploy
 

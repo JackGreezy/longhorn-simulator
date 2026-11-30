@@ -11,7 +11,7 @@ const output = resolve(process.argv[2]);
 const staging = await mkdtemp(join(tmpdir(), 'passing-period-build-'));
 
 try {
-  for (const name of ['build.mjs', 'index.html', 'src', 'guide-images', 'brand', 'campus.json', 'mask.webp', 'tone.jpg', 'rooms.json', 'weather.json']) {
+  for (const name of ['build.mjs', 'index.html', 'loading.js', 'src', 'vendor', 'guide-images', 'brand', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'rooms.json', 'weather.json']) {
     await cp(join(root, name), join(staging, name), { recursive: true });
   }
   execFileSync(process.execPath, ['build.mjs'], { cwd: staging });
@@ -26,7 +26,7 @@ try {
   execFileSync(process.execPath, ['--check', join(staging, 'worker.mjs')]);
 
   await mkdir(output);
-  for (const name of ['index.html', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'tone.jpg', 'weather.json']) {
+  for (const name of ['index.html', 'game.js', 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'weather.json']) {
     await cp(join(dist, name), join(output, name), { recursive: true });
   }
   await writeFile(join(output, 'rooms.json'), JSON.stringify(archive));

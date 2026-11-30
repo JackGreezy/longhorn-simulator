@@ -220,7 +220,7 @@ const archDoor=(g,cx,base,w,h,col='#3a2f28')=>{g.fillStyle='#d8c8a2';g.beginPath
 }
 /* Littlefield Home turrets and veranda */
 {const b=blds.find(b=>b.code==='LTH');if(b){const G=cell('r',b.cx,b.cz),rd=C('#9c4a38'),tr=C('#b25a44'),gn=C('#5d7a6a');for(const[u,v,r,h]of[[-6,6,2.6,20],[7,5,2.2,17],[0,-5,2,15]]){cyl(G,b.cx+u,b.mid,b.cz+v,r,r,h-5,rd,10);cyl(G,b.cx+u,b.mid+h-5,b.cz+v,r+.6,0,7,tr,10)}const o=inset(b.poly,-2.4);if(o){fillR(G,[o],b.mid+4.2,gn);for(const p of o)cyl(G,p[0],b.mid-1,p[1],.16,.16,5.2,C('#dfe3d4'),6)}}}
-let terrTick=()=>{};
+let terrTick=()=>{}, loadTerrainDetail=()=>{};
 /* ---------- terrain from lidar ground returns ---------- */
 {const tm=new T.MeshLambertMaterial({map:groundT});tm.onBeforeCompile=sh=>{sh.uniforms.tone={value:toneT};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWN;varying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWN=normal;vWP=position;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D tone;varying vec3 vWN;varying vec3 vWP;
@@ -238,7 +238,15 @@ vec2 b=q*vec2(2.5,5.);b.x+=step(1.,mod(b.y,2.))*.5;vec3 brk=mix(vec3(.40,.235,.1
 float cu=smoothstep(-.34-ew,-.34+ew,sd.g)*(1.-as);float gut=smoothstep(0.,ew,sd.g)*(1.-smoothstep(.5,.5+ew,sd.g));vec3 col=mix(conc,brk,bk);col=mix(col,grass,gl);col=mix(col,vec3(.66,.645,.605),cu);col=mix(col,mix(asph,vec3(.40,.395,.385),gut*.55),as);
 float ny=abs(normalize(vWN).y);float wall=1.-smoothstep(.60,.72,ny);vec3 wp=vWP;vec2 sb=vec2((wp.x+wp.z)*.8,wp.y*1.7);sb.x+=step(1.,mod(sb.y,2.))*.5;vec3 lime=mix(vec3(.60,.535,.42),vec3(.70,.635,.51),h2(floor(sb)))*(1.-.25*fd*max(ln(sb.x,.02),ln(sb.y,.03)));col=mix(col,lime,wall);
 diffuseColor.rgb=col*mix(.82+.36*tn,1.,wall);`)};
- groundT.colorSpace=T.NoColorSpace;groundT.generateMipmaps=true;toneT.colorSpace=T.NoColorSpace;
+ groundT.generateMipmaps=true;
+ if(terrainPreview&&!window.GROUND)loadTerrainDetail=async()=>{
+   try{
+     const detail=await loadCampusTexture('mask.webp');
+     tm.map=detail;
+     groundT.dispose();
+     groundT=detail;
+   }catch(error){console.warn('Full terrain detail could not load.',error)}
+ };
  const N=32,chunksT=[];const mkGeo=(ci,cj,st)=>{const w=Math.min(N,HX-1-ci),h=Math.min(N,HZ-1-cj),nx=Math.ceil(w/st),nz=Math.ceil(h/st),pos=[],uv=[],nor=[],ix=[],at=(i,j)=>HT[clamp(j,0,HZ-1)*HX+clamp(i,0,HX-1)];
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const a=ci+Math.min(w,i*st),b=cj+Math.min(h,j*st),x=X0+a*HS,z=Z0+b*HS;pos.push(x,at(a,b),z);uv.push((x-X0)/(X1-X0),1-(z-Z0)/(Z1-Z0));const dx=at(a+1,b)-at(a-1,b),dz=at(a,b+1)-at(a,b-1),L=Math.hypot(dx,4*HS/2,dz);nor.push(-dx/L,2*HS/L,-dz/L)}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;ix.push(a,c,b,b,c,d)}

@@ -7,11 +7,25 @@ let clubData=store.get('clubFeed',{at:0,items:[]});
 let clubStatus='Connecting';
 let campusRequest, nextCampusCheck=0;
 
-function clubsOn(date){
+function followedClubEvents(){
   const followed=new Set(followedClubs().map(hostKey));
+  if(!followed.size)return [];
   const imported=new Set(plan.items.map(clubKey).filter(Boolean));
-  return clubData.items.filter(event=>event.date===date&&!imported.has(clubKey(event))
-    && event.hosts.some(host=>followed.has(hostKey(host))));
+  return clubData.items.filter(event=>!imported.has(clubKey(event))
+    &&event.hosts.some(host=>followed.has(hostKey(host))));
+}
+const clubsOn=date=>followedClubEvents().filter(event=>event.date===date);
+function upcomingClubEvents(from){
+  return followedClubEvents().filter(event=>event.date>=from)
+    .sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
+}
+function upcomingClubPanel(){
+  if(!followedClubs().length)return '';
+  const events=upcomingClubEvents(campusStamp(new Date()).date).slice(0,6);
+  if(!events.length)return clubStatus==='Connected'?'<p>No upcoming events in the public HornsLink feed for your followed clubs.</p>':'';
+  return `<h4>Upcoming from followed clubs</h4><ul>${events.map(event=>`<li><b>${esc(event.name)}</b>
+    <small>${meetingTime(event)} · ${esc(meetingPlace(event))}</small>
+    <div class="plan-actions"><button type="button" class="btn sm" data-date="${event.date}">See route on ${shortDate(event.date)}</button>${sourceLink(sourceOf(event),'HornsLink')}</div></li>`).join('')}</ul>`;
 }
 function clubHostOptions(){
   const hosts=new Map(followedClubs().map(name=>[hostKey(name),name]));
@@ -32,6 +46,7 @@ function clubSyncPanel(){
     <form id="follow-club-form" class="fg"><label>Follow a club<input id="follow-club" type="text" list="club-hosts" placeholder="Club name from HornsLink" maxlength="160" required></label><div class="plan-actions"><button class="btn sm" type="submit">Follow</button></div></form>
     <datalist id="club-hosts">${options.map(host=>`<option value="${esc(host)}"></option>`).join('')}</datalist>
     <div class="plan-actions">${followedClubs().map((name,index)=>`<button class="btn sm" data-unfollow="${index}" aria-label="Unfollow ${esc(name)}">${esc(name)} ×</button>`).join('')}<button class="btn sm" id="sync-campus">Refresh</button></div>
+    ${upcomingClubPanel()}
   </section>`;
 }
 function bindClubSync(){

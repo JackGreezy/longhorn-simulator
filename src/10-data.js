@@ -1,9 +1,38 @@
 /* ---------- data ---------- */
 let data,groundT,toneT,maskPx=null;
-try{data=window.CAMPUS||await(await fetch('campus.json')).json();
-  const tl=u=>new Promise((ok,no)=>new T.TextureLoader().load(u,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;ok(t)},undefined,no));[groundT,toneT]=await Promise.all([tl(window.GROUND||'mask.webp'),tl(window.TONE||'tone.jpg')]);
-  {const c=document.createElement('canvas');c.width=X1-X0;c.height=Z1-Z0;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(groundT.image,0,0,c.width,c.height);maskPx=g.getImageData(0,0,c.width,c.height).data}}
-catch(e){$('start').textContent='Map data did not load. Reload the page.';return}
+const terrainPreview=document.querySelector('link[data-terrain-preview]')?.getAttribute('href');
+const loadCampusTexture=url=>new Promise((resolve,reject)=>new T.TextureLoader().load(url,texture=>{
+  texture.colorSpace=T.NoColorSpace;
+  texture.anisotropy=8;
+  resolve(texture);
+},undefined,reject));
+async function loadCampusData(){
+  if(window.CAMPUS)return window.CAMPUS;
+  const response=await fetch('campus.json',{signal:AbortSignal.timeout(25000)});
+  if(!response.ok)throw new Error('Campus map request failed: '+response.status);
+  return response.json();
+}
+loading?.step(22,'Downloading map and terrain…');
+try{
+  [data,groundT,toneT]=await Promise.all([
+    loadCampusData(),
+    loadCampusTexture(window.GROUND||terrainPreview||'mask.webp'),
+    loadCampusTexture(window.TONE||'tone.jpg'),
+  ]);
+  loading?.step(58,'Building the 3D campus…');
+  if(loading)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+  const mask=document.createElement('canvas');
+  mask.width=X1-X0;
+  mask.height=Z1-Z0;
+  const context=mask.getContext('2d',{willReadFrequently:true});
+  context.drawImage(groundT.image,0,0,mask.width,mask.height);
+  maskPx=context.getImageData(0,0,mask.width,mask.height).data;
+}catch(error){
+  $('start').textContent='Map data did not load. Reload the page.';
+  loading?.fail('The campus map could not load.');
+  console.error(error);
+  return;
+}
 const pts=f=>{const r=[];for(let i=0;i<f.length;i+=2)r.push([f[i],f[i+1]]);return r};
 const areaOf=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2};
 const shape=l=>{const o=l.map(pts);o.forEach((p,i)=>{if((areaOf(p)>0)!==(i===0))p.reverse()});return o};

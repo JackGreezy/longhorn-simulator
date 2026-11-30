@@ -84,7 +84,29 @@ function tick(dt){
   STAD.t.value=time;if(MOB)mobTick();saveTick(dt);for(const f of[typeof gymTick==='function'?gymTick:0,typeof dormTick==='function'?dormTick:0,typeof bandTick==='function'?bandTick:0])if(f)try{f(dt)}catch{}if(typeof bedsTick==='function'&&!ins)try{bedsTick(me.x,me.z)}catch{}if(typeof lacrosseTick==='function'&&!ins)try{lacrosseTick(dt);laxTalk(dt)}catch{}if(typeof TEXASROAD!=='undefined'&&TEXASROAD.mesh)TEXASROAD.mesh.visible=SET.d.txl!==false;infoTick(dt);chatTick(dt);if(typeof holidayTick==='function')try{holidayTick(dt)}catch{}setTick(dt);try{netTick(dt)}catch{NET.on=false;$('netchip').hidden=true}if(!ins)gTick(dt);ren.render(ins?ins.scene:scene,cam);
 }
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=SET.d.fov+(w<h?12:0);cam.updateProjectionMatrix()}addEventListener('resize',size);size();
-let last=performance.now();ren.setAnimationLoop(t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;tick(dt)});
+loading?.step(90,'Rendering the first frame…');
+let last=performance.now(), firstFrame=true;
+ren.setAnimationLoop(t=>{
+  const dt=Math.min(.05,Math.max(0,(t-last)/1000));
+  last=t;
+  if(!firstFrame){tick(dt);return}
+  try{
+    tick(dt);
+    firstFrame=false;
+    loading?.ready();
+    if(terrainPreview){
+      if(window.requestIdleCallback)requestIdleCallback(loadTerrainDetail,{timeout:5000});
+      else setTimeout(loadTerrainDetail,1200);
+    }
+  }catch(error){
+    ren.setAnimationLoop(null);
+    loading?.fail('The 3D campus could not start.');
+    console.error(error);
+  }
+});
 $('start').textContent='Random day';$('myweek').textContent=plan.items.length?'Open my week':'Build my week';$('start').disabled=$('wander').disabled=$('myweek').disabled=false;
 window.__pp={openTraditions:()=>openTraditions(),enterGym:k=>enterGym(k),enterDorm:k=>enterDorm(k),gymAct:()=>gymAct(),enterCapitol:()=>enterCapitol(),capAct:()=>capAct(),CAPDOORS,openDirectory:(c)=>openDirectory(c),saveNow,resumeSaved,store,LAXT,LAXF,FB,openFeedback,INFO,CLEAN,CHAT,chatIn,chatOpen,EMOTES,emote,FUN,openFun,openChar,openShare,closeFun,SLIGHTS,onRoadAt,CLEAR,inTrees,CREST,ways2:ways,flyBtn,cars,hcars,HWY,GARS,PARK,talkers,movers,HOUSES,POW,items,CAMEOS,BEVO,TABLES,openRooms,keyAt,pickBuilding,roomAt,loadRooms,visit,NET,rq,STAD,chat,TEAMS,LN,deal,hookEm2:hookEm,GATES,onField,FC,get TUN(){return TUN},GOO,googleMatrix,earthFrame,googleOn,googleOff,T,scene,get steep(){return steep},rivals,eyes,hookEm,LABS,streetAt,stops,pois,enter,leave,get ins(){return ins},floorAt,decks,SPEC,jump,fastBtn,Y,plan,parseSchedule,openPlan,teleport,blds,cam,aim(a){camYaw=a;lastLook=time},key,sun,scene,sunAt,shaded,hAt,st,me,nodes:good,targets,SPOTS,tick,place,near,arrive,ren,pathTo,get mode(){return mode},get npcs(){return npcs}};
-})();
+})().catch(error=>{
+  window.campusLoading?.fail('The 3D campus could not start.');
+  console.error(error);
+});

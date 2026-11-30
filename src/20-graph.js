@@ -33,7 +33,7 @@ for(const b of blds){const key=b.code||b.name;if(!key||targets[key]||/^(Cooling|
  if(best){targets[key]={b,n:best,key};PLACES.push({key,label:b.code?b.code+', '+b.name:b.name,code:!!b.code})}}
 PLACES.sort((a,b)=>(b.code-a.code)||a.label.localeCompare(b.label))}
 /* ---------- renderer ---------- */
-let ren;try{ren=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){$('start').textContent='This game needs WebGL. Turn on graphics acceleration.';return}
+let ren;try{ren=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){const message='Turn on browser hardware acceleration to load the 3D campus.';$('start').textContent=message;loading?.fail(message);return}
 ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.4:1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.2,2600);scene.fog=new T.Fog('#bfe0ea',260,1500);
 const hemi=new T.HemisphereLight('#d4ecff','#b79f78',1.5),sun=new T.DirectionalLight('#fff1d0',2.9);

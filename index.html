@@ -1,6 +1,6 @@
 <title>Longhorn Simulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;800;900&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;800;900&family=Public+Sans:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: an exam blue book lies on the left edge of a sunlit campus; every HUD piece is a torn page of it. Single light look by choice. */
 :root{
@@ -11,6 +11,15 @@ html,body{height:100%;margin:0;background:var(--sky);color:var(--ink);font-famil
 *{box-sizing:border-box}[hidden]{display:none!important}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--burnt);outline-offset:2px}
+#loading-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:#eef5fa;color:#15233f}
+.loading-card{width:min(100%,390px)}
+.loading-card strong{display:block;margin:0 0 16px;font:700 clamp(25px,6vw,36px)/1.08 Georgia,serif}
+.loading-card progress{display:block;width:100%;height:12px;border:0;border-radius:0;appearance:none;background:#c4d6e5;accent-color:#a44510}
+.loading-card progress::-webkit-progress-bar{background:#c4d6e5}
+.loading-card progress::-webkit-progress-value{background:#a44510}
+.loading-card progress::-moz-progress-bar{background:#a44510}
+.loading-card p{margin:12px 0;font:600 15px/1.4 system-ui,sans-serif}
+#stage[inert]{visibility:hidden}
 #stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas#gl{display:block;width:100%;height:100%;touch-action:none}
 .book{background:var(--book);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
@@ -77,6 +86,7 @@ body.goo #credit{left:0;right:0;bottom:0;background:rgba(21,35,63,.82);padding:4
 .btn.sm{padding:6px 10px;font-size:13px}.btn.sm.hot{flex:none}.warn{color:#9a3d00;font-weight:600}.warn:empty{display:none}
 #plan .btn.sm{text-decoration:none;display:inline-block}
 .plan-import,.plan-manual{display:grid;gap:10px;border:1px solid var(--rule);padding:12px}
+.plan-import h4{margin:0;font-size:15px}
 .plan-import h3{font:800 21px/1.1 var(--display);margin:0}
 .plan-import p{font-size:14px}
 .plan-import ul,.plan-items{margin:0;padding:0;list-style:none}
@@ -138,7 +148,16 @@ kbd{font:700 12px var(--body);border:2px solid var(--ink);padding:1px 6px;backgr
 #big.haspin #bigc{max-height:calc(100dvh - 330px)}
 body.rm *{transition:none!important;animation:none!important}
 </style>
-<div id="stage">
+<div id="loading-screen">
+  <div class="loading-card">
+    <strong>Longhorn Simulator</strong>
+    <progress id="loading-progress" value="8" max="100" aria-label="Loading campus"></progress>
+    <p id="loading-status" role="status">Loading the campus…</p>
+    <button type="button" class="btn" id="loading-retry" hidden>Retry</button>
+    <noscript><style>#loading-progress,#loading-status{display:none}</style><p>Enable JavaScript to load the campus.</p></noscript>
+  </div>
+</div>
+<div id="stage" inert>
   <canvas id="gl"></canvas>
   <div id="hud" hidden>
     <div id="lcol"><div id="slip">
@@ -188,6 +207,7 @@ body.rm *{transition:none!important;animation:none!important}
   <div class="sheet" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="sth"><div><div class="shead"><h2 id="sth">Settings</h2><button class="btn" id="setx">Close</button></div><div id="stabs" role="tablist"></div><div id="sbody"></div></div></div>
   <div id="credit">© OpenStreetMap contributors</div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="loading.js"></script>
+<script data-campus-startup src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>/*CAMPUS_INLINE*/</script>
-<script src="game.js"></script>
+<script data-campus-startup src="game.js"></script>

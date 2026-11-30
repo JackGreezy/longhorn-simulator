@@ -1,5 +1,6 @@
 (async()=>{'use strict';
 const $=id=>document.getElementById(id),T=THREE,TAU=Math.PI*2;
+const loading=window.campusLoading;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const C=h=>new T.Color(h);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(pointer: coarse)').matches;

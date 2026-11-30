@@ -134,7 +134,11 @@ function drawPlan(){const cl=plan.items.filter(i=>i.type==='Class'),ac=plan.item
     });
     if(conflicts.length)h+=`<p class="warn"><b>Schedule conflicts</b><br>${conflicts.join('<br>')}</p>`;
     {const an=plan.items.filter(i=>i.async&&(!i.term||UT_TERMS[i.term]&&termIncludes(UT_TERMS[i.term],pdate)));if(an.length)h+=`<p><small>Online, any time: ${an.map(i=>esc(i.name)).join(', ')}.</small></p>`}
-    if(!day.length)h+=`<p>Nothing planned for ${shortDate(pdate)}.</p>`;
+    if(!day.length){
+      h+=`<p>Nothing planned for ${shortDate(pdate)}.</p>`;
+      const nextClub=upcomingClubEvents(shiftDate(pdate,1))[0];
+      if(nextClub)h+=`<div class="plan-actions"><button type="button" class="btn sm" data-date="${nextClub.date}">Next HornsLink date: ${shortDate(nextClub.date)}</button></div>`;
+    }
     else{
       let prev=home,pe=null;
       h+='<ol class="legs">';
