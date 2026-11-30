@@ -812,6 +812,9 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'ubcSanctuary',re:/^University Baptist Church$/,facing:[1,0]},
+ {k:'ubcEducation',re:/^University Baptist Education Building$/,facing:[-1,0]},
+ {k:'parkPlace',re:/^Park Place Apartments$/,facing:[0,-1],sign:{t:'PARK PLACE',c:'#f1e8d8'}},
  {k:'frenchHouse',re:/^French House Co-op$/,facing:[0,1],sign:{t:'FRENCH HOUSE',c:'#e5d6b2'}},
  {k:'twelveOaks',re:/^Twelve Oaks Condominiums$/,facing:[0,1],sign:{t:'TWELVE OAKS',c:'#332e29'},entryLabel:{t:'704',c:'#332e29'}},
  {k:'robbins1919',re:/^1919 Robbins Place$/,facing:[0,-1],sign:{t:'1919',c:'#383d3c'}},
@@ -5440,7 +5443,145 @@ function robbinsAndWest21(b,s){
  return true;
 }
 
+function universityBaptist(b,s){
+ const G=gOf(GA,b.cx,b.cz),inside=(x,z)=>insideP(b.poly,x,z);
+ const edges=edgesOf(b.poly,inside),entry=b.entrance;
+ const distance=e=>segDist(...entry,[e.ax,e.az,e.ax+e.ux*e.L,e.az+e.uz*e.L])[0];
+ const front=edges.filter(e=>e.L>4&&e.nx*s.facing[0]>.84).sort((a,c)=>distance(a)-distance(c))[0];
+ if(!front)return false;
+ const part=(e,u,y,o,w,h,d,c)=>midrisePart(G,e,u,y,o,w,h,d,c);
+ const brick=b.col,trim='#d5ccba',dark='#514f49',tile='#825741',eave=b.roof;
+ for(const e of edges)strip(G,e,yMinAlong(e)-.35,eave,2,'kirbyBrick',brick,0,()=>0,0);
+ const grade=Y(...entry);
+ if(s.k==='ubcEducation'){
+  fillUp(G,[b.poly],eave,CO('#c3bdb0'));
+  for(const tier of b.tiers)for(const rings of tier.s){
+   fillUp(G,rings,tier.y1,CO('#dfdcd1'));
+   for(const e of edgesOf(rings[0],(x,z)=>insideP(rings[0],x,z))){
+    strip(G,e,eave,tier.y1,2,'kirbyBrick',brick,0,()=>0,0);
+    part(e,e.L/2,tier.y1-.11,.09,e.L,.19,.22,'#c7b6a4');
+    if(e.L<8)continue;
+    const n=Math.round(e.L/3.25);
+    for(let i=0;i<n;i++)for(const y of [eave+.59,eave+3.16])
+     historicSash(G,e,(i+.5)*e.L/n,y,.08,1.32,1.72,2,2,'#c3b09a','#465457');
+   }
+  }
+  // The covered approach runs east from the San Antonio driveway toward the alley.
+  const u=clamp((entry[0]-front.ax)*front.ux+(entry[1]-front.az)*front.uz,.6,front.L+2.8);
+  const portico={...front,ax:front.ax+front.nx*.95,az:front.az+front.nz*.95};
+  const opening=grade+.10,roof=grade+3.0;
+  historicRoof(G,portico,u-1.60,u+1.60,.75,-3.0,roof,roof+.91,0,[tile,'#95664f',trim]);
+  for(const j of [-1,1]){
+   part(portico,u+j*1.44,opening,.58,.36,roof-opening,.40,trim);
+   part(portico,u+j*1.44,opening, .57,.49,.28,.49,'#bcb09b');
+  }
+  part(portico,u,roof-.24,.58,3.13,.24,.38,trim);
+  // Roof of the narrow colonnade across the southern elevation.
+  const walkway={...portico,ax:-325.0,az:149.35,ux:1,uz:.073,nx:-.073,nz:1};
+  historicRoof(G,walkway,0,20.15,.70,-2.24,roof-.12,roof+.76,1.35,[tile,'#936348',tile]);
+  for(let x=1;x<20;x+=3.04)part(walkway,x,opening,.58,.24,roof-opening-.09,.25,trim);
+  return true;
+ }
+
+ const center=front.L*.5,n=[front.nx,0,front.nz];
+ const span=front.L,peak=51.05;
+ fillUp(G,[b.poly],eave-.025,CO(tile));
+ // Match the street gable to its full surveyed wall. The cross wing and
+ // low southern wing use their own ridges traced from the city aerial.
+ historicRoof(G,front,.16,span-.16,.12,-34.6,eave,peak,0,
+  ['#956850','#795448',brick]);
+ surveyedRoof(G,[[-279.6,128.95],[-261.6,130.42],[-263.52,156.72],[-280.38,155.26]],front,
+  eave+.04,peak-.08,'side',tile);
+ const lowWing=[[-287.9,151.3],[-277.7,152.1],[-278.4,166.8],[-276.9,166.9],[-277.7,176],[-291,174.8]];
+ surveyedRoof(G,lowWing,front,eave-.01,eave+1.19,'hip','#9a6a51');
+ // Four cast-stone piers separate three glazed bays and their entry doors.
+ const arch=(u,y,w,h,r,off,color)=>{
+  const p=(x,j)=>PT(front,u+x,y+j,off);
+  qf(G,p(-w/2,0),p(w/2,0),p(w/2,h-r),p(-w/2,h-r),n,CO(color));
+  for(let i=0;i<14;i++){
+   const a=Math.PI*i/14,c=Math.PI*(i+1)/14;
+   tf(G,p(0,h-r),p(w/2*Math.cos(a),h-r+r*Math.sin(a)),
+    p(w/2*Math.cos(c),h-r+r*Math.sin(c)),n,CO(color));
+  }
+ };
+ const base=grade+.43, glass=base+3.52;
+ for(const u of [center-3.04,center,center+3.04]){
+  arch(u,base,2.5,2.77,.47,.25,trim);
+  arch(u,base+.07,1.94,2.48,.36,.31,'#2f2b29');
+  part(front,u,base+.08,.34,.062,2.12,.04,'#51453b');
+  for(const side of [-1,1])part(front,u+side*.29,base+.89,.36,.20,.035,.048,'#c2b1a1');
+  arch(u,glass-.16,2.71,5.02,1.18,.26,trim);
+  arch(u,glass,2.17,4.63,.95,.33,'#344956');
+  for(const offset of [-.64,0,.64])
+   part(front,u+offset,glass,.36,.045,offset===0?4.54:4.26,.036,'#b6ad9b');
+  for(const y of [.75,1.87,3.18])part(front,u,glass+y,.37,2.12,.061,.037,'#a69e90');
+  for(const [x,y] of [[-.37,1.33],[.37,1.33],[0,2.63],[0,3.91]]){
+   const p=(dx,dy)=>PT(front,u+x+dx,glass+y+dy,.365);
+   const d=.16;
+   qf(G,p(0,-d),p(d,0),p(0,d),p(-d,0),n,CO('#697880'));
+  }
+ }
+ for(const u of [center-4.40,center-1.52,center+1.52,center+4.40]){
+  part(front,u,base+.05,.25,.56,7.98,.43,trim);
+  for(const y of [.24,2.43,3.27,7.82])
+   part(front,u,base+y,.37,.75,.17,.54,'#bcb2a0');
+  part(front,u,base+8.21,.29,.49,.49,.38,'#b2a896');
+ }
+ for(const y of [base+3.05,base+8.07,base+8.71])
+  part(front,center,y,.31,9.75,.21,.56,trim);
+ arch(center,base+8.91,2.83,4.73,1.29,.175,trim);
+ historicSash(G,front,center,base+9.20,.25,1.53,2.03,2,3,'#b6aa93','#405361');
+ arch(center,base+11.33,1.01,1.44,.58,.28,dark);
+ for(let i=0;i<3;i++)
+  part(front,center,grade-.14+i*.17,1.36-i*.28,9.46,.25,.50,'#b8ad98');
+ return true;
+}
+
+function parkPlaceApartments(b,s){
+ const G=gOf(GA,b.cx,b.cz),outline=b.poly,edges=edgesOf(outline,(x,z)=>insideP(outline,x,z));
+ const north=edges.find(e=>e.nz<-.85),east=edges.find(e=>e.nx>.85);
+ if(!north||!east||outline.length!==4)return false;
+ const eave=b.roof,plinth=eave-9.47,trim='#cec3b3',brick=b.col;
+ for(const e of edges){
+  const base=yMinAlong(e)-.28;
+  strip(G,e,base,plinth,1,'flat','#bfbfb8',0,()=>0,0);
+  strip(G,e,plinth,eave,3,'kirbyBrick',brick,0,()=>0,0);
+  midrisePart(G,e,e.L/2,eave-.13,.25,e.L+.34,.19,.57,trim);
+  const n=Math.round(e.L/4.08),step=e.L/n,balcony=e===east||e===north;
+  for(let i=0;i<n;i++)for(const level of [0,1,2]){
+   const u=step*(i+.5),y=plinth+.55+level*2.98,hasDeck=balcony&&(i===1||i===n-2);
+   historicSash(G,e,u,hasDeck?y-.34:y,.07,hasDeck?1.85:1.36,hasDeck?2.43:1.56,2,2,trim,'#586a71');
+   if(hasDeck){
+    midrisePart(G,e,u,y-.57,.53,2.94,.25,1.27,trim);
+    midriseRail(G,e,u-1.46,u+1.46,y-.34,1.16,'#666962');
+   }
+  }
+ }
+ const [cx,cz]=[b.cx,b.cz],ridge=outline.map(([x,z])=>[lerp(cx,x,.72),lerp(cz,z,.58)]);
+ const well=[[-914.64,-212.82],[-914.82,-209],[-929.09,-209.73],[-929,-213.73]];
+ for(let i=0;i<4;i++){
+  const j=(i+1)%4,p=([x,z],y)=>[x,y,z];
+  const shade=i%2?'#68696b':'#54575a',insideShade=i%2?'#535657':'#606365';
+  qf(G,p(outline[i],eave),p(outline[j],eave),p(ridge[j],eave+2.1),p(ridge[i],eave+2.1),UP,CO(shade));
+  qf(G,p(ridge[i],eave+2.1),p(ridge[j],eave+2.1),p(well[j],eave+.03),p(well[i],eave+.03),UP,CO(insideShade));
+  const x=well[j][0]-well[i][0],z=well[j][1]-well[i][1],len=Math.hypot(x,z);
+  qf(G,p(well[i],eave+.03),p(well[j],eave+.03),p(well[j],eave-1.45),p(well[i],eave-1.45),
+   [-z/len,0,x/len],CO('#47494a'));
+ }
+ fillUp(G,[well],eave-1.45,CO('#30373b'));
+ const e=east,u=e.L*.35,[gx,,gz]=PT(e,u,0,.25),garageY=Y(gx,gz);
+ midrisePart(G,e,u,garageY-.18,.075,4.26,2.69,.21,'#303333');
+ for(let i=0;i<12;i++)midrisePart(G,e,u+4.1*(i/11-.5),garageY-.13,.21,.055,2.56,.056,'#5b5c55');
+ const y=Y(...b.entrance),door=clamp((b.entrance[0]-north.ax)*north.ux+(b.entrance[1]-north.az)*north.uz,2.1,north.L-2.1);
+ midrisePart(G,north,door,y,.18,2.05,2.61,.28,'#383e3c');
+ midrisePart(G,north,door,y+2.48,.44,2.91,.18,.97,trim);
+ s._sign=sign(north,door,y+2.91,.31,s.sign.i,s.sign.c,.21);
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='ubcSanctuary'||s.k==='ubcEducation')return universityBaptist(b,s);
+ if(s.k==='parkPlace')return parkPlaceApartments(b,s);
  if(s.k==='frenchHouse'||s.k==='twelveOaks'||s.k==='robbins1919'||s.k==='boardwalk1909')return robbinsAndWest21(b,s);
  if(s.k==='buenaVista'||s.k==='hardinMain'||s.k==='robbinsPlace'||s.k==='robbins1904')return southCampusCondos(b,s);
  if(s.k==='financeCommission'||s.k==='texasHillel'||s.k==='kxan')return westCampusCivic(b,s);

@@ -72,16 +72,6 @@ for(const b of blds)if(REDO.test(b.name)){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(
 
 /* ---- churches and religious buildings ---- */
 const CH=[
- /* University Baptist, 22nd and Guadalupe: Spanish Colonial Revival, carved stone front on Guadalupe, no bell tower as built (1921, Kelsey) */
- [/^University Baptist Church$/,[1,0],(G,b,E,F)=>{const th=Math.atan2(F.nz,F.nx),R=rectFit(b.poly,th);const y=b.roof;let hw=F.L/2-.6;
-   if(R){gable(G,R,y,Math.min(5.5,R.hw*.62),'#a5513a',STONE);hw=Math.min(R.hw,hw)}
-   const rise=R?Math.min(5.5,R.hw*.62):3;
-   /* mission-style stepped, scrolled parapet screen on the front wall */
-   [[0,hw*.5,rise+2.6],[-hw*.72,hw*.46,rise*.62+1.3],[hw*.72,hw*.46,rise*.62+1.3],[-hw*.94,hw*.2,1.5],[hw*.94,hw*.2,1.5]].forEach(([s,w,h])=>{if(w>.4)fb(G,F,s,.3,y-.1,w*2,h,.6,STONE)});fb(G,F,0,.3,y+rise+2.5,1.3,.9,.9,STONE2);
-   /* carved portal: pilasters, arched door, segmental pediment, scroll bands */
-   if(fok(F,0,2.8)){const g=F.g;fb(G,F,0,.4,g-.2,7.4,7.6,.8,STONE);for(const s of[-3.2,3.2])fb(G,F,s,.85,g-.2,.8,7.6,.4,STONE2);farc(G,F,0,g,3.6,5.6,.83,STONE2);farc(G,F,0,g,2.6,5,.86,WOOD);
-     fb(G,F,0,.6,g+7.4,8.4,.4,1.2,STONE2);ft(G,F,[[-3.7,g+7.8],[3.7,g+7.8],[0,g+9.2]],.82,STONE2);frose(G,F,0,y-2.2,1,.4);steps(G,F,7.6,.8)}
-   for(const s of[-hw*.8,hw*.8])if(hw>6)flan(G,F,s,F.g+2.4,1.4,Math.max(3,(y-F.g)*.55),.07,GLASS)}],
  /* University United Methodist, 24th and Guadalupe: 1909 Frederick Mann, buff limestone, rounded arches, red tile roof with deep eaves; data already has the bell tower tier */
  [/^University United Methodist Church$/,[-1,0],(G,b,E,F)=>{capTiers(G,b,6.2,'#a5513a');
    if(fok(F,0,3.6)){const g=F.g;fb(G,F,0,1.4,g-.2,11,5.8,2.8,STONE2);fb(G,F,0,1.4,g+5.6,11.8,.45,3.2,'#c3b087');for(const s of[-3.6,0,3.6])farc(G,F,s,g,2.5,4.1,2.83,'#b9a67c');for(const s of[-3.6,0,3.6])farc(G,F,s,g,2,3.7,2.86,WOOD);

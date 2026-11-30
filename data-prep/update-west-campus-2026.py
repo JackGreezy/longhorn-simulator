@@ -8,7 +8,7 @@ from pathlib import Path
 from statistics import median
 
 from PIL import Image
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import orient
 
 survey = import_module("extend-west-campus")
@@ -1143,7 +1143,6 @@ OTIS_CROWN = [(-349.8,427.4),(-320.1,435.9),(-320.6,439.6),(-350.1,431.2)]
 
 
 def correct_otis_hotel(records):
-    from shapely.geometry import box
 
     row = next(row for row in records if row[:2] == ["b", "The Otis Hotel, Autograph Collection"])
     outline = orient(Polygon(OTIS_OUTLINE), sign=1)
@@ -1818,6 +1817,36 @@ def detail_south_campus_condos(records):
                          for ring in [polygon.exterior, *polygon.interiors]]
             target[9] = []
         path = ["r", "f", 1.52, approach, ""]
+        if path not in records:
+            records.append(path)
+
+
+def detail_ubc_and_park_place(records):
+    sites = [
+        ("University Baptist Church", (-274, 145),
+         [-248.2, 145.1, -250.6, 145.1], "#baaa8b", "#876452"),
+        ("University Baptist Education Building", (-309, 135),
+         [-332.1, 120.8, -330.65, 132.4, -329.8, 143.9], "#ab896f", "#dbd8cb"),
+        ("Park Place Apartments", (-920, -218),
+         [-888.8, -228.3, -918.0, -230.3, -918.0, -227.0], "#9b6d5f", "#646769"),
+    ]
+    for name, sample, approach, wall, roof in sites:
+        row, = [row for row in records if row[0] == "b"
+                 and survey.building_polygon(row).covers(Point(*sample))]
+        row[1] = name
+        row.extend([None] * (15-len(row)))
+        row[10], row[13], row[14] = wall, roof, approach[-2:]
+        row[9] = []
+        outline = survey.building_polygon(row)
+        if name == "University Baptist Church":
+            row[5], row[8] = 44.8, []
+        elif name == "University Baptist Education Building":
+            wing = orient(outline.intersection(box(-332, 122, -289, 142.4)), sign=1)
+            row[5] = 39.0
+            row[8] = [[39.0, 44.6, [[survey.flat(wing.exterior.coords[:-1])]]]]
+        else:
+            row[8] = []
+        path = ["r", "f", 1.55, approach, ""]
         if path not in records:
             records.append(path)
 
@@ -2896,6 +2925,7 @@ def main():
     connect_west_campus_civic_buildings(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
+    detail_ubc_and_park_place(records)
     detail_guadalupe_2801(records)
     detail_guadalupe_2828(records)
     correct_addressed_footprints(records)
