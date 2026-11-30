@@ -812,6 +812,7 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'piazzaNavona',re:/^Piazza Navona$/,facing:[0,-1],sign:{t:'PIAZZA NAVONA',c:'#e0d5bc'}},
  {k:'ubcSanctuary',re:/^University Baptist Church$/,facing:[1,0]},
  {k:'ubcEducation',re:/^University Baptist Education Building$/,facing:[-1,0]},
  {k:'parkPlace',re:/^Park Place Apartments$/,facing:[0,-1],sign:{t:'PARK PLACE',c:'#f1e8d8'}},
@@ -5579,7 +5580,85 @@ function parkPlaceApartments(b,s){
  return true;
 }
 
+function piazzaNavona(b,s){
+ const G=gOf(GA,b.cx,b.cz),outline=b.poly,roof=b.roof;
+ const edges=edgesOf(outline,(x,z)=>insideP(outline,x,z));
+ const front=edges.find(e=>e.nz<-.84&&e.L>9&&e.mx>-610&&e.mx<-603);
+ if(!front)return false;
+ const [x,z]=b.entrance,grade=Y(x,z),podium=b.mid+6.62;
+ const u=clamp((x-front.ax)*front.ux+(z-front.az)*front.uz,2.6,front.L-2.6);
+ const trim='#d6c9b3',band='#a35e4a',glass='#48676e';
+ const part=(e,u,y,d,w,h,dd,col)=>midrisePart(G,e,u,y,d,w,h,dd,col);
+ for(const e of edges){
+  strip(G,e,yMinAlong(e)-.3,podium,2,'kirbyBrick','#d0c6ac',0,()=>0,0);
+  strip(G,e,podium,roof,5,'kirbyBrick','#b38370',0,()=>0,0);
+  part(e,e.L/2,roof-.16,.17,e.L+.19,.22,.43,band);
+  for(const y of [podium,podium+2.72,podium+11.53])
+   part(e,e.L/2,y,.19,e.L,.17,.39,band);
+  if(e.L<4.4)continue;
+  const n=Math.max(1,Math.round(e.L/4.1)),step=e.L/n,street=e.nz<-.85;
+  for(let i=0;i<n;i++){
+   const j=(i+.5)*step;
+   if(e===front&&Math.abs(j-u)<3.06)continue;
+   if(street)for(const y of [grade+1.0,grade+3.83]){
+    part(e,j,y,.11,step*.94,1.15,.15,band);
+    part(e,j,y+.095,.199,step*.90,.96,.078,'#373f41');
+    for(let k=0;k<7;k++)part(e,j+step*.12,y+.16+k*.118,.252,step*.64,.046,.12,'#69777a');
+   }
+   for(let f=0;f<5;f++){
+    const y=podium+.52+f*2.82,balcony=i%3===(street?1:0);
+    historicSash(G,e,j,y-(balcony?.29:0),.084,balcony?1.80:1.38,balcony?2.02:1.50,2,2,trim,glass);
+    if(balcony){
+     part(e,j,y-.44,.55,step*.81,.20,1.28,trim);
+     for(let k=0;k<7;k++)part(e,j,y-.19+k*.135,1.18,step*.81,.034,.06,'#899091');
+     for(const d of [-1,1])part(e,j+d*step*.39,y-.20,1.18,.045,.95,.06,'#899091');
+    }
+   }
+  }
+ }
+ // The glazed stair stack centers on the red entrance and slim steel canopy.
+ const entryTop=roof-.49,base=grade+3.43,width=4.03;
+ part(front,u,grade,.15,4.24,2.82,.24,trim);
+ part(front,u,grade+.07,.291,2.13,2.59,.11,'#95413a');
+ for(const j of [-1,1]){
+  part(front,u+j*1.61,grade+.07,.29,.68,2.58,.086,glass);
+  part(front,u+j*.19,grade+1.14,.367,.055,.28,.05,'#bac0ba');
+ }
+ part(front,u,grade+.07,.373,.037,2.58,.042,'#6f3930');
+ part(front,u,grade+3.02,.90,7.26,.22,1.77,'#3e3b3a');
+ part(front,u,base,.186,width,entryTop-base,.19,'#d8d6cc');
+ part(front,u,base+.12,.306,width-.24,entryTop-base-.26,.081,'#42626d');
+ for(let i=0;i<=4;i++)
+  part(front,u+width*(i/4-.5),base,.369,.058,entryTop-base,.054,'#c6c6bf');
+ for(let y=base;y<entryTop;y+=1.18)
+  part(front,u,y,.375,width,.061,.058,'#babdb8');
+ s._sign=sign(front,u,grade+2.84,.34,s.sign.i,s.sign.c,.42);
+ for(const j of [-1,1]){
+  const walk=[PT(front,u+j*1.80-.51,0,.42),PT(front,u+j*1.80+.51,0,.42),
+   PT(front,u+j*1.80+.51,0,3.0),PT(front,u+j*1.80-.51,0,3.0)];
+  for(const p of walk)p[1]=Y(p[0],p[2])+.095;
+  qf(G,...walk,UP,CO('#a96552'));
+ }
+ // The aerial shows the long, open atrium through the center of the roof.
+ const atrium=[[-619.8,-493.55],[-594.2,-491.77],[-594.5,-487.24],[-620.1,-488.96]].reverse();
+ fillUp(G,[outline,atrium],roof,CO('#9fa09c'));
+ fillUp(G,[atrium],podium+.15,CO('#bcb29e'));
+ for(const e of edgesOf(atrium,(x,z)=>!insideP(atrium,x,z))){
+  strip(G,e,podium+.15,roof,5,'kirbyBrick','#bfab97',0,()=>0,0);
+  part(e,e.L/2,roof-.04,.015,e.L,.37,.27,'#b0aaa1');
+  if(e.L<12)continue;
+  const n=Math.round(e.L/3.05);
+  for(let i=0;i<n;i++)for(let f=0;f<5;f++)
+   historicSash(G,e,(i+.5)*e.L/n,podium+.74+f*2.77,.064,1.23,1.53,2,1,trim,'#545d5e');
+ }
+ for(const [rx,rz,count] of [[-628,-497,3],[-627,-487,3],[-610,-495.4,4],[-585,-495,3],[-587,-486,3],[-608,-483,4],[-597,-481,3],[-586,-476,4]]){
+  for(let i=0;i<count;i++)box(G,rx+i*.95,roof,rz+i%2*.80,.67,.43,.74,CO('#737571'));
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='piazzaNavona')return piazzaNavona(b,s);
  if(s.k==='ubcSanctuary'||s.k==='ubcEducation')return universityBaptist(b,s);
  if(s.k==='parkPlace')return parkPlaceApartments(b,s);
  if(s.k==='frenchHouse'||s.k==='twelveOaks'||s.k==='robbins1919'||s.k==='boardwalk1909')return robbinsAndWest21(b,s);

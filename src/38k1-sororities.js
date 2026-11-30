@@ -480,6 +480,24 @@ try{if(texOK){const S=begin('Delta Delta Delta',[-285,-633.5],[0,-1],[-18,18.1],
   plane(S.A,F,-.45,.45,d+.1,F0+SH+.6,F0+SH+1.5,'#f4f1e8',atl.disc);lett(S,'LTRI',0,d+.12,F0+SH+.9,.7,.22,'#6a6a6a');
   for(let k=0;k<2;k++)bxl(G,F,0,d+.8+k*.8,F.Y(0,d+.8+k*.8)-.35,3.2-k*.4,Math.max(.1,F0-.17*(k+1)-F.Y(0,d+.8+k*.8)+.35),.8,'#a7503a')}
  hip(S,-18.1,18.1,-10,S.dAt(0)+.2,EV,3.3,.6,SL,'#ede8db');
+ // The orthophoto shows the light flat membrane beyond the street-facing slate roof.
+ const rear=[[-267.6,-623.3],[-262.2,-622.9],[-265.1,-583.5],[-277.6,-584.4],
+  [-276.6,-599.3],[-280.3,-599.5],[-278.68,-622.15]];
+ fillR(G,[rear],EV+.045,cc('#aaa59b'),false);
+ for(let i=0;i<rear.length-1;i++){
+  const a=rear[i],c=rear[i+1],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);
+  Q(G,[a[0],EV,a[1]],[a[0],EV+.27,a[1]],[c[0],EV+.27,c[1]],[c[0],EV,c[1]],
+    [dz/L,0,-dx/L],'#bcb7aa');
+ }
+ for(const [x,z,w,d] of [[-269,-616,2.07,.93],[-269.2,-606,.94,.85],[-273.3,-593.3,.81,.69],[-270,-588.8,.80,.67]])
+  box(G,x,EV+.046,z,w,.31,d,cc('#666965'),.074);
+ // The west end returns toward the courtyard under a matching hipped roof.
+ hip(S,10.7,18.65,-20.3,-3.9,EV+.04,2.35,.26,SL,'#ede8db');
+ for(const j of [-1,1]){
+  const e=j*2.05,d=S.dAt(e);
+  bxl(G,F,e,d+.14,F0+2.10,.164,.53,.22,'#30393b');
+  bxl(G,F,e,d+.268,F0+2.19,.107,.30,.043,'#cab790');
+ }
  /* two hip dormers on the front slope */
  for(const e of[-8,8]){const d=S.dAt(e)-2.6,y=EV+1.5;bxl(G,F,e,d,y,1.7,1.45,1.0,CR);win(S,F,e,d+.5,y+.2,1.0,1.05,{sill:false,tr:S.trim});hip(S,e-.85,e+.85,d-.5,d+.5,y+1.45,.8,.25,SL,'#ede8db')}
  walk(S,-1.3,1.3,S.dAt(0)+2.4,13.6,'#cfc8b6');for(let k=0;k<5;k++)walk(S,-1.3,1.3,S.dAt(0)+3.4+k*2.5,S.dAt(0)+3.5+k*2.5,'#b9b2a1',.01);

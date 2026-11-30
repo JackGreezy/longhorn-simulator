@@ -1821,6 +1821,24 @@ def detail_south_campus_condos(records):
             records.append(path)
 
 
+def connect_piazza_navona_and_tri_delta(records):
+    sites = [
+        ("Piazza Navona", (-607, -489),
+         [-633.5, -510.3, -608.1, -508.55, -607.0, -505.0]),
+        ("Delta Delta Delta", (-285, -627),
+         [-313.2, -651.1, -285.0, -648.92, -285.0, -635.0]),
+    ]
+    for name, point, approach in sites:
+        row, = [row for row in records if row[0] == "b"
+                 and survey.building_polygon(row).covers(Point(*point))]
+        row[1] = name
+        row.extend([None] * (15-len(row)))
+        row[14] = approach[-2:]
+        path = ["r", "f", 1.56, approach, ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_ubc_and_park_place(records):
     sites = [
         ("University Baptist Church", (-274, 145),
@@ -2926,6 +2944,7 @@ def main():
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)
+    connect_piazza_navona_and_tri_delta(records)
     detail_guadalupe_2801(records)
     detail_guadalupe_2828(records)
     correct_addressed_footprints(records)
