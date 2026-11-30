@@ -304,7 +304,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 677723,-930.8,-104.5,275.6,1013 W 23RD ST,,lidar,0.847,#564f50,West Campus,unreviewed,,
 220181,-1044.7,128.8,275.4,1911 DAVID ST,1911 David Street,lidar,0.896,#5c585e,West Campus,partial-photo,1911 David Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=450 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 594155,-494.8,75.9,273.1,608 W 22ND ST,608 West 22nd Street,lidar,0.915,#685b55,West Campus,street-photo,608 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=10 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-656788,-985.7,-72.9,271.2,1100 W 22ND HALF ST,,lidar,0.876,#68544c,West Campus,unreviewed,,
+656788,-985.7,-72.9,271.2,1100 W 22ND HALF ST,1100 West 22nd Half Street,lidar,0.876,#75634f,West Campus,street-photo,1100 West 22nd Half Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=42 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 88927,-1078.0,23.3,271.0,,,lidar,0.852,#494249,West Campus,unreviewed,,
 223393,-1138.7,-133.6,271.0,2311 SHOAL CREEK BLVD,,lidar,0.916,#504a4f,West Campus,unreviewed,,
 93449,-1043.4,21.7,270.6,1106 W 22ND ST,,lidar,0.87,#b0aeac,West Campus,unreviewed,,
@@ -348,7 +348,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 526061,-481.5,352.8,241.1,1904 NUECES ST,,lidar,0.867,#524d52,West Campus,unreviewed,,
 610822,-635.9,-828.2,240.7,2800 SAN PEDRO ST,,austin-2023,0.997,#585158,West Campus,unreviewed,,
 223487,-1040.0,85.5,239.4,1917 DAVID ST,1917 David Street,austin-2025-ortho,0.997,#6e6257,West Campus,permit-elevation,1917 David Street,https://services.austintexas.gov/edims/document.cfm?id=178243#page=16 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-120121,-1042.0,68.9,237.7,1107 W 22ND ST,,lidar,0.88,#4b4b54,West Campus,unreviewed,,
+120121,-1042.0,68.9,237.7,1107 W 22ND ST,1107 West 22nd Street,lidar,0.88,#615653,West Campus,street-photo,1107 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=29 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 255324,-1062.1,21.4,237.7,1108 W 22ND ST,1108 West 22nd Street,lidar,0.889,#3b3b3b,West Campus,street-photo,1108 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=30 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 503045,-787.9,-203.6,237.2,911 W 24TH ST | 915 W 24TH ST,,lidar,0.845,#78777b,West Campus,unreviewed,,
 32776,-1096.2,19.9,234.8,,,lidar,0.875,#695b59,West Campus,unreviewed,,
@@ -359,7 +359,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 484374,-654.3,-936.1,228.8,2814 SAN PEDRO ST,,austin-2023,0.998,#8b8c92,West Campus,unreviewed,,
 587378,-572.1,242.2,228.5,1910 RIO GRANDE ST,,lidar,0.858,#656160,West Campus,unreviewed,,
 504724,-535.5,-275.6,227.8,2404 RIO GRANDE ST | 2408 RIO GRANDE ST,,lidar,0.886,#6e4646,West Campus,street-photo,Parker House,https://services.austintexas.gov/edims/document.cfm?id=302305
-89457,-1156.2,-35.7,226.8,1203 W 22ND HALF ST,,lidar,0.894,#5b595b,West Campus,unreviewed,,
+89457,-1156.2,-35.7,226.8,1203 W 22ND HALF ST,1203 West 22nd Half Street,lidar,0.894,#646363,West Campus,street-photo,1203 West 22nd Half Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=57 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 732368,-331.5,-235.7,226.8,2405 NUECES ST,The Diner at Victory Lap,austin-2025-ortho,0.997,#534f4f,West Campus,street-photo,"The Diner at Victory Lap, 2405 Nueces St within Victory Lap at 504 W 24th St",https://www.victorylapbar.com/west-campus-events | https://www.victorylapbar.com/westcampus | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 654863,-254.0,-512.6,225.9,404 W 26TH ST,,lidar,0.864,#b6b2b2,West Campus,unreviewed,,
 503833,-851.5,-29.8,225.4,2210 SAN GABRIEL ST,,lidar,0.898,#989997,West Campus,unreviewed,,
@@ -402,13 +402,13 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 736643,-613.7,-1169.7,198.8,809 W 29TH ST,809 West 29th Street,austin-2023,0.997,#4b464c,West Campus,street-photo,809 West 29th,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=123 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 614324,-402.5,-366.3,198.7,604 W 25TH ST,,lidar,0.894,#7a736d,West Campus,unreviewed,,
 592636,-767.4,53.9,198.6,908 W 22ND ST,908 West 22nd Street,lidar,0.868,#4f4a4c,West Campus,partial-photo,908 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=16 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-333811,-1040.9,-26.9,198.4,1107 W 22ND HALF ST,,lidar,0.86,#504b4d,West Campus,unreviewed,,
-626525,-918.7,39.6,198.4,1008 W 22ND ST,,lidar,0.976,#645f60,West Campus,unreviewed,,
+333811,-1040.9,-26.9,198.4,1107 W 22ND HALF ST,1107 West 22nd Half Street,lidar,0.86,#5b5653,West Campus,street-photo,1107 West 22nd Half Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=47 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
+626525,-918.7,39.6,198.4,1008 W 22ND ST,1008 West 22nd Street,lidar,0.976,#5d5958,West Campus,street-photo,1008 West 22nd Street,https://www.flickr.com/photos/robsandersdesigner/albums/72157624273388246 | https://robsandersdesigner.com/2022/09/19/austin-mcmansion-projects/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 501807,-942.1,231.4,198.2,1010 W MARTIN LUTHER KING JR BLVD,,osm,0.882,#5b5959,West Campus,unreviewed,,
 613655,-934.8,-186.4,196.9,2307 LEON ST,The Asscastle,lidar,0.885,#61514e,West Campus,unreviewed,,
 432568,-1091.3,79.7,196.8,,,lidar,0.864,,West Campus,unreviewed,,
 528995,-613.1,-1141.1,195.4,2837 PEARL ST,2837 Pearl Street,austin-2023,0.991,#9d9b9e,West Campus,street-photo,2837 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1153 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-1329044,-1013.8,31.3,194.1,1102 W 22ND ST,,lidar,0.882,#4e4b4d,West Campus,unreviewed,,
+1329044,-1013.8,31.3,194.1,1102 W 22ND ST,1102 West 22nd Street,lidar,0.882,#56524e,West Campus,street-photo,1102 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=27 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 677248,-664.2,-606.2,193.3,903 SHOAL CLIFF CT,Clyde and Henrietta Littlefield House,austin-2025-ortho,0.998,#706762,West Campus,street-photo,"Clyde and Henrietta Littlefield House, 903 Shoal Cliff Court",https://services.austintexas.gov/edims/document.cfm?id=240442 | https://services.austintexas.gov/edims/document.cfm?id=306580 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 621784,-1004.8,194.2,192.8,1904 ROBBINS PL,1904 Robbins Place,lidar,0.881,#666165,West Campus,street-photo,1904 Robbins Place,https://www.zillow.com/homedetails/1904-Robbins-Pl-APT-6-Austin-TX-78705/2088848617_zpid/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 718058,-514.8,-1071.6,192.4,2825 SALADO ST,2825 Salado Street,austin-2023,0.999,#625a5d,West Campus,street-photo,2825 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1289 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -502,7 +502,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 124439,-1095.2,113.1,157.4,,1910 David Street,lidar,0.81,#504e51,West Campus,street-photo,1910 David Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=449 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 657400,-975.7,79.1,157.4,1101 W 22ND ST | 1918 ROBBINS PL,,lidar,0.88,#575857,West Campus,unreviewed,,
 504719,-616.9,-1110.6,156.0,2833 PEARL ST,2833 Pearl Street,austin-2023,0.992,#564748,West Campus,street-photo,2833 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1149 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-222428,-1141.6,-35.1,155.9,1201 W 22ND HALF ST,,lidar,0.883,#979596,West Campus,unreviewed,,
+222428,-1141.6,-35.1,155.9,1201 W 22ND HALF ST,1201 West 22nd Half Street,lidar,0.883,#828984,West Campus,street-photo,1201 West 22nd Half Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=55 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 700482,-609.3,-424.0,155.9,713 GRAHAM PL,,lidar,0.87,#454746,West Campus,unreviewed,,
 551835,-594.5,-1158.9,155.7,807 W 29TH ST,807 West 29th Street,austin-2023,0.996,#474549,West Campus,street-photo,807 West 29th,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=122 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 714428,-888.4,81.9,155.5,1005 W 22ND ST,1005 West 22nd Street,lidar,0.883,#695957,West Campus,partial-photo,1005 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=19 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -537,7 +537,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 612523,-562.4,-242.1,141.3,704 W 24TH ST,,lidar,0.86,,West Campus,unreviewed,,
 90820,-1207.4,-83.5,139.9,1208 W 22ND HALF ST,,austin-2023,0.996,#89878d,West Campus,unreviewed,,
 626353,-797.0,-1213.9,139.6,2843 SHOAL CREST AVE,,austin-2023,0.997,,West Campus,unreviewed,,
-569567,-948.4,36.9,139.5,1012 W 22ND ST,,lidar,0.875,#5d5558,West Campus,unreviewed,,
+569567,-948.4,36.9,139.5,1012 W 22ND ST,1012 West 22nd Street,lidar,0.875,#5d5556,West Campus,street-photo,1012 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=22 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 354964,-1170.6,83.4,139.4,,,lidar,0.828,#9f9893,West Campus,unreviewed,,
 487144,-254.6,-273.9,139.2,2421 SAN ANTONIO ST,,lidar,0.907,#787d83,West Campus,unreviewed,,
 547805,-646.5,-1187.8,139.2,2842 PEARL ST,2842 Pearl Street,austin-2023,0.995,#59565d,West Campus,partial-photo,2842 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1156 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -559,12 +559,12 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 185589,-1140.3,66.7,130.6,1201 W 22ND ST,,lidar,0.794,,West Campus,unreviewed,,
 653900,-287.8,20.0,130.5,2207 SAN ANTONIO ST,,osm,0.772,#705e58,West Campus,unreviewed,,
 89319,-1157.4,65.2,130.3,1203 W 22ND ST,,austin-2023,0.996,#706a68,West Campus,unreviewed,,
-420165,-1037.8,-69.7,130.2,1106 W 22ND HALF ST,,lidar,0.865,#554d4c,West Campus,unreviewed,,
+420165,-1037.8,-69.7,130.2,1106 W 22ND HALF ST,1106 West 22nd Half Street,lidar,0.865,#655d54,West Campus,partial-photo,1106 West 22nd Half Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=46 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 719066,-443.3,-15.1,130.1,2210 NUECES ST,,lidar,0.873,,West Campus,unreviewed,,
 465626,-612.2,-613.7,128.8,2609 SAN PEDRO ST,,austin-2023,0.987,#7a7167,West Campus,unreviewed,,
 719920,-794.9,-1229.9,128.1,2845 SHOAL CREST AVE,,austin-2023,0.996,,West Campus,unreviewed,,
 717220,-590.7,-422.4,126.9,711 GRAHAM PL,,lidar,0.873,#3d3b41,West Campus,unreviewed,,
-698715,-996.4,37.4,126.8,1100 W 22ND ST,,lidar,0.864,#6a6a70,West Campus,unreviewed,,
+698715,-996.4,37.4,126.8,1100 W 22ND ST,1100 West 22nd Street,lidar,0.864,#65676d,West Campus,street-photo,1100 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=23 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 551664,-622.2,-915.8,126.6,2810 SAN PEDRO ST,2810 San Pedro Street,austin-2023,0.994,#635f5c,West Campus,street-photo,2810 San Pedro,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1356 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 222729,-1030.4,33.1,126.3,1104 W 22ND ST,1104 West 22nd Street,lidar,0.866,#605e63,West Campus,street-photo,1104 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=28 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 191080,-1146.8,-168.5,126.2,,,lidar,0.863,#535250,West Campus,unreviewed,,
@@ -663,7 +663,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 624297,-688.9,-994.1,64.3,,,austin-2023,0.997,#504e50,West Campus,unreviewed,,
 611550,-731.1,-489.5,63.5,,,lidar,0.792,#79747d,West Campus,unreviewed,,
 1329092,-1012.1,-90.4,62.4,,,lidar,0.819,#403a42,West Campus,unreviewed,,
-533685,-915.6,25.0,62.3,,,lidar,0.763,#645f60,West Campus,unreviewed,,
+533685,-915.6,25.0,62.3,,1008 West 22nd Street,lidar,0.763,#5d5958,West Campus,unreviewed,,
 696457,-471.2,-135.3,61.5,,,lidar,0.831,#919193,West Campus,partial-photo,Gatlin House and detached rear apartment,https://services.austintexas.gov/edims/document.cfm?id=484157 | https://services.austintexas.gov/edims/document.cfm?id=484546 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 447136,-1196.5,-93.4,61.0,,,austin-2023,0.994,#3b3a34,West Campus,unreviewed,,
 549337,-692.1,-1131.1,61.0,,,austin-2023,0.994,#5d5859,West Campus,unreviewed,,

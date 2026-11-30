@@ -823,7 +823,22 @@ const WEST_22_FRONTAGES={
  1210:{wall:'#c7c3b5',trim:'#d8d4c4',door:'#625b4e',roof:'gambrel',porch:.28,posts:0,bays:[.16,.34,.71,.87],dormers:true,shutters:'#4e5354'},
 };
 
+const WEST_22_SURVEY_FRONTAGES=[
+ ['1008 West 22nd Street',{wall:'#758a85',trim:'#e5dfca',door:'#4d5550',roof:'front',stories:2,porch:.12,posts:0,bays:[.19,.78],bracketAwning:true}],
+ ['1012 West 22nd Street',{wall:'#d6d8d1',trim:'#efeee3',door:'#707b74',roof:'side',porch:.51,posts:2,flatPorch:true,bays:[.19,.78],frontDormer:true}],
+ ['1100 West 22nd Street',{wall:'#344c68',trim:'#e2e0d2',door:'#646664',roof:'side',porch:.17,posts:0,bays:[.19,.38,.75,.87],shedDormer:true,chimney:true}],
+ ['1102 West 22nd Street',{wall:'#535b51',trim:'#acb2a2',door:'#424a43',roof:'cross',porch:.28,posts:2,bays:[.24,.73],offset:.35}],
+ ['1107 West 22nd Street',{wall:'#798689',trim:'#e1ddd1',door:'#e7e6db',roof:'hip',porch:.25,posts:0,finish:'shingles',bays:[.23,.77],offset:.62,frontDormer:true}],
+ ['1100 West 22nd Half Street',{wall:'#a09a82',trim:'#e0d9c0',door:'#65564b',roof:'cross',porch:.34,posts:3,bays:[.18,.80],crossRail:true,screenPorch:true}],
+ ['1106 West 22nd Half Street',{wall:'#746e5b',trim:'#aba48e',door:'#585e49',roof:'side',porch:.16,posts:2,flatPorch:true,bays:[.20,.76]}],
+ ['1107 West 22nd Half Street',{wall:'#bbb2a4',trim:'#e6dfcc',door:'#785d4c',roof:'cross',porch:.51,posts:4,bays:[.18,.74,.86],offset:.51,entryGable:true}],
+ ['1201 West 22nd Half Street',{wall:'#a18a73',trim:'#e8e2d4',door:'#746151',finish:'brick',roof:'hip',porch:.21,posts:0,bays:[.17,.33,.72,.85],offset:.54}],
+ ['1203 West 22nd Half Street',{wall:'#8a9595',trim:'#e0dfd5',door:'#526268',roof:'front',porch:.44,posts:3,bays:[.17,.77],balustrade:true,fence:'#e7e5d9'}],
+];
+
 const SP=[
+ ...WEST_22_SURVEY_FRONTAGES.map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
+  residence:{...facade,facing:[0,Number(name.split(' ')[0])%2?-1:1]}})),
  {k:'ruth22',re:/^Ruth Schulze Co-op$/},
  {k:'avon22',re:/^Avon at 22nd$/},
  {k:'savannah22',re:/^Savannah Condominiums$/},
@@ -3105,6 +3120,25 @@ function surveyedFrontage(b,s){
   for(const v of [u-.72,u+.72])
    historicSash(G,front,v,deck+.20,.16,.28,1.89,1,1,s.trim,glass);
  }
+ if(s.bracketAwning){
+  const y=deck+2.42,w=1.42,tip=.76,normal=[front.nx,0,front.nz];
+  qf(G,PT(front,u-w/2,y+.42,.06),PT(front,u+w/2,y+.42,.06),
+   PT(front,u+w/2,y,tip),PT(front,u-w/2,y,tip),UP,CO(roofColor));
+  part(u,y-.08,tip,w+.10,.12,.13,s.trim);
+  for(const at of [u-w*.41,u+w*.41]){
+   part(at,y-.74,.09,.086,.96,.087,s.trim);
+   qf(G,PT(front,at-.045,y-.67,.12),PT(front,at+.045,y-.67,.12),
+    PT(front,at+.045,y-.08,tip),PT(front,at-.045,y-.08,tip),normal,CO(s.trim));
+  }
+ }
+ if(s.frontDormer){
+  const middle=L*(s.offset??.52),w=Math.min(3.05,L*.41),low=eave+.11;
+  const height=Math.min(1.44,(crest-low)*.63),cap=low+height;
+  part(middle,low,-.88,w,height,1.64,s.wall);
+  historicSash(G,front,middle,low+height*.16,-.036,w*.71,height*.64,3,2,s.trim,glass);
+  historicRoof(G,front,middle-w*.55,middle+w*.55,.07,-2.41,cap,
+   Math.min(crest-.01,cap+.88),0,[roofColor,roofColor,s.wall]);
+ }
  if(s.curvedCanopy){
   const fascia=Math.min(eave-.1,deck+2.53),normal=[front.nx,0,front.nz];
   const width=Math.min(L*.55,2.98);
@@ -3142,13 +3176,23 @@ function surveyedFrontage(b,s){
    part(v,deck+base,d,.142,fascia-deck-base,.144,s.trim);
    part(v,fascia-.11,d,.22,.15,.24,s.trim);
   }
-  if((s.porch>.39||s.balustrade)&&s.posts>0){
+  if((s.porch>.39||s.balustrade||s.crossRail)&&s.posts>0){
    const railDist=d-.09,left=u-w/2+.20,right=u+w/2-.20;
+   if(s.screenPorch)for(const v of [u-w*.26,u+w*.26])
+    part(v,deck+.82,d-.18,w*.42,Math.max(.1,fascia-deck-1.02),.036,'#545652');
    for(const [a,b] of [[left,u-.91],[u+.91,right]]){
     if(b-a<.22)continue;
     part((a+b)/2,deck+.81,railDist,b-a,.05,.065,s.trim);
     part((a+b)/2,deck+.11,railDist,b-a,.05,.054,s.trim);
-    for(let x=a+.08;x<b;x+=.20)part(x,deck+.14,railDist,.034,.67,.037,s.trim);
+    if(s.crossRail){
+     const n=[front.nx,0,front.nz],count=Math.max(1,Math.round((b-a)/1.06));
+     for(let i=0;i<count;i++){
+      const lo=lerp(a,b,i/count),hi=lerp(a,b,(i+1)/count);
+      for(const [x,z] of [[lo,hi],[hi,lo]])qf(G,
+       PT(front,x,deck+.17,railDist),PT(front,z,deck+.77,railDist),
+       PT(front,z,deck+.83,railDist),PT(front,x,deck+.23,railDist),n,CO(s.trim));
+     }
+    }else for(let x=a+.08;x<b;x+=.20)part(x,deck+.14,railDist,.034,.67,.037,s.trim);
    }
   }
  }

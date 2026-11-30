@@ -2223,6 +2223,69 @@ def add_icon_tower(records):
         records.append(path)
 
 
+def rebuild_west_22nd_survey_houses(records):
+    # Keep the building footprints and attach the named street frontages to
+    # the existing sidewalk on the correct side of each street.
+    groups = [
+        ((-942.6, 54.7), (-898.3, 58.6), [
+            ("1008 West 22nd Street", (-918.7,39.6), "#5d5958", -918.7),
+        ]),
+        ((-958.5, 53.4), (-942.6, 54.7), [
+            ("1012 West 22nd Street", (-948.4,36.9), "#5d5556", -948.4),
+        ]),
+        ((-1013.9, 48.8), (-989.7, 50.9), [
+            ("1100 West 22nd Street", (-996.4,37.4), "#65676d", -996.4),
+        ]),
+        ((-1072.2, 43.3), (-1013.9, 48.8), [
+            ("1102 West 22nd Street", (-1013.8,31.3), "#56524e", -1017.1),
+        ]),
+        ((-1061.8, 59.2), (-1014.1, 63.8), [
+            ("1107 West 22nd Street", (-1042.0,68.9), "#615653", -1041.5),
+        ]),
+        ((-1016.6, -54.9), (-978.7, -51.9), [
+            ("1100 West 22nd Half Street", (-985.7,-72.9), "#75634f", -986.7),
+        ]),
+        ((-1045.2, -57.3), (-1019, -54.2), [
+            ("1106 West 22nd Half Street", (-1037.8,-69.7), "#655d54", -1037.8),
+        ]),
+        ((-1115.4, -50.2), (-977.9, -37.9), [
+            ("1107 West 22nd Half Street", (-1040.9,-26.9), "#5b5653", -1041.1),
+        ]),
+        ((-1130.2, -51.5), (-1176.3, -55.0), [
+            ("1201 West 22nd Half Street", (-1141.6,-35.1), "#828984", -1141.6),
+            ("1203 West 22nd Half Street", (-1156.2,-35.7), "#646363", -1156.2),
+        ]),
+    ]
+    for start, end, sites in groups:
+        ax, az = start
+        bx, bz = end
+        nodes = []
+        for name, center, roof, x in sites:
+            z = az + (bz - az) * (x - ax) / (bx - ax)
+            node = (x, round(z, 2))
+            nodes.append(node)
+            row, = [row for row in records if row[0] == "b"
+                    and survey.building_polygon(row).covers(Point(center))]
+            row[1] = name
+            row.extend([None] * (15-len(row)))
+            row[13], row[14] = roof, list(node)
+        for path in records:
+            if path[:3] != ["r", "f", 2.6]:
+                continue
+            points = list(zip(path[3][::2], path[3][1::2]))
+            if start not in points or end not in points:
+                continue
+            first, last = sorted((points.index(start), points.index(end)))
+            if all(node in points[first+1:last] for node in nodes):
+                break
+            points[first+1:last] = sorted(set(points[first+1:last]+nodes),
+                                          reverse=points[first][0] > points[last][0])
+            path[3] = [coordinate for point in points for coordinate in point]
+            break
+        else:
+            raise ValueError(f"Missing survey-house sidewalk at {start} to {end}")
+
+
 def detail_david_and_west_22nd(records):
     david = {
         1900: (-1102.4,183.8), 1901: (-1046.3,206.2), 1902: (-1094.4,168),
@@ -3211,6 +3274,7 @@ def main():
     correct_small_building_outlines(records)
     detail_san_gabriel_and_leon(records)
     detail_david_and_west_22nd(records)
+    rebuild_west_22nd_survey_houses(records)
     add_icon_tower(records)
     detail_yugo_ruckus(records)
     detail_lower_west_campus_towers(records)
