@@ -959,6 +959,7 @@ const SP=[
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
+ {k:'sanGabrielPlace',re:/^San Gabriel Place Condominiums$/},
  {k:'escalaNorth',re:/^Escala at San Gabriel North and East Wings$/},
  {k:'escalaSouth',re:/^Escala at San Gabriel South Wing$/},
  {k:'escalaPoolHouse',re:/^Escala Pool House$/},
@@ -8132,6 +8133,76 @@ function neillCochranMuseum(b){
  return true;
 }
 
+function surveyedOffsetWings(G,b,eave,divide,profile){
+ for(const direction of [-1,1]){
+  const ring=[];
+  for(let i=0;i<b.poly.length;i++){
+   const a=b.poly[i],c=b.poly[(i+1)%b.poly.length];
+   const da=direction*(a[1]-divide),dc=direction*(c[1]-divide);
+   if(da>=0)ring.push(a);
+   if((da<0)!==(dc<0))ring.push([lerp(a[0],c[0],da/(da-dc)),divide]);
+  }
+  const axis=edgesOf(ring,(x,z)=>insideP(ring,x,z)).filter(e=>direction<0?Math.abs(e.nz)>.8:Math.abs(e.nx)>.8)
+   .sort((a,c)=>c.L-a.L)[0];
+  if(axis)surveyedRoof(G,ring,axis,eave,b.roof,profile,b.roofColor);
+ }
+}
+
+function sanGabrielPlace(b){
+ const G=gOf(GA,b.cx,b.cz),siding='#d0c2a0',trim='#ece6d7',dark='#6b6253',glass='#526062';
+ const floor=44.79,eave=52.85,level=2.81;
+ for(const ring of sanGabrielPlaceGround){
+  for(const e of edgesOf(ring,(x,z)=>insideP(ring,x,z))){
+   strip(G,e,yMinAlong(e)-.18,floor,1,'saladoLaps',siding,0,()=>0,0);
+  }
+ }
+ fillUp(G,[b.poly],floor,CO('#777266'),[0,-1,0]);
+ const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ for(const e of edges){
+  const court=e.nx<-.86&&e.mz>-505.5&&e.mz<-483.3&&e.L>3.8;
+  if(court){
+   strip(G,e,floor,eave,3,'saladoLaps',siding,0,()=>0,-1.10);
+   for(let k=0;k<2;k++){
+    const y=floor+level*k;
+    strip(G,e,y,y+1.07,1,'saladoLaps',siding,48,()=>0,0);
+    midrisePart(G,e,e.L/2,y+1.06,.035,e.L,.078,.12,trim);
+    midrisePart(G,e,e.L/2,y-.03,-.50,e.L,.14,1.12,dark);
+    for(let u=.34;u<e.L;u+=2.65){
+     midrisePart(G,e,u,y+1.04,-.024,.060,level-1.02,.066,trim);
+     historicSash(G,e,u+.55,y+.63,-1.035,1.03,1.29,2,1,trim,glass);
+    }
+   }
+   strip(G,e,eave-2.45,eave,1,'saladoLaps',siding,0,()=>0,0);
+   for(let u=1.23;u<e.L-1.05;u+=2.71)historicSash(G,e,u,eave-1.17,.06,1.43,.59,2,1,trim,glass);
+  }else{
+   strip(G,e,floor,eave,3,'saladoLaps',siding,0,()=>0,0);
+   if(e.L>3.25){
+    const n=Math.max(1,Math.round(e.L/3.29));
+    for(let j=0;j<n;j++)for(let k=0;k<2;k++){
+     const u=e.L*(j+.5)/n,y=floor+.76+k*level;
+     historicSash(G,e,u,y,.065,1.18,1.19,2,1,trim,glass);
+    }
+   }
+  }
+  midrisePart(G,e,e.L/2,eave-.13,.045,e.L+.09,.17,.20,dark);
+ }
+ surveyedOffsetWings(G,b,eave,-503.6,'clipped-side');
+ // Low red-brick enclosure along the West 26th Street garden.
+ const garden=[[-820.63,-516.57],[-820.16,-520.46],[-798.07,-519.17],[-797.40,-516.21]];
+ for(let i=0;i+1<garden.length;i++){
+  const a=garden[i],c=garden[i+1],x=(a[0]+c[0])/2,z=(a[1]+c[1])/2;
+  const y=Y(x,z),span=Math.hypot(c[0]-a[0],c[1]-a[1]),rot=Math.atan2(c[1]-a[1],c[0]-a[0]);
+  if(i===1){
+   // Leave the opening from West 26th aligned with the through-bay.
+   for(const [from,to] of [[0,.19],[.49,1]]){
+    const t=(from+to)/2,px=lerp(a[0],c[0],t),pz=lerp(a[1],c[1],t);
+    box(G,px,Y(px,pz)-.12,pz,span*(to-from),.81,.34,CO('#985f4f'),rot);
+   }
+  }else box(G,x,y-.14,z,span,.81,.34,CO('#985f4f'),rot);
+ }
+ return true;
+}
+
 function escalaAtSanGabriel(b,s){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const aux=s.k==='escalaPoolHouse',south=s.k==='escalaSouth';
@@ -8186,20 +8257,7 @@ function escalaAtSanGabriel(b,s){
  }
  if(south)surveyedRoof(G,b.poly,longest,eave,b.roof,'side',b.roofColor);
  else{
-  // Split the connected footprint at the roof break shown in the aerial.
-  const divide=-593.75;
-  for(const direction of [-1,1]){
-   const ring=[];
-   for(let i=0;i<b.poly.length;i++){
-    const a=b.poly[i],c=b.poly[(i+1)%b.poly.length];
-    const da=direction*(a[1]-divide),dc=direction*(c[1]-divide);
-    if(da>=0)ring.push(a);
-    if((da<0)!==(dc<0))ring.push([lerp(a[0],c[0],da/(da-dc)),divide]);
-   }
-   const axis=edgesOf(ring,(x,z)=>insideP(ring,x,z)).filter(e=>direction<0?Math.abs(e.nz)>.80:Math.abs(e.nx)>.80)
-    .sort((a,c)=>c.L-a.L)[0];
-   if(axis)surveyedRoof(G,ring,axis,eave,b.roof,'side',b.roofColor);
-  }
+  surveyedOffsetWings(G,b,eave,-593.75,'side');
  }
  if(!south)return true;
  const pool=[[-817.64,-590.21],[-810.85,-584.08],[-814.51,-580.07],[-821.07,-586.24]];
@@ -9317,6 +9375,7 @@ function build(b,s){
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
+ if(s.k==='sanGabrielPlace')return sanGabrielPlace(b);
  if(s.k==='escalaNorth'||s.k==='escalaSouth'||s.k==='escalaPoolHouse')return escalaAtSanGabriel(b,s);
  if(s.k==='kappaSigmaLodge')return kappaSigmaLodge(b,s);
  if(s.k==='sigmaChiDormitory')return sigmaChiDormitory(b);

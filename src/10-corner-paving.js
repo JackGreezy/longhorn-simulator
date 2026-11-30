@@ -399,6 +399,22 @@ const westCampusPaving = [
     ],
     cars: [[-816.9,-550.5,.09],[-811.1,-549.7,.09],[-804.1,-549.1,.09],[-800.6,-548.7,.09]],
   },
+  // San Gabriel Place driveway, court and the two covered parking approaches.
+  { material: 'asphalt',
+    outline: [
+      [-821.75,-504.72], [-816.01,-504.35], [-815.61,-516.64], [-810.11,-516.36],
+      [-810.16,-505.15], [-807.33,-504.65], [-807.92,-496.04], [-797.42,-495.90],
+      [-796.53,-493.07], [-793.61,-492.88], [-793.67,-488.04], [-797.12,-488.05],
+      [-797.82,-486.87], [-808.63,-487.23], [-809.15,-482.61], [-821.99,-483.48],
+      [-823.06,-491.31], [-822.55,-500.84]
+    ],
+    stalls: [
+      [[-819.03,-502.70],[-818.82,-497.34]], [[-816.54,-502.40],[-816.67,-497.24]],
+      [[-813.97,-502.31],[-814.22,-497.16]], [[-821.25,-490.94],[-816.43,-490.87]],
+      [[-821.45,-488.20],[-816.65,-488.13]]
+    ],
+    cars: [[-817.70,-500.01,.04],[-815.36,-499.89,.04],[-819.11,-489.63,1.52]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -412,7 +428,8 @@ function westCampusPavedAt(x,z) {
   const west27 = x >= -275 && x <= -263 && z >= -716 && z <= -675;
   const robbins = x >= -966 && x <= -929 && z >= 192 && z <= 223;
   const kappa = x >= -864 && x <= -790 && z >= -606 && z <= -544;
-  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa) return false;
+  const sanGabriel = x >= -824 && x <= -793 && z >= -517 && z <= -482;
+  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }

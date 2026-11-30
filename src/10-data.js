@@ -108,6 +108,13 @@ const onField=(x,z)=>{let k=false;for(let i=0,j=3;i<4;j=i++){const a=APRON[i],b=
 const GATES=[['West gate',527,250],['North gate',672,112],['East gate',792,262],['South gate',650,402]].map(([n,x,z])=>({n,x,z}));
 // Open roofs leave the covered parking navigable, with collision at the posts.
 const OPEN_ROOF_POST_HALF=.12;
+// Ground-level walls around the two photographed parking openings.
+const sanGabrielPlaceGround=[
+ [[-810,-514.71],[-810,-505.38],[-807.66,-505.21],[-808.34,-496.1],[-798.11,-496.1],
+  [-797.75,-501.03],[-798.75,-501.11],[-798.06,-510.4],[-796.97,-510.32],[-796.72,-513.72]],
+ [[-821.23,-515.54],[-822.07,-504.2],[-815.8,-503.74],[-815.8,-515.14]],
+ [[-807.38,-483.73],[-799.17,-483.12],[-798.9,-486.66],[-799.69,-486.72],[-799.68,-486.85],[-807.14,-486.85]]
+];
 for(const b of blds)if(b.kind==='open-carport'){
  const ring=b.poly;
  let start=0,length=0;
@@ -140,7 +147,7 @@ for(const b of blds){
      const d=OPEN_ROOF_POST_HALF;
      return [[x-d,z-d],[x+d,z-d],[x+d,z+d],[x-d,z+d]];
    })
-  : [b.poly,...b.holes];
+  : b.name==='San Gabriel Place Condominiums'?sanGabrielPlaceGround:[b.poly,...b.holes];
  for(const r of rings)r.forEach((p,i)=>addSeg(p,r[(i+1)%r.length]));
 }
 for(const g of[LF,TP])if(g)g.p.forEach((p,i)=>addSeg(p,g.p[(i+1)%g.p.length]));
