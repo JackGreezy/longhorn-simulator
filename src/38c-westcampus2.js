@@ -132,9 +132,7 @@ const CH=[
  [/^The Church of Jesus Christ of Latter-day Saints$/,[1,0],(G,b,E,F)=>{const R=rectFit(b.poly,longAxis(b.poly));if(R)gable(G,R,b.roof,Math.min(3,R.hw*.5),'#6a5a50','#a99882');let mx=0,mz=0;for(const p of b.poly){mx+=p[0];mz+=p[1]}mx/=b.poly.length;mz/=b.poly.length;if(insideP(b.poly,mx,mz)&&insideP(b.poly,mx+1.5,mz+1.5)&&insideP(b.poly,mx-1.5,mz-1.5)){box(G,mx,b.roof,mz,2.4,4.5,2.4,C('#f1ede4'));ppyr(G,mx,b.roof+4.5,mz,1.5,5.6,0,C('#f1ede4'))}}],
  /* St. Martin's Evangelical Lutheran, 15th: brick Gothic with a front tower (form is a guess) */
  [/^St\. Martin's/,null,(G,b,E,F)=>{const R=rectFit(b.poly,Math.atan2(F.nz,F.nx));if(R)gable(G,R,b.roof,Math.min(6,R.hw*.7),'#5f5a56','#9d553b');tower(G,F,-Math.min(F.L/2-3.6,8),.3,5,b.roof+9,{col:'#9d553b',trim:'#d9cfba',roof:'#5f5a56',sp:8,low:1,poly:b.poly});
-   if(fok(F,3,2)){const g=F.g;flan(G,F,3,g,3,5,.2,'#d9cfba');flan(G,F,3,g,2.2,4.3,.23,WOOD)}}],
- /* Neill-Cochran House Museum: 1855 Abner Cook, Greek Revival; front piers and low roof are a guess */
- [/^Neill.Cochran/,null,(G,b,E,F)=>{const R=rectFit(b.poly,longAxis(b.poly));if(R)gable(G,R,b.roof,R.hw*.28,'#6a5f58','#e8dcc0');portico(G,F,{w:7,H:6.2,n:4,sq:1,col:'#f1ead8',d:2.8})}]
+   if(fok(F,3,2)){const g=F.g;flan(G,F,3,g,3,5,.2,'#d9cfba');flan(G,F,3,g,2.2,4.3,.23,WOOD)}}]
 ];
 function saintAustinSchool(b){
  const G=gO(b.cx,b.cz),cream='#d4c7ae',trim='#a9a396',glass='#536f70',dark='#555c5d';

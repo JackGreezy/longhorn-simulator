@@ -135,7 +135,7 @@ A('arts','Bass Concert Hall (Performing Arts Center)','PAC','','Large venue for 
 A('arts','Winship Drama Building','WIN','','Theatre and dance performances and classes.','https://theatredance.utexas.edu/',{u:1,t:'theatre dance'});
 A('arts','Hogg Memorial Auditorium','Hogg Memorial Auditorium','','Historic auditorium for events and performances.','',{u:1,t:'auditorium'});
 A('arts','Butler School of Music (Recital Hall)','MRH','','Student and faculty music recitals; many are free.','https://music.utexas.edu/',{u:1,t:'music recital concert'});
-A('arts','Neill-Cochran House Museum','Neill-Cochran House Museum','West of campus','Historic house museum west of the Drag.','',{u:1,t:'museum historic house'});
+A('arts','Neill-Cochran House Museum','Neill-Cochran House Museum','2310 San Gabriel Street','Historic house museum with exhibitions and tours in West Campus.','https://www.nchmuseum.org/visit/',{t:'museum historic house'});
 /* ---- Shops, banks, groceries ---- */
 A('shops','University Co-op','University Co-op','The Drag, Guadalupe St','Campus bookstore with textbooks, supplies, school supplies and UT gear.','https://www.universitycoop.com/',{t:'bookstore books textbooks gear'});
 A('shops','University Federal Credit Union (UFCU)','p:University Federal Credit Union','Near campus','Credit union branch and ATM near campus; several branches are mapped.','https://www.ufcu.org/',{u:1,t:'bank atm money'});
