@@ -15,7 +15,13 @@
     }
     lastPaint = performance.now();
   };
-  const timeout = setTimeout(() => fail('Campus is taking longer than expected.'), 45000);
+  const stallDelay = 45000;
+  let timeout;
+  function watchProgress() {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => fail('Campus loading has stalled. Try reloading.'), stallDelay);
+  }
+  watchProgress();
 
   function fail(message) {
     if (ready || failed) return;
@@ -30,7 +36,10 @@
   window.campusLoading = {
     step(value, message) {
       if (ready || failed) return;
-      bar.value = Math.max(bar.value, value);
+      if (value > bar.value) {
+        bar.value = value;
+        watchProgress();
+      }
       status.textContent = message;
     },
     async phase(value, message) {
