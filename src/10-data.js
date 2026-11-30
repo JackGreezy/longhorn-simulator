@@ -106,7 +106,27 @@ const APRON=(()=>{const c=[0,1].map(k=>FIELD.reduce((s,p)=>s+p[k],0)/4),ux=[FIEL
 const FC=[APRON.reduce((s,p)=>s+p[0],0)/4,APRON.reduce((s,p)=>s+p[1],0)/4];
 const onField=(x,z)=>{let k=false;for(let i=0,j=3;i<4;j=i++){const a=APRON[i],b=APRON[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])k=!k}return k};
 const GATES=[['West gate',527,250],['North gate',672,112],['East gate',792,262],['South gate',650,402]].map(([n,x,z])=>({n,x,z}));
-for(const b of blds){raster(b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
+// Open roofs leave the covered parking navigable, with collision at the posts.
+const OPEN_ROOF_POST_HALF=.12;
+for(const b of blds)if(b.kind==='open-carport'){
+ const ring=b.poly;
+ let start=0,length=0;
+ for(let i=0;i<ring.length;i++){
+  const a=ring[i],c=ring[(i+1)%ring.length],span=Math.hypot(c[0]-a[0],c[1]-a[1]);
+  if(span>length){length=span;start=i}
+ }
+ const [a,c,d,e]=[0,1,2,3].map(i=>ring[(start+i)%4]);
+ const bays=Math.max(1,Math.round(length/5.8));
+ b.openRoofPosts=[];
+ for(let i=0;i<=bays;i++){
+  const t=(.48+(length-.96)*i/bays)/length;
+  const x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t;
+  const farX=e[0]+(d[0]-e[0])*t,farZ=e[1]+(d[1]-e[1])*t;
+  for(const inset of [.085,.915])
+   b.openRoofPosts.push([x+(farX-x)*inset,z+(farZ-z)*inset]);
+ }
+}
+for(const b of blds){if(b.openRoofPosts)continue;raster(b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
 const inTrees=(()=>{const q=new Map();for(const w of ways){const sp=w.name==='Speedway'&&w.cls==='p';if(!sp&&w.cls!=='r')continue;const r=sp?w.w/2+.9:w.w/2-.2;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1];for(let u=Math.floor((Math.min(a[0],c[0])-r)/30);u<=Math.floor((Math.max(a[0],c[0])+r)/30);u++)for(let v=Math.floor((Math.min(a[1],c[1])-r)/30);v<=Math.floor((Math.max(a[1],c[1])+r)/30);v++){const k=u+'|'+v;(q.get(k)||q.set(k,[]).get(k)).push([a,c,r])}}}
  const sd=(x,z,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1e-9)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
  return trees.filter(t=>free(t[0],t[1])&&!pmaOpenPavement(t[0],t[1])&&!(q.get(Math.floor(t[0]/30)+'|'+Math.floor(t[1]/30))||[]).some(([a,c,r])=>sd(t[0],t[1],a,c)<r))})();for(const t of inTrees)t[4]=Math.max(t[4],t[2]/2.5);
@@ -114,6 +134,14 @@ for(const t of inTrees){t[3]=Y(t[0],t[1]);const r=t[4];for(let x=-r;x<=r;x+=RES)
 const CS=16,segs=new Map();
 const addSeg=(a,b)=>{const i0=Math.floor((Math.min(a[0],b[0])-1)/CS),i1=Math.floor((Math.max(a[0],b[0])+1)/CS),j0=Math.floor((Math.min(a[1],b[1])-1)/CS),j1=Math.floor((Math.max(a[1],b[1])+1)/CS);
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*4096+j;(segs.get(k)||segs.set(k,[]).get(k)).push([a[0],a[1],b[0],b[1]])}};
-for(const b of blds)for(const r of[b.poly,...b.holes])r.forEach((p,i)=>addSeg(p,r[(i+1)%r.length]));
+for(const b of blds){
+ const rings=b.openRoofPosts
+  ? b.openRoofPosts.map(([x,z])=>{
+     const d=OPEN_ROOF_POST_HALF;
+     return [[x-d,z-d],[x+d,z-d],[x+d,z+d],[x-d,z+d]];
+   })
+  : [b.poly,...b.holes];
+ for(const r of rings)r.forEach((p,i)=>addSeg(p,r[(i+1)%r.length]));
+}
 for(const g of[LF,TP])if(g)g.p.forEach((p,i)=>addSeg(p,g.p[(i+1)%g.p.length]));
 APRON.forEach((p,i)=>addSeg(p,APRON[(i+1)%4]));

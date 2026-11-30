@@ -934,6 +934,8 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega) Parking Canopy$/},
+ {k:'boardwalkLeon',re:/^Boardwalk Townhomes$/,sign:{t:'BOARDWALK',c:'#4f473c'}},
  {k:'hardinGrant',re:/^Hardin House Grant House$/,wing:{facade:'wedgewoodBrick',wall:'#ad925e',trim:'#b5a279',rail:'#5a6759',levels:1,rise:1.42,frontDirection:[0,-1]},sign:{t:'GRANT HOUSE',c:'#4c473b'}},
  {k:'hardinApartments',re:/^Hardin House Apartments$/,wing:{facade:'wedgewoodBrick',wall:'#bfad90',trim:'#b6aa91',rail:'#4e5246',levels:2,rise:.19,frontDirection:[1,0]}},
  {k:'hardinRed',re:/^Hardin House Red House$/,wing:{facade:'kirbyBrick',wall:'#b67a60',trim:'#c8a789',rail:'#44483e',levels:3,rise:.89,frontDirection:[-1,0]}},
@@ -4076,7 +4078,7 @@ function zetaTauAlpha(b,s){
  };
  cover([[-287.69,-732.37],[-285.44,-761.62],[-275.89,-760.83],[-278.73,-731.91]],b.roof,.17);
  cover([[-282.45,-752.88],[-258.15,-751.05],[-259.12,-739.91],[-283.41,-741.71]],b.roof-.62,.19);
- cover([[-285.30,-776.24],[-272.25,-775.26],[-272.67,-769.2],[-285.62,-770.06]],b.roof-1.12,.25);
+ cover([[-285.30,-776.24],[-276.10,-775.52],[-276.45,-769.43],[-285.62,-770.06]],b.roof-1.12,.25);
  const porch=grade+.53;
  part(center,porch-.25,-1.47,L+.19,.22,3.29,'#a97965');
  part(center,porch-.03,-1.47,L+.24,.105,3.4,'#c2b39e');
@@ -8735,7 +8737,63 @@ function surveyedResidentialWing(b,s){
  return true;
 }
 
+function openParkingCanopy(b){
+ const G=gOf(GA,b.cx,b.cz),roof=b.roof,underside=roof-.23;
+ const chi=b.name.startsWith('Chi Omega'),trim=chi?'#696962':'#a7a49c',post=chi?'#595956':'#87867e';
+ fillUp(G,[b.poly],roof,CO(b.roofColor));
+ fillUp(G,[b.poly],underside,CO('#767470'),[0,-1,0]);
+ for(const e of edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z)))
+  midrisePart(G,e,e.L/2,underside,0,e.L,.23,.085,trim);
+ for(const [x,z] of b.openRoofPosts){
+  const y=Y(x,z);
+  const width=2*OPEN_ROOF_POST_HALF;
+  box(G,x,y,z,width,underside-y,width,CO(post));
+ }
+ return true;
+}
+
+function boardwalkLeon(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=edges.filter(e=>e.nx>.92).sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const [x,,z]=PT(front,front.L*.49,0,.65),grade=Y(x,z),deck=grade+2.86;
+ const cap=b.roof-2.13,cladding='#c5b894',trim='#657e79',wall='#a69983';
+ for(const e of edges){
+  const y=yMinAlong(e)-.22;
+  strip(G,e,y,deck-.10,1,'dosRiosStone',wall,0,()=>0,0);
+  strip(G,e,deck-.10,cap,2,'saladoLaps',cladding,0,()=>0,0);
+  midrisePart(G,e,e.L/2,cap-.16,.086,e.L+.10,.16,.28,trim);
+  if(e.L<2.5)continue;
+  const n=Math.max(2,Math.round(e.L/3.36)),w=e.L/n;
+  for(let f=0;f<2;f++)for(let i=0;i<n;i++){
+   const u=(i+.5)*w;
+   if(e===front&&f===0&&i===0)midrisePart(G,e,u,deck+.06,.096,.84,2.05,.14,'#526960');
+   else historicSash(G,e,u,deck+.58+f*2.55,.091,Math.min(1.39,w*.66),1.42,2,2,trim,'#4d6262');
+  }
+ }
+ surveyedRoof(G,b.poly,front,cap,b.roof,'front',b.roofColor||'#5b5453',cladding);
+ const u=front.L*.49,e=front,w=Math.min(5.52,e.L*.62);
+ midrisePart(G,e,u,grade+.055,.085,w,2.52,.16,'#474c49');
+ for(let row=0;row<11;row++)midrisePart(G,e,u,grade+.18+row*.197,.177,w-.10,.038,.043,'#656960');
+ for(const a of [-w*.49,w*.49])midrisePart(G,e,u+a,grade,.15,.14,2.63,.20,'#969587');
+ midrisePart(G,e,e.L/2,deck-.19,.67,e.L-.15,.18,1.38,'#7e7568');
+ midriseRail(G,e,.10,e.L-.09,deck,1.28,trim);
+ const south=e.uz>0?e.L-.34:.34,run=Math.min(3.1,e.L*.32),north=south+Math.sign(e.L/2-south)*run;
+ for(let i=0;i<13;i++){
+  const u=lerp(south,north,(i+.5)/13),y=grade+(deck-grade)*i/13;
+  midrisePart(G,e,u,y,1.77,run/13+.04,.15,.94,'#68685c');
+  for(const d of [1.36,2.17])midrisePart(G,e,u,y+.12,d,.04,.95,.06,trim);
+ }
+ const signAt=e.L*.24,signY=grade-.13;
+ midrisePart(G,e,signAt,signY,2.44,2.60,1.12,.22,'#987356');
+ midrisePart(G,e,signAt,signY+.18,2.56,2.37,.79,.033,'#e3d5b5');
+ s._sign=sign(e,signAt,signY+.63,.22,s.sign.i,s.sign.c,2.59);
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='openParkingCanopy')return openParkingCanopy(b);
+ if(s.k==='boardwalkLeon')return boardwalkLeon(b,s);
  if(s.wing)return surveyedResidentialWing(b,s);
  if(s.k==='maverickHouse')return maverickMillerHouse(b);
  if(s.k==='maverickWest'||s.k==='maverickEast')return maverickMillerApartments(b,s);
