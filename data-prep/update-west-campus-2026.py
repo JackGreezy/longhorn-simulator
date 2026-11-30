@@ -1821,6 +1821,37 @@ def detail_south_campus_condos(records):
             records.append(path)
 
 
+def connect_three_courtyard_properties(records):
+    # The Overlook parking drive ends at a point midway along Poplar Street.
+    for way in records:
+        if way[:2] != ["r", "r"] or way[4] != "Poplar Street":
+            continue
+        pts = list(zip(way[3][::2], way[3][1::2]))
+        for i, pair in enumerate(zip(pts, pts[1:])):
+            if pair == ((-632.4, -580.5), (-713.9, -586.4)):
+                pts.insert(i+1, (-686, -584.4))
+                way[3] = survey.flat(pts)
+                break
+
+    sites = [
+        ("College Houses Super Co-op", (-425, 332.6),
+         [-449,369.6,-446.0,332.7,-442.3,332.7]),
+        ("Vanderbilt Condominiums", (-799.3,41.5),
+         [-798.2,67.5,-794.73,67.79,-794.9,60.0]),
+        ("Overlook Condominiums", (-688.4,-629.3),
+         [-686,-584.4,-684,-608.1,-684,-608.7]),
+    ]
+    for name, anchor, approach in sites:
+        row, = [row for row in records if row[0] == "b"
+                 and survey.building_polygon(row).covers(Point(*anchor))]
+        row[1] = name
+        row.extend([None] * (15-len(row)))
+        row[14] = approach[-2:]
+        path = ["r", "f", 1.55, approach, ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_salado_apartment_block(records):
     # Connect the three street-facing properties to the existing Salado sidewalk.
     # Little Salado's surveyed footprint sits farther back toward San Pedro.
@@ -3007,6 +3038,7 @@ def main():
     detail_ubc_and_park_place(records)
     connect_piazza_navona_and_tri_delta(records)
     detail_salado_apartment_block(records)
+    connect_three_courtyard_properties(records)
     detail_guadalupe_2801(records)
     detail_guadalupe_2828(records)
     correct_addressed_footprints(records)
