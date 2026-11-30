@@ -43,6 +43,13 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { method } = request;
+    if (url.pathname === '/api/online') {
+      if (method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
+      if (!env.CAMPUS_ROOM) return response({ error: 'Online campus is unavailable.' }, { status: 503 });
+      if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return response({ online: true });
+      if (request.headers.get('Origin') !== url.origin) return new Response(null, { status: 403 });
+      return env.CAMPUS_ROOM.get(env.CAMPUS_ROOM.idFromName('live-austin')).fetch(request);
+    }
     const route = /^\/api\/campus-sync\/(clubs|rooms)$/.exec(url.pathname)?.[1];
     if (!route) return env.ASSETS.fetch(request);
     if (method !== 'GET' && method !== 'HEAD') {

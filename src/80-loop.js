@@ -32,6 +32,7 @@ function shaded(x,z,d){if(d.y<.03)return true;const k=gi(x,z);if(k>=0&&can[k])re
 const cp=new T.Vector3();let frameN=0;
 function tick(dt){
   time+=dt;
+  netClock();
   const sd=sunAt(mode==='title'?9.6*60:st.clock);
   if(mode==='play'){
     let ix=0,iz=0;if(KB.held('fwd'))iz--;if(KB.held('back'))iz++;if(KB.held('left'))ix--;if(KB.held('right'))ix++;ix+=sv[0];iz+=sv[1];
@@ -46,7 +47,7 @@ function tick(dt){
     st.slow-=dt;st.boost-=dt;st.moon-=dt;st.freeze-=dt;st.chill-=dt;st.wings-=dt;st.bless-=dt;if(st.chill>0){st.cool=100;st.hot=false}if(st.ride>0){st.ride-=dt;if(st.ride<=0){me.sc.visible=false;toast('The scooter battery died.')}}
     st.shade=ins?true:shaded(me.x,me.z,sd);const heatk=.55+sd.y*.6;
     st.cool=clamp(st.cool+dt*(st.shade?(run?1.5:9):(run?-5.2:mag?-1.8:-1.2)*heatk),0,100);if(st.cool<=0&&!st.hot){st.hot=true;toast('You overheated. Find shade or water.');blip(140,.4)}if(st.cool>28)st.hot=false;
-    if(!(st.freeze>0))st.clock+=st.rate*dt;if(st.wander&&st.clock>=1440)st.clock-=1440;
+    if(!NET.socket&&!(st.freeze>0))st.clock+=st.rate*dt;if(st.wander&&st.clock>=1440)st.clock-=1440;
     nearSc=null;if(!ins)for(const i of items){i.cd-=dt;if(!SET.p.powerups&&i.k!=='scooter'){i.g.visible=false;continue}i.g.visible=i.cd<=0;if(i.cd>0)continue;i.mesh.rotation.y+=dt*1.2;const d=Math.hypot(i.x-me.x,i.z-me.z)+(me.y!==undefined&&Math.abs(me.y-i.g.position.y)>3?99:0);
       if(i.k==='scooter'){if(d<2.600&&st.ride<=0)nearSc=i}else if(d<1.9&&POW[i.k]){i.cd=POW[i.k][0];toast(POW[i.k][1](),2.4);chime([520,660,780])}}
     const eerGuide=$('beer-guide');
@@ -83,7 +84,7 @@ function tick(dt){
   const fx=mode==='title'?0:Math.round(me.x/4)*4,fz=mode==='title'?60:Math.round(me.z/4)*4;const sy0=mode==='title'?30:Math.round(me.y/4)*4;skyTick(dt,sd);sun.target.position.set(fx,sy0,fz);sun.position.set(fx+SKY.ld.x*260,sy0+SKY.ld.y*260,fz+SKY.ld.z*260);
     sky.position.copy(cam.position);clouds.position.set(cam.position.x,0,cam.position.z);if(!reduced())clouds.rotation.y+=dt*.002;
   if(!ins)for(const s of signs){const d=s.position.distanceTo(cam.position);s.visible=SET.d.signs&&mode!=='title'&&d<190;s.scale.set(d*.055,d*.0206,1)}
-  STAD.t.value=time;if(MOB)mobTick();saveTick(dt);if(!ins)try{cullTick(dt)}catch{}for(const f of[typeof gymTick==='function'?gymTick:0,typeof dormTick==='function'?dormTick:0,typeof bandTick==='function'?bandTick:0,typeof smokeyTick==='function'?smokeyTick:0])if(f)try{f(dt)}catch{}if(typeof bedsTick==='function'&&!ins)try{bedsTick(me.x,me.z)}catch{}if(typeof lacrosseTick==='function'&&!ins)try{lacrosseTick(dt);laxTalk(dt)}catch{}if(typeof TEXASROAD!=='undefined'&&TEXASROAD.mesh)TEXASROAD.mesh.visible=SET.d.txl!==false;infoTick(dt);chatTick(dt);if(typeof holidayTick==='function')try{holidayTick(dt)}catch{}setTick(dt);try{netTick(dt)}catch{NET.on=false;$('netchip').hidden=true}if(!ins)gTick(dt);ren.render(ins?ins.scene:scene,cam);
+  STAD.t.value=time;if(MOB)mobTick();saveTick(dt);if(!ins)try{cullTick(dt)}catch{}for(const f of[typeof gymTick==='function'?gymTick:0,typeof dormTick==='function'?dormTick:0,typeof bandTick==='function'?bandTick:0,typeof smokeyTick==='function'?smokeyTick:0])if(f)try{f(dt)}catch{}if(typeof bedsTick==='function'&&!ins)try{bedsTick(me.x,me.z)}catch{}if(typeof lacrosseTick==='function'&&!ins)try{lacrosseTick(dt);laxTalk(dt)}catch{}if(typeof TEXASROAD!=='undefined'&&TEXASROAD.mesh)TEXASROAD.mesh.visible=SET.d.txl!==false;infoTick(dt);chatTick(dt);if(typeof holidayTick==='function')try{holidayTick(dt)}catch{}setTick(dt);try{netTick(dt)}catch{netLeave('Online connection closed.')}if(!ins)gTick(dt);ren.render(ins?ins.scene:scene,cam);
 }
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=SET.d.fov+(w<h?12:0);cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 await loading?.phase(96,'Rendering the campus…');

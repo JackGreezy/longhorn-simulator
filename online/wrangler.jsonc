@@ -1,0 +1,11 @@
+{
+  "name": "longhorn-campus-room",
+  "main": "room.mjs",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "CAMPUS_ROOM", "class_name": "CampusRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CampusRoom"] }]
+}

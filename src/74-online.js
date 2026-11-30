@@ -1,18 +1,131 @@
-/* ---------- online free roam: opt-in, only people you share the page with. Position, nickname, character look, emotes and filtered chat; nothing is stored. ---------- */
-const LIVE={ok:false,n:0};const NET={room:null,on:false,peers:new Map(),t:0,e:0,et:0,msg:null};
-(async()=>{try{const r=await window.claude?.use?.('room');if(!r)return;NET.room=r;$('netRow').hidden=false;$('net').onclick=()=>netToggle();liveStart(r)}catch{}})();
-function liveStart(r){try{if(typeof r.onPeers==='function')NET.cnt=r.onPeers(()=>{},()=>{LIVE.ok=false});liveCount();setInterval(liveCount,2000)}catch{}}
-function liveCount(){try{const room=NET.room;if(!room||typeof room.peers!=='function'){LIVE.ok=false;return}const ids=new Set();let same=false;let lm=0;for(const q of room.peers()){if(++lm>1000)break;if(!q||q.kind==='agent')continue;if(q.sameTab)same=true;const id=q.by||q.peer;if(id!==undefined&&id!==null)ids.add(String(id))}const n=ids.size+(same?0:1);LIVE.ok=true;LIVE.n=n;$('live').textContent=n<=1?'Just you':n+' live on campus'}catch{LIVE.ok=false}}
+/* ---------- Public live Austin campus, opt-in and transient ---------- */
+const LIVE={ok:false,n:0};
+const NET={available:false,socket:null,ready:false,on:false,peers:new Map(),players:new Map(),t:0,e:0,et:0,epoch:null,clockDate:null};
+const onlineURL=new URL('/api/online',location.href);
+async function checkOnline(){
+ if(!['http:','https:'].includes(onlineURL.protocol))return;
+ try{
+  const reply=await fetch(onlineURL,{signal:AbortSignal.timeout(5000)});
+  NET.available=reply.ok&&(await reply.json()).online===true;
+ }catch{}
+ $('netRow').hidden=!NET.available;
+}
+function netUi(){
+ const connected=NET.on,connecting=Boolean(NET.socket)&&!connected;
+ $('net').textContent=connecting?'Connecting…':connected?'Leave online campus':'Join online campus';
+ $('net').setAttribute('aria-pressed',String(connected));
+ $('netchip').hidden=!connected;
+ $('bsky').disabled=connected||connecting;
+ $('bsky').title=connected||connecting?'Online campus follows live Austin time':'Change time of day';
+}
+function netLeave(message){
+ const socket=NET.socket;
+ NET.socket=null;NET.on=false;NET.ready=false;NET.epoch=null;NET.nextClock=0;NET.clockDate=null;
+ if(socket&&socket.readyState<2)socket.close();
+ NET.lx=NET.ly=NET.lz=NET.sampleTime=null;
+ NET.players.clear();LIVE.ok=false;LIVE.n=0;
+ for(const id of NET.peers.keys())drop(id);
+ chatClose();chatLog.replaceChildren();
+ netUi();
+ if(message)toast(message,3);
+}
+function netToggle(){
+ if(NET.socket){netLeave('You left the online campus.');return}
+ if(!NET.available)return;
+ if(mode==='title')wander();
+ if(!st.wander||st.leg){toast('Online campus is available in free roam.',3);return}
+ skyMode(0);
+ const url=new URL(onlineURL);
+ url.protocol=url.protocol==='https:'?'wss:':'ws:';
+ const socket=new WebSocket(url);
+ NET.socket=socket;
+ const started=performance.now();
+ netUi();
+ const timeout=setTimeout(()=>{if(NET.socket===socket&&!NET.on)netLeave('Could not connect to the online campus.')},8000);
+ socket.addEventListener('close',()=>{
+  clearTimeout(timeout);
+  if(NET.socket===socket)netLeave(NET.on?'Online connection closed. You can rejoin in Settings.':'Could not connect to the online campus.');
+ });
+ socket.addEventListener('message',event=>{
+  if(NET.socket!==socket||typeof event.data!=='string'||event.data.length>100000)return;
+  let packet;
+  try{packet=JSON.parse(event.data)}catch{return}
+  if(!packet||typeof packet!=='object')return;
+  const now=performance.now();
+  if(packet.type==='hello'&&Number.isFinite(packet.now)&&Array.isArray(packet.peers)&&!NET.on){
+   clearTimeout(timeout);
+   NET.epoch=packet.now-(started+now)/2;NET.nextClock=0;
+   NET.on=true;NET.t=0;NET.nextPing=0;
+   for(const peer of packet.peers)if(typeof peer.id==='string'&&peer.p)NET.players.set(peer.id,peer.p);
+   netUi();netClock();netPresence();toast('Online campus · live Austin time',3);
+  }else if(packet.type==='pong'&&Number.isFinite(packet.now)&&packet.at===NET.lastPing){
+   NET.epoch=packet.now-(packet.at+now)/2;NET.nextClock=0;
+  }else if(packet.type==='state'&&typeof packet.id==='string'&&packet.p){
+   NET.players.set(packet.id,packet.p);
+  }else if(packet.type==='leave'){
+   NET.players.delete(packet.id);drop(packet.id);
+  }else if(packet.type==='chat'&&NET.on&&typeof packet.id==='string'){
+   chatIn(packet.id,cleanName(packet.name),packet.text,NET.peers.get(packet.id));
+  }
+ });
+}
+function netClock(){
+ if(!NET.socket)return;
+ if(mode==='title'||!st.wander||st.leg){netLeave();return}
+ const now=performance.now();
+ if(now<(NET.nextClock||0))return;
+ NET.nextClock=now+200;
+ const clock=austinDate(NET.epoch===null?Date.now():now+NET.epoch);
+ st.clock=clock.min;NET.clockDate=clock.ds;
+}
+function netSend(message){
+ const socket=NET.socket;
+ if(!NET.on||socket?.readyState!==WebSocket.OPEN||socket.bufferedAmount>8192)return false;
+ try{socket.send(JSON.stringify(message));return true}catch{return false}
+}
+$('net').onclick=netToggle;
+checkOnline();
 const cleanName=s=>{const n=cleanName0(s);return CLEAN.bad(n)||CLEAN.priv(n)?'Student':n};const cleanName0=s=>String(s??'').slice(0,60).replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,18)||'Student';
 let _halo=null;const haloT=()=>_halo||(_halo=canvas(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,6,64,64,64);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.35,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}));
 function avatar(){const bd=makeBody(),g=bd.g,L=bd.L,R=bd.R;const c=document.createElement('canvas');c.width=256;c.height=64;const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false,fog:false}));s.position.y=2.25;s.scale.set(1.5,.375,1);g.add(s);const hal=new T.Sprite(new T.SpriteMaterial({map:haloT(),color:'#19e3ff',transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:.75}));hal.position.y=1.05;hal.scale.set(3.1,3.7,1);hal.renderOrder=8;g.add(hal);const rg=new T.Mesh(ringG,new T.MeshBasicMaterial({color:'#19e3ff',fog:false}));rg.rotation.x=Math.PI/2;rg.position.y=.08;g.add(rg);const pil=new T.Mesh(new T.CylinderGeometry(.16,.5,16,10,1,true),new T.MeshBasicMaterial({color:'#19e3ff',transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide,fog:false,blending:T.AdditiveBlending}));pil.position.y=10;g.add(pil);scene.add(g);return{g,hal,rg,pilG:pil.geometry,L,R,A:bd.A,B:bd.B,bd,lk:'',c,tx,s,b:bubble('#15233f'),x:0,y:0,z:0,yaw:0,ph:0,nm:null,et:0,bt:0}}
 function drop(id){const a=NET.peers.get(id);if(!a)return;scene.remove(a.g);scene.remove(a.b.s);a.tx.dispose();a.b.tx.dispose();a.b.s.material.dispose();a.s.material.dispose();a.hal.material.dispose();a.rg.material.dispose();a.g.traverse(o=>{if(o.geometry&&o.geometry===a.pilG)o.geometry.dispose()});for(const k in a.bd.mt)a.bd.mt[k].dispose();NET.peers.delete(id)}
-function netToggle(){if(!NET.room||typeof NET.room.peers!=='function')return;NET.on=!NET.on;$('net').setAttribute('aria-pressed',NET.on);$('net').textContent=NET.on?'Online':'Offline';$('netchip').hidden=!NET.on;if(NET.on){if(!NET.off)NET.off=NET.room.onPeers(()=>{},()=>{NET.on=false;$('net').textContent='Unavailable';$('netchip').hidden=true;for(const k of[...NET.peers.keys()])drop(k)})}else{NET.room.presence({p:null}).catch(()=>{});for(const k of[...NET.peers.keys()])drop(k)}}
 const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
-function netTick(dt){if(!NET.on||!NET.room)return;NET.t-=dt;if(NET.t<0){{const mv=Math.hypot(me.x-(NET.lx||0),me.z-(NET.lz||0))+Math.abs(me.y-(NET.ly||0)),ds=Math.max(.02,time-(NET.ltm||0));NET.vx=mv?(me.x-(NET.lx??me.x))/ds:0;NET.vz=mv?(me.z-(NET.lz??me.z))/ds:0;if(Math.abs(NET.vx)>70||Math.abs(NET.vz)>70)NET.vx=NET.vz=0;NET.lx=me.x;NET.lz=me.z;NET.ly=me.y;NET.ltm=time;NET.t=document.hidden?2:mv>.015?.055:.4}const hide=mode==='title'||ins;NET.room.presence({p:hide?{h:1,n:cleanName($('name').value),m:NET.msg}:{x:+me.x.toFixed(2),y:+me.y.toFixed(2),z:+me.z.toFixed(2),a:+me.yaw.toFixed(2),vx:+(NET.vx||0).toFixed(1),vz:+(NET.vz||0).toFixed(1),n:cleanName($('name').value),l:LOOK,m:NET.msg,e:NET.e,t:NET.et}}).catch(()=>{})}
- const seen=new Set();let n=0,lim=0;for(const q of NET.room.peers()){if(++lim>250)break;if(q.sameTab||q.kind!=='viewer')continue;const p=q.presence&&q.presence.p;if(!p||typeof p!=='object')continue;n++;if(p.h){chatIn(String(q.peer),cleanName(p.n),p.m,null);continue}const x=num(p.x,X0,X1),y=num(p.y,-50,200),z=num(p.z,Z0,Z1),yaw=num(p.a,-1e4,1e4);if(x===null||y===null||z===null)continue;if(seen.size>=(touch?18:40))continue;seen.add(q.peer);let a=NET.peers.get(q.peer);if(!a){a=avatar();a.x=x;a.y=y;a.z=z;NET.peers.set(q.peer,a)}
-  const nm=a.nmT>time?a.nm:cleanName(p.n);if(!(a.nmT>time))a.nmT=time+1;chatIn(String(q.peer),nm,p.m,a);if(nm!==a.nm){a.nm=nm;const g=a.c.getContext('2d');g.clearRect(0,0,256,64);g.fillStyle='rgba(8,40,58,.92)';g.fillRect(8,8,240,48);g.strokeStyle='#19e3ff';g.lineWidth=4;g.strokeRect(8,8,240,48);g.fillStyle='#fff';g.font='700 28px "Public Sans",Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(nm,128,33,228);a.tx.needsUpdate=true}if(!(a.lkT>time)){a.lkT=time+.5;const l=cleanLook(p.l),kk=JSON.stringify(l);if(kk!==a.lk){a.lk=kk;a.bd.set(l)}}
+function netPresence(){
+ const x=me.x,y=me.y,z=me.z,now=performance.now();
+ const seconds=Math.max(.08,(now-(NET.sampleTime??now))/1000);
+ const vx=(x-(NET.lx??x))/seconds,vz=(z-(NET.lz??z))/seconds;
+ const moving=Math.hypot(x-(NET.lx??x),z-(NET.lz??z))+Math.abs(y-(NET.ly??y))>.015;
+ Object.assign(NET,{lx:x,ly:y,lz:z,sampleTime:now});
+ NET.t=moving?.1:.45;
+ const n=cleanName($('name').value);
+ NET.ready=netSend({type:'state',p:ins?{h:1,n}:{
+  x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),a:+me.yaw.toFixed(2),
+  vx:Math.abs(vx)<=70?+vx.toFixed(1):0,vz:Math.abs(vz)<=70?+vz.toFixed(1):0,n,l:LOOK,e:NET.e,t:NET.et,
+ }})||NET.ready;
+}
+function netTick(dt){
+ if(!NET.on)return;
+ NET.t-=dt;if(NET.t<0)netPresence();
+ const now=performance.now();
+ if(now>=NET.nextPing){
+  NET.lastPing=now;NET.nextPing=now+15000;
+  netSend({type:'ping',at:now});
+ }
+ const seen=new Set();
+ for(const [id,p] of NET.players){
+  if(p.h)continue;
+  const x=num(p.x,X0,X1),y=num(p.y,-50,350),z=num(p.z,Z0,Z1),yaw=num(p.a,-1e4,1e4);
+  if(x===null||y===null||z===null)continue;
+  if(seen.size>=(touch?18:47))continue;
+  seen.add(id);
+  let a=NET.peers.get(id);
+  if(!a){a=avatar();a.x=x;a.y=y;a.z=z;NET.peers.set(id,a)}
+  const nm=a.nmT>time?a.nm:cleanName(p.n);if(!(a.nmT>time))a.nmT=time+1;if(nm!==a.nm){a.nm=nm;const g=a.c.getContext('2d');g.clearRect(0,0,256,64);g.fillStyle='rgba(8,40,58,.92)';g.fillRect(8,8,240,48);g.strokeStyle='#19e3ff';g.lineWidth=4;g.strokeRect(8,8,240,48);g.fillStyle='#fff';g.font='700 28px "Public Sans",Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(nm,128,33,228);a.tx.needsUpdate=true}if(!(a.lkT>time)){a.lkT=time+.5;const l=cleanLook(p.l),kk=JSON.stringify(l);if(kk!==a.lk){a.lk=kk;a.bd.set(l)}}
   /* dead reckoning: carry on at their last speed until the next update lands, then ease out the error */
   if(x!==a.rx||z!==a.rz){a.rx=x;a.rz=z;a.rt=time;a.vx=num(p.vx,-70,70)||0;a.vz=num(p.vz,-70,70)||0}const age=Math.min(.3,Math.max(0,time-(a.rt??time))),still=time-(a.rt??time)>.6,tx2=x+(still?0:a.vx*age),tz2=z+(still?0:a.vz*age),far=Math.hypot(tx2-a.x,tz2-a.z)>25,k=far?1:1-Math.exp(-dt*16),ox=a.x,oz=a.z;a.x=lerp(a.x,tx2,k);a.y=lerp(a.y,y,far?1:1-Math.exp(-dt*12));a.z=lerp(a.z,tz2,k);let d=(yaw??0)-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*k;const sp=Math.hypot(a.x-ox,a.z-oz);a.ph+=sp*1.25;const sw=sp>.005?Math.sin(a.ph)*.8:0;a.L.rotation.x=sw;a.R.rotation.x=-sw;a.g.position.set(a.x,a.y,a.z);a.A.rotation.set(-sw*.9,0,0);a.B.rotation.set(sw*.9,0,0);a.g.rotation.set(0,-a.yaw,0);a.g.visible=!ins;{const k=calm?1:1+Math.sin(time*3.2)*.12;a.hal.scale.set(3.1*k,3.7*k,1);a.rg.scale.set(k,k,1)}a.s.visible=SET.n.names!==false;
   if(typeof p.t==='number'&&isFinite(p.t)&&p.t!==a.et&&!(a.emL>time)){a.emL=time+.7;if(a.et&&EMOTES[p.e|0]){write(a.b,EMOTES[p.e|0][2]);a.bt=3.5;a.em=EMOTES[p.e|0];a.emt=0}a.et=p.t||1}if(a.em){a.emt+=dt;if(a.emt>a.em[3]||sp>.04)a.em=null;else poseEmote(a,a.em[0],a.emt,a.g)}a.bt-=dt;a.b.s.visible=a.bt>0&&!ins;a.b.s.position.set(a.x,a.y+2.75,a.z);if(a.bt>0)fitB(a.b)}
- for(const k of[...NET.peers.keys()])if(!seen.has(k))drop(k);$('netchip').textContent=n?`${n+1} on campus`:'Online, just you'}
+  for(const id of NET.peers.keys())if(!seen.has(id))drop(id);
+ const n=NET.players.size+1;
+ LIVE.ok=true;LIVE.n=n;$('live').textContent='';
+ $('netchip').textContent=n===1?'Online · just you':n+' online';
+}

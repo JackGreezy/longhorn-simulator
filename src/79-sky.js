@@ -30,7 +30,7 @@ const SKY={ld:new T.Vector3(.3,.8,.5),mode:0,el:0,moon:new T.Vector3(0,.5,-.8),d
 const SKYN=['Live time','Morning','Noon','Sunset','Night'];
 let _sunC=null,_sunK='';
 let _dn='',_dt=-1e9;function dateNow(){const n=performance.now();if(n-_dt>1000){_dt=n;_dn=austinDate().ds}return _dn}
-function skyDate(){return st.guide&&typeof pdate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(pdate)?pdate:dateNow()}
+function skyDate(){return NET.clockDate||(st.guide&&typeof pdate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(pdate)?pdate:dateNow())}
 function sunAt(m){const ds=skyDate(),k=ds+'|'+Math.floor(m);if(_sunC&&_sunK===k)return _sunC;const s=solarAt(ds,Math.floor(m));_sunK=k;_sunC=new T.Vector3(s.x,s.y,s.z);_sunC.el=s.el;return _sunC}
 const _tt=new Map();function skyTimes(){const ds=skyDate();let q=_tt.get(ds);if(!q){q=sunTimes(ds);_tt.set(ds,q)}return q}
 
@@ -78,8 +78,8 @@ function skyTick(dt,sd){
   if(cyc===2&&SKY.ph!==2&&mode==='play'&&st.wander&&!ins)toast('The Tower is lit orange.',3.4);SKY.ph=cyc;
 }
 /* free roam clock: Live time, Morning, Noon, Sunset, Night */
-function skyMode(i){SKY.mode=i;const t=skyTimes();let c;
+function skyMode(i){if(NET.socket&&i!==0)return;SKY.mode=i;const t=skyTimes();let c;
   if(i===0)c=austinDate().min;else if(i===1)c=t.rise!=null?t.rise+75:8*60;else if(i===2)c=t.noon;else if(i===3)c=t.set!=null?t.set-14:18*60;else c=Math.min(23.5*60,(t.set!=null?t.set:18*60)+115);
   st.clock=c;SKY.cur=i;const b=$('bsky');if(b){b.textContent=['Live','AM','Noon','Dusk','Night'][i];b.setAttribute('aria-label','Time of day: '+SKYN[i]);b.setAttribute('aria-pressed',i>0)}return SKYN[i]}
-function skyCycle(){if(mode!=='play'||!st.wander||ins)return;const i=((SKY.cur||0)+1)%5;const s=skyMode(i);toast(s+', '+fmt(st.clock)+'.',2.2)}
+function skyCycle(){if(NET.socket){toast('Online campus follows live Austin time.',2);return}if(mode!=='play'||!st.wander||ins)return;const i=((SKY.cur||0)+1)%5;const s=skyMode(i);toast(s+', '+fmt(st.clock)+'.',2.2)}
 $('bsky').onclick=skyCycle;

@@ -110,7 +110,7 @@ function wxTick(dt){const w=wxNow(),k=1-Math.exp(-dt*(WX.first?.8:50));WX.first=
  const cn=Math.round(3+WX.cloud*11);if(cn!==_cn){_cn=cn;clouds.children.forEach((c,i)=>{c.visible=i<cn})}
  if((wxTick.t=(wxTick.t||0)-dt)<0){wxTick.t=.5;const free=st.wander&&mode==='play'&&!ins;
   $('wxhud').hidden=!free||!SET.d.clockwx;if(!$('wxhud').hidden){const a=fmt(st.clock),b=w.label+', '+w.temp+'°F';if($('wxt').textContent!==a)$('wxt').textContent=a;if($('wxl').textContent!==b)$('wxl').textContent=b;$('wxk').textContent=w.tag||''}
-  $('live').hidden=!(free&&typeof LIVE!=='undefined'&&LIVE.ok)}
+  $('live').hidden=true}
  if(Date.now()>wxFetchT){wxFetchT=Date.now()+9e5;fetchWx()}
  rainTick(dt)}
 
@@ -202,9 +202,13 @@ function sDisplay(b){const D=(k,v,f)=>put('d',k,v,f||applyDisplay);
   sRow('Sound',sTog(()=>snd,v=>{if(snd!==v)$('bsnd').onclick()},'Sound')),
   sRow('Volume',sRange(0,1,.05,()=>SET.d.vol,v=>D('vol',v),v=>Math.round(v*100)+'%','Sound volume')))}
 function sOnline(b){b.append(el('h3','sgrp','Free roam'));
- if(!NET.room){b.append(el('p','','Online free roam is not available on this page. Everything else works offline.'))}
- else{const nb=el('button','sbtn');nb.type='button';const sync=()=>{nb.setAttribute('aria-pressed',NET.on);nb.textContent=NET.on?'Online':'Offline'};nb.onclick=()=>{netToggle();sync()};sync();
-  b.append(sRow('Share my spot',nb),el('small','','Opt in to share your position, nickname, character and chat with people on this page. Chat is filtered and never stored. Press T to talk, tap a name to mute. Nothing is shared while this is off.'))}
+ if(!NET.available){b.append(el('p','','Online free roam is not available on this page. Everything else works offline.'))}
+ else{
+  const nb=el('button','sbtn',NET.socket?'Leave online campus':'Join online campus');
+  nb.type='button';
+  nb.onclick=()=>{closeSettings();netToggle()};
+  b.append(sRow('Online campus',nb),el('small','','Online play follows the current time in Austin. Your nickname, avatar and position are shared while connected. Press T to chat. Select a name in chat to mute it.'));
+ }
  const ni=document.createElement('input');ni.type='text';ni.maxLength=18;ni.value=$('name').value;ni.autocomplete='off';ni.setAttribute('aria-label','Nickname');ni.oninput=()=>{$('name').value=ni.value;store.set('name',ni.value)};
  const sw=el('div','sseg');for(const c of SHIRTS){const s=el('button','sbtn sw');s.type='button';s.style.setProperty('--c',c);s.setAttribute('aria-label','Shirt colour '+c);s.setAttribute('aria-pressed',c===shirt);s.onclick=()=>{shirt=c;store.set('shirt',c);opts();if(me&&me.body){LOOK={...LOOK,sh:c};store.set('look',LOOK);me.body.set(LOOK)}for(const x of sw.children)x.setAttribute('aria-pressed',x===s)};sw.append(s)}
  b.append(sRow('Nickname',ni),sRow('Shirt colour',sw),sRow('Show other players’ names',sTog(()=>SET.n.names,v=>put('n','names',v),'Show other players names')))}
