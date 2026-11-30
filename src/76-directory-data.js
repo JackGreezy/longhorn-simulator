@@ -38,6 +38,8 @@ A('nearby','Lucky Lab Coffee at Gates Dell Complex','GDC','2317 Speedway','Campu
 A('faith','Hill House','Hill House','2104 Nueces Street','Christian study center with discussion groups, lectures and programs for university students.','https://www.hillhouseaustin.org/');
 A('offcampus','Property Management of Texas','Property Management of Texas','704 West 24th Street','West Campus property management and leasing office near Rio Grande Street.','https://www.pmtaustin.com/');
 /* ---- Housing near campus (private; dynamic West Campus apartments are merged at runtime) ---- */
+A('offcampus','Hardin House','Hardin House','2206 Rio Grande Street','Campus residence with six houses and shared courtyards. See the operator site for current housing options.','https://www.hardinhouse.com/houses/');
+A('offcampus','San Gabriel Square Apartments','San Gabriel Square Apartments','2212 San Gabriel Street','West Campus apartments with three connected or neighboring buildings around shared parking.','https://www.dtiproperties.com/apartments/texas/austin/san_gabriel_square/');
 A('offcampus','College Houses Super Co-op','College Houses Super Co-op','1905 Nueces St','College Houses student housing with a shared courtyard. The Nueces Co-op is on the third floor.','https://collegehouses.org/houses/nueces/',{t:'Halstead Laurel Nueces co-op cooperative'});
 A('offcampus','Ruth Schulze Co-op','Ruth Schulze Co-op','915 W 22nd St','ICC Austin student cooperative at West 22nd and San Gabriel.','https://www.iccaustin.coop/about/our-communities/',{t:'co-op cooperative student housing'});
 A('offcampus','Avon at 22nd','Avon at 22nd','911 W 22nd St','West Campus apartments next to Ruth Schulze Co-op.','https://www.gbatx.com/properties/avon-22nd',{t:'Avon@22nd apartments'});

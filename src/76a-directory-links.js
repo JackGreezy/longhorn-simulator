@@ -157,6 +157,8 @@ const DIR_OFFICIAL={
   'the castilian':['https://www.americancampus.com/student-apartments/tx/austin/the-castilian','2323 San Antonio St'],
   '2207 leon condominiums':['https://uptownrealtyaustin.com/communities/2207_leon/','2207 Leon Street'],
   'georgian condominiums':['https://uptownrealtyaustin.com/communities/georgian/','715 West 22½ Street'],
+  'hardin house':['https://www.hardinhouse.com/houses/','2206 Rio Grande Street'],
+  'san gabriel square apartments':['https://www.dtiproperties.com/apartments/texas/austin/san_gabriel_square/','2212 San Gabriel Street'],
   'maverick-miller house':['https://services.austintexas.gov/edims/document.cfm?id=351905','910 Poplar Street'],
   'neill-cochran house museum':['https://www.nchmuseum.org/visit/','2310 San Gabriel Street'],
   'lucky lab coffee':['https://www.luckylabcoffee.com/locations','2421 San Antonio Street'],
