@@ -3,25 +3,11 @@
 // https://studentlife.utexas.edu/so/find-a-space-outdoor-details.php?listing=50
 {
  const pavement=new Geo(), landscape=new Geo(), marks=new Geo(), fixtures=new Geo();
- const surface=(G,outline,color,lift)=>{
-  const c=C(color), point=([x,z])=>[x,Y(x,z)+lift,z], uv=([x,z])=>[x/2,z/2];
-  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
-  const split=(a,b,d)=>{
-   if(Math.max(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(b[0]-d[0],b[1]-d[1]),Math.hypot(d[0]-a[0],d[1]-a[1]))<=3){
-    G.tri(point(a),point(d),point(b),UP,c,uv(a),uv(d),uv(b));
-    return;
-   }
-   const ab=mid(a,b),bd=mid(b,d),da=mid(d,a);
-   split(a,ab,da);split(ab,b,bd);split(da,bd,d);split(ab,bd,da);
-  };
-  const ring=outline.map(([x,z])=>new T.Vector2(x,z));
-  for(const [a,b,d] of T.ShapeUtils.triangulateShape(ring,[]))split(outline[a],outline[b],outline[d]);
- };
  const line=(G,path,w,c,lift)=>ribbon(G,pmaOutline(path),w,C(c),lift);
  const parkingCurb='#a24c3d', stallPaint='#cfcabe', boundary='#b6a260';
  const apron=pmaOutline([[152,1036],[233,1042],[222,1121],[144,1115]]);
- surface(pavement,apron,'#a9a59c',.10);
- surface(pavement,PMA_PARKING,'#727476',.14);
+ addDrapedPaving(pavement,apron,'#a9a59c',.10);
+ addDrapedPaving(pavement,PMA_PARKING,'#727476',.14);
  line(marks,[[177,518],[195,491],[225,475],[249,473],[274,484],[291,503],[298,525],[297,555]],.16,parkingCurb,.22);
  line(marks,[[153,679],[166,650],[156,616]],.16,boundary,.22);
  line(marks,[[284,654],[270,702],[266,762],[256,809],[250,873]],.16,parkingCurb,.22);
@@ -39,7 +25,7 @@
  }
 
  // Pale exposed-aggregate dividers in the brick-aligned courtyard grid.
- surface(pavement,PMA_COURT,'#a49b8c',.14);
+ addDrapedPaving(pavement,PMA_COURT,'#a49b8c',.14);
  for(let i=0;i<=7;i++){
   const t=i/7;
   line(marks,[[lerp(432,651,t),lerp(647,668,t)],[lerp(411,630,t),lerp(850,869,t)]],.31,'#c2b6a2',.22);
@@ -49,9 +35,9 @@
   line(marks,[[lerp(432,411,t),lerp(647,850,t)],[lerp(651,630,t),lerp(668,869,t)]],.31,'#c2b6a2',.22);
  }
  const forecourt=pmaOutline([[168,332],[301,343],[288,456],[164,445]]);
- surface(pavement,forecourt,'#aaa296',.12);
- surface(pavement,pmaOutline([[213,390],[264,394],[261,433],[210,429]]),'#c1b8a8',.19);
- for(const lawn of PMA_LAWNS)surface(landscape,lawn,'#697939',.13);
+ addDrapedPaving(pavement,forecourt,'#aaa296',.12);
+ addDrapedPaving(pavement,pmaOutline([[213,390],[264,394],[261,433],[210,429]]),'#c1b8a8',.19);
+ for(const lawn of PMA_LAWNS)addDrapedPaving(landscape,lawn,'#697939',.13);
 
  const rot=Math.atan2(.09,1);
  const plinth=(sx,sz,w,d,h,color,lift=0)=>{

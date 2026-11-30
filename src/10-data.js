@@ -69,7 +69,7 @@ function Y(x,z){const u=clamp((x-X0)/HS,0,HX-1.001),v=clamp((z-Z0)/HS,0,HZ-1.001
 const lawnAt=(x,z)=>{
   if(x<X0||x>=X1||z<Z0||z>=Z1)return 0;
   const i=Math.floor((x-X0)*maskWidth/(X1-X0)),j=Math.floor((z-Z0)*maskHeight/(Z1-Z0));
-  return maskPx[(j*maskWidth+i)*4];
+  return westCampusPavedAt(x,z)?0:maskPx[(j*maskWidth+i)*4];
 };
 /* bridges: straight decks between their two ends, walkable when you are up at deck height */
 const decks=[];for(const w of ways)if(w.br&&w.p.length>1){let L=0;const at=[0];for(let i=1;i<w.p.length;i++){L+=Math.hypot(w.p[i][0]-w.p[i-1][0],w.p[i][1]-w.p[i-1][1]);at.push(L)}let a=Y(...w.p[0]),b=Y(...w.p.at(-1));if(L<4||w.w>=20)continue;if(Math.abs(w.p[0][0]-354)<3&&Math.abs(w.p[0][1]+401)<3){w.w=6;w.big=true;b=31.35;a=Math.max(a,30.6)}let mid=1e9;for(let i=0;i+1<w.p.length;i++){const p=w.p[i],q=w.p[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(2,Math.ceil(l/1.5));for(let k=0;k<=n;k++)mid=Math.min(mid,Y(lerp(p[0],q[0],k/n),lerp(p[1],q[1],k/n)))}/* abutments: use the higher ground just past each end so a deck never starts in the bank */{const ext=(p,q)=>{const l=Math.hypot(p[0]-q[0],p[1]-q[1])||1,X=p[0]+(p[0]-q[0])/l*2.5,Z=p[1]+(p[1]-q[1])/l*2.5;return Y(X,Z)};if(!w.big){a=Math.max(a,ext(w.p[0],w.p[1]));b=Math.max(b,ext(w.p.at(-1),w.p.at(-2)))}}if(!w.big&&Math.min(a,b)-mid<.7){w.br=false;continue}w.deck=w.p.map((p,i)=>lerp(a,b,at[i]/L));decks.push(w)}
@@ -129,7 +129,7 @@ for(const b of blds)if(b.kind==='open-carport'){
 for(const b of blds){if(b.openRoofPosts)continue;raster(b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
 const inTrees=(()=>{const q=new Map();for(const w of ways){const sp=w.name==='Speedway'&&w.cls==='p';if(!sp&&w.cls!=='r')continue;const r=sp?w.w/2+.9:w.w/2-.2;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1];for(let u=Math.floor((Math.min(a[0],c[0])-r)/30);u<=Math.floor((Math.max(a[0],c[0])+r)/30);u++)for(let v=Math.floor((Math.min(a[1],c[1])-r)/30);v<=Math.floor((Math.max(a[1],c[1])+r)/30);v++){const k=u+'|'+v;(q.get(k)||q.set(k,[]).get(k)).push([a,c,r])}}}
  const sd=(x,z,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1e-9)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
- return trees.filter(t=>free(t[0],t[1])&&!pmaOpenPavement(t[0],t[1])&&!(q.get(Math.floor(t[0]/30)+'|'+Math.floor(t[1]/30))||[]).some(([a,c,r])=>sd(t[0],t[1],a,c)<r))})();for(const t of inTrees)t[4]=Math.max(t[4],t[2]/2.5);
+ return trees.filter(t=>free(t[0],t[1])&&!pmaOpenPavement(t[0],t[1])&&!westCampusPavedAt(t[0],t[1])&&!(q.get(Math.floor(t[0]/30)+'|'+Math.floor(t[1]/30))||[]).some(([a,c,r])=>sd(t[0],t[1],a,c)<r))})();for(const t of inTrees)t[4]=Math.max(t[4],t[2]/2.5);
 for(const t of inTrees){t[3]=Y(t[0],t[1]);const r=t[4];for(let x=-r;x<=r;x+=RES)for(let z=-r;z<=r;z+=RES)if(x*x+z*z<r*r){const k=gi(t[0]+x,t[1]+z);if(k>=0)can[k]=Math.max(can[k],t[2])}}
 const CS=16,segs=new Map();
 const addSeg=(a,b)=>{const i0=Math.floor((Math.min(a[0],b[0])-1)/CS),i1=Math.floor((Math.max(a[0],b[0])+1)/CS),j0=Math.floor((Math.min(a[1],b[1])-1)/CS),j1=Math.floor((Math.max(a[1],b[1])+1)/CS);

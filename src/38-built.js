@@ -20,11 +20,43 @@ for(const b of GARS){if(b.name==='San Antonio Garage'||b.name==='The Quarters Ga
  if(lng){const ux=lng.ux,uz=lng.uz,vx=-uz,vz=ux;let k=0;for(let u=-70;u<=70;u+=2.9)for(let v=-60;v<=60;v+=8.5){const x=b.cx+ux*u+vx*v,z=b.cz+uz*u+vz*v;if(![[2,3],[-2,3],[2,-3],[-2,-3]].every(([p,q])=>insideP(b.poly,x+ux*p+vx*q,z+uz*p+vz*q)))continue;k++;box(G,x+ux*1.4,b.roof+.02,z+uz*1.4,.12,.03,4.6,C('#f4f2ec'),lng.rot);if((k*37%100)<38)PARK.push([x,b.roof+.05,z,-lng.rot])}
   for(let u=-40;u<=40;u+=26){const x=b.cx+ux*u,z=b.cz+uz*u;if(insideP(b.poly,x,z)){cyl(G,x,b.roof,z,.09,.07,5.5,C('#8d9092'),6);box(G,x,b.roof+5.4,z,2.4,.14,.4,C('#8d9092'),lng.rot)}}}
  addG(G,mats.r)}
+function addDrapedPaving(G,outline,color,lift){
+  const c=C(color), point=([x,z])=>[x,Y(x,z)+lift,z], uv=([x,z])=>[x/2,z/2];
+  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  const split=(a,b,d)=>{
+   if(Math.max(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(b[0]-d[0],b[1]-d[1]),Math.hypot(d[0]-a[0],d[1]-a[1]))<=3){
+    G.tri(point(a),point(d),point(b),UP,c,uv(a),uv(d),uv(b));
+    return;
+   }
+   const ab=mid(a,b),bd=mid(b,d),da=mid(d,a);
+   split(a,ab,da);split(ab,b,bd);split(da,bd,d);split(ab,bd,da);
+  };
+  const ring=outline.map(([x,z])=>new T.Vector2(x,z));
+  for(const [a,b,d] of T.ShapeUtils.triangulateShape(ring,[]))split(outline[a],outline[b],outline[d]);
+ }
+
+// Keep pavement close to terrain and leave adjoining lawns and road markings visible.
+{
+ const asphalt=new Geo(), concrete=new Geo(), paint=new Geo();
+ const paintColor=C('#e5dfd0');
+ for(const surface of westCampusPaving){
+  if(surface.material==='concrete')addDrapedPaving(concrete,surface.outline,'#c6c1b5',.146);
+  else if(surface.material==='driveway')addDrapedPaving(asphalt,surface.outline,'#82817d',.175);
+  else addDrapedPaving(asphalt,surface.outline,'#727476',.105);
+  for(const path of surface.stalls||[])ribbon(paint,path,.11,paintColor,.156);
+  for(const [x,z,angle] of surface.cars||[]){
+   if(free(x,z))parkCar(x,Y(x,z)+.105,z,angle);
+  }
+ }
+ addG(asphalt,gmat(noiseTex('#ffffff',.2),6),false);
+ addG(concrete,gmat(noiseTex('#ffffff',.12),7),false);
+ addG(paint,gmat(null,9),false);
+}
 /* surface lots: asphalt, stall lines, parked cars */
 {const A=new Geo(),Ln=new Geo(),ag=C('#6f7276');for(const[name,side,f]of OLOTS){const p=pts(f);let ux=1,uz=0,m=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;p.forEach((a,i)=>{const c=p[(i+1)%p.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L>m){m=L;ux=(c[0]-a[0])/L;uz=(c[1]-a[1])/L}x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);z0=Math.min(z0,a[1]);z1=Math.max(z1,a[1])});
- const g=2.6;if(!side)for(let x=Math.floor(x0/g)*g;x<x1;x+=g)for(let z=Math.floor(z0/g)*g;z<z1;z+=g){if(!insideP(p,x+g/2,z+g/2)||!free(x+g/2,z+g/2))continue;const y=(a,b)=>Y(a,b)+.07,a=[x,y(x,z),z],b=[x+g,y(x+g,z),z],c=[x+g,y(x+g,z+g),z+g],d=[x,y(x,z+g),z+g];A.tri(a,c,b,UP,ag,[x/3,z/3],[(x+g)/3,(z+g)/3],[(x+g)/3,z/3]);A.tri(a,d,c,UP,ag,[x/3,z/3],[x/3,(z+g)/3],[(x+g)/3,(z+g)/3])}
+ const g=2.6;if(!side)for(let x=Math.floor(x0/g)*g;x<x1;x+=g)for(let z=Math.floor(z0/g)*g;z<z1;z+=g){if(!insideP(p,x+g/2,z+g/2)||!free(x+g/2,z+g/2)||westCampusPavedAt(x+g/2,z+g/2))continue;const y=(a,b)=>Y(a,b)+.07,a=[x,y(x,z),z],b=[x+g,y(x+g,z),z],c=[x+g,y(x+g,z+g),z+g],d=[x,y(x,z+g),z+g];A.tri(a,c,b,UP,ag,[x/3,z/3],[(x+g)/3,(z+g)/3],[(x+g)/3,z/3]);A.tri(a,d,c,UP,ag,[x/3,z/3],[x/3,(z+g)/3],[(x+g)/3,(z+g)/3])}
  const vx=-uz,vz=ux,loc=p.map(q=>[q[0]*ux+q[1]*uz,q[0]*vx+q[1]*vz]),u0=Math.min(...loc.map(q=>q[0])),u1=Math.max(...loc.map(q=>q[0])),v0=Math.min(...loc.map(q=>q[1])),v1=Math.max(...loc.map(q=>q[1])),W=v1-v0,rows=[];if(W<9)rows.push(v0+W/2);else for(let v=v0+2.7;v<v1-2;v+=17.2){rows.push(v);if(v+12<v1-1.8)rows.push(v+12)}
- const at=(u,v)=>[ux*u+vx*v,uz*u+vz*v];for(const v of rows)for(let u=u0+1.4;u<u1-1.2;u+=2.75){const q=at(u,v);if(![[1.2,2.3],[-1.2,2.3],[1.2,-2.3],[-1.2,-2.3]].every(([a,b])=>{const e=at(u+a,v+b);return insideP(p,e[0],e[1])&&free(e[0],e[1])}))continue;const a=at(u-1.375,v-2.4),c=at(u-1.375,v+2.4);ribbon(Ln,[a,c],.12,C('#efede6'),.13);if(inTrees.some(t=>Math.abs(t[0]-q[0])<2&&Math.abs(t[1]-q[1])<2.4))continue;if((Math.abs(q[0]*13.7+q[1]*7.9)|0)%100<(side?72:56))PARK.push([q[0],Y(q[0],q[1])+.08,q[1],-Math.atan2(uz,ux)+((u*3|0)%2?Math.PI:0)])}}
+ const at=(u,v)=>[ux*u+vx*v,uz*u+vz*v];for(const v of rows)for(let u=u0+1.4;u<u1-1.2;u+=2.75){const q=at(u,v);if(westCampusPavedAt(...q))continue;if(![[1.2,2.3],[-1.2,2.3],[1.2,-2.3],[-1.2,-2.3]].every(([a,b])=>{const e=at(u+a,v+b);return insideP(p,e[0],e[1])&&free(e[0],e[1])}))continue;const a=at(u-1.375,v-2.4),c=at(u-1.375,v+2.4);ribbon(Ln,[a,c],.12,C('#efede6'),.13);if(inTrees.some(t=>Math.abs(t[0]-q[0])<2&&Math.abs(t[1]-q[1])<2.4))continue;if((Math.abs(q[0]*13.7+q[1]*7.9)|0)%100<(side?72:56))PARK.push([q[0],Y(q[0],q[1])+.08,q[1],-Math.atan2(uz,ux)+((u*3|0)%2?Math.PI:0)])}}
  addG(A,gmat(noiseTex('#ffffff',.2),6),false);addG(Ln,gmat(null,9),false)}
 flush(touch?PARK.filter((q,i)=>i%3===0):PARK);
 /* ---- I-35: real lanes, decks and ramps ---- */

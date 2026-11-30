@@ -14,14 +14,16 @@ const PMA_LAWNS=[
  [[638,986],[779,998],[771,1044],[630,1033]],
 ].map(pmaOutline);
 
+function insideGroundRing(ring,x,z){
+ let inside=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const [ax,az]=ring[i],[bx,bz]=ring[j];
+  if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;
+ }
+ return inside;
+}
+
 function pmaOpenPavement(x,z){
  if(x<230||x>305||z< -333||z> -246)return false;
- return [PMA_PARKING,PMA_COURT].some(loop=>{
-  let inside=false;
-  for(let i=0,j=loop.length-1;i<loop.length;j=i++){
-   const [ax,az]=loop[i],[bx,bz]=loop[j];
-   if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;
-  }
-  return inside;
- });
+ return [PMA_PARKING,PMA_COURT].some(loop=>insideGroundRing(loop,x,z));
 }
