@@ -1789,6 +1789,39 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_south_campus_condos(records):
+    # Court openings are drawn from the January 2025 orthophoto.
+    sites = [
+        ("Buena Vista Condominiums", (-385.0, 344.0),
+         [(-388.2, 351.27), (-377.1, 352.08), (-377.4, 358.05), (-388.4, 357.23)],
+         [-351.0, 350, -359.8, 349.6, -365.2, 349.7]),
+        ("Hardin House", (-574.0, 16.0),
+         [(-567.35, 17.26), (-553.24, 18.20), (-553.63, 25.03), (-567.76, 24.14)],
+         [-532.9, 0.8, -537.3, 8.2, -540.24, 17.0]),
+        ("Robbins Place Condominiums", (-988.0, 149.0), None,
+         [-967.5, 171.7, -969.0, 162.4, -974.51, 157.08]),
+        ("1904 Robbins Place", (-1004.0, 194.0), None,
+         [-969.7, 188.1, -984.2, 194.4, -994.96, 194.9]),
+    ]
+    for name, sample, courtyard, approach in sites:
+        target, = [row for row in records if row[0] == "b"
+                   and survey.building_polygon(row).covers(Point(*sample))]
+        target[1] = name
+        target.extend([None] * (15-len(target)))
+        target[14] = approach[-2:]
+        if courtyard:
+            outline = list(zip(target[7][0][::2], target[7][0][1::2]))
+            polygon = orient(Polygon(outline, [courtyard]), sign=1)
+            if not polygon.is_valid:
+                raise ValueError(f"Invalid courtyard at {name}")
+            target[7] = [survey.flat(ring.coords[:-1])
+                         for ring in [polygon.exterior, *polygon.interiors]]
+            target[9] = []
+        path = ["r", "f", 1.52, approach, ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_salado_frontages(records):
     addresses = {
         2607: (-548.93,-585.55), 2609: (-546.70,-600.95),
@@ -2838,6 +2871,7 @@ def main():
     detail_lower_west_campus_towers(records)
     connect_tower_entrances(records)
     connect_west_campus_civic_buildings(records)
+    detail_south_campus_condos(records)
     detail_guadalupe_2801(records)
     detail_guadalupe_2828(records)
     correct_addressed_footprints(records)
