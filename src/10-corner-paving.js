@@ -540,6 +540,22 @@ const westCampusPaving = [
     ],
     cars: [[-601.25,-1010.12,0.04]],
   },
+  // Concrete access under the west and middle San Pedro parking covers.
+  { material: 'driveway',
+    outline: [
+      [-671.75,-951.17], [-666.58,-951.0], [-665.5,-948.5], [-661.17,-948.0],
+      [-647.67,-946.33], [-647.17,-941.5], [-659.0,-941.75], [-658.67,-946.33],
+      [-663.75,-946.92], [-666.92,-947.58], [-668.0,-946.17], [-668.0,-942.75],
+      [-671.58,-942.83]
+    ],
+  },
+  // Concrete access under the 2812 San Pedro parking cover.
+  { material: 'driveway',
+    outline: [
+      [-624.25,-944.5], [-611.67,-943.33], [-608.33,-941.83], [-609.25,-935.08],
+      [-614.33,-934.92], [-622.83,-935.42], [-622.75,-938.33], [-626.17,-940.17]
+    ],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
