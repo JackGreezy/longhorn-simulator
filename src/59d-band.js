@@ -226,7 +226,7 @@ const shape=(name,n)=>{let L=[];
  else if(name==='circle')L=[16,10.5,5.5].map(r=>({c:1,p:Array.from({length:48},(_,k)=>[r*Math.cos(k/48*TAU2),r*Math.sin(k/48*TAU2)])}));
  else throw new Error('shape '+name);
  return relax(sample(L,n)).map(([x,y])=>[y,x])};
-const block=(n,cols,uF)=>{const o=[];for(let i=0;i<n;i++){const r=(i/cols)|0,c=i%cols,inRow=Math.min(cols,n-r*cols);o.push([uF+r*1.65,(c-(inRow-1)/2)*1.65])}return o};
+const block=(n,cols,uF)=>{const o=[];for(let i=0;i<n;i++){const r=(i/cols)|0,c=i%cols,inRow=Math.min(cols,n-r*cols);o.push([uF+r*1.65,(c-(inRow-1)/2)*1.65-25])}return o}/* resting block stands clear of the midfield emblem */;
 const assign=(cur,tg)=>{const n=cur.length,pr=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)pr.push([(cur[i][0]-tg[j][0])**2+(cur[i][1]-tg[j][1])**2,i,j]);pr.sort((a,b)=>a[0]-b[0]);const A=new Array(n).fill(-1),used=new Array(n).fill(false);let c=0;for(const[,i,j]of pr){if(A[i]<0&&!used[j]){A[i]=j;used[j]=true;if(++c===n)break}}return A};
 return{nm,seq,chord,voice,songs,shape,block,assign,sample,relax};
 })();
@@ -275,7 +275,7 @@ const CNT=[['gdA',7],['gdB',7],['flt',10],['clr',14],['sax',8],['tpt',22],['mel'
 const PL=BAND.PL;for(const[k,n]of CNT){const m=touch?Math.ceil(n/2):n;for(let i=0;i<m;i++)PL.push({k,i,u:0,v:0,su:0,sv:0,tu:0,tv:0,t0:0,dl:0,dur:1,mvd:false,face:k==='maj'?faceE:faceW,ix:0,hx:0,ph:i*.13})}
 const MEM=PL.filter(p=>p.k!=='maj'&&p.k!=='pus').sort((a,b)=>{const key=p=>{const g=p.k==='gdA'||p.k==='gdB',o=ORD.indexOf(g?'gdA':p.k);return o*100+(g?p.i*2+(p.k==='gdB'?1:0):p.i)};return key(a)-key(b)}),MAJ=PL.filter(p=>p.k==='maj'),PUS=PL.filter(p=>p.k==='pus');
 const COLS=touch?8:12,UF=-7.5,CART=[-19,-22];
-const majT=(shape,j)=>[shape==='block'?-12.5:-17.5,(j-(MAJ.length-1)/2)*4];
+const majT=(shape,j)=>[shape==='block'?-12.5:-17.5,(j-(MAJ.length-1)/2)*4-(shape==='block'?25:0)];
 const setT=(p,u,v)=>{p.u=p.su=p.tu=u;p.v=p.sv=p.tv=v};
 {const B=X.block(MEM.length,COLS,UF);MEM.forEach((p,i)=>setT(p,B[i][0],B[i][1]));MAJ.forEach((p,j)=>setT(p,...majT('block',j)));PUS.forEach((p,j)=>setT(p,CART[0]+2.2,CART[1]+(j-(PUS.length-1)/2)*1.4))}
 const sk=new T.Color();let rs=7;const rr=()=>(rs=(rs*16807)%2147483647)/2147483647;
