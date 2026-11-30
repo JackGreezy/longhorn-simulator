@@ -128,8 +128,6 @@ const CH=[
    for(let k=-3;k<=3;k++){if(F.L<18)break;if(k===0)continue;fb(G,F,k*2.6,.3,F.g,.35,wallH(b,F),.6,'#d4cfc3')}}],
  /* University Avenue Church of Christ: plain brick meeting house with a columned porch (guess) */
  [/^University Avenue Church of Christ$/,null,(G,b,E,F)=>{const R=rectFit(b.poly,Math.atan2(F.nz,F.nx));if(R)gable(G,R,b.roof,Math.min(4.5,R.hw*.45),'#7a746c','#a45a40');portico(G,F,{w:9,H:5.4,n:4,col:'#f4f0e6',ped:1.6,d:3})}],
- /* LDS institute, San Antonio: low brick building with a small white steeple (guess) */
- [/^The Church of Jesus Christ of Latter-day Saints$/,[1,0],(G,b,E,F)=>{const R=rectFit(b.poly,longAxis(b.poly));if(R)gable(G,R,b.roof,Math.min(3,R.hw*.5),'#6a5a50','#a99882');let mx=0,mz=0;for(const p of b.poly){mx+=p[0];mz+=p[1]}mx/=b.poly.length;mz/=b.poly.length;if(insideP(b.poly,mx,mz)&&insideP(b.poly,mx+1.5,mz+1.5)&&insideP(b.poly,mx-1.5,mz-1.5)){box(G,mx,b.roof,mz,2.4,4.5,2.4,C('#f1ede4'));ppyr(G,mx,b.roof+4.5,mz,1.5,5.6,0,C('#f1ede4'))}}],
  /* St. Martin's Evangelical Lutheran, 15th: brick Gothic with a front tower (form is a guess) */
  [/^St\. Martin's/,null,(G,b,E,F)=>{const R=rectFit(b.poly,Math.atan2(F.nz,F.nx));if(R)gable(G,R,b.roof,Math.min(6,R.hw*.7),'#5f5a56','#9d553b');tower(G,F,-Math.min(F.L/2-3.6,8),.3,5,b.roof+9,{col:'#9d553b',trim:'#d9cfba',roof:'#5f5a56',sp:8,low:1,poly:b.poly});
    if(fok(F,3,2)){const g=F.g;flan(G,F,3,g,3,5,.2,'#d9cfba');flan(G,F,3,g,2.2,4.3,.23,WOOD)}}]
