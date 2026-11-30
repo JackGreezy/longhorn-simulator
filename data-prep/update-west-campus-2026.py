@@ -1930,6 +1930,43 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_leon_and_west_26th(records):
+    for name, center in (
+        ("Stoneleigh Condominiums", (-904.2, -321.4)),
+        ("West Ridge Condominiums", (-753.2, -562.5)),
+        ("Alpha Delta Pi", (-505.0, -692.0)),
+    ):
+        building, = [r for r in records if r[0] == "b"
+                     and survey.building_polygon(r).covers(Point(center))]
+        building[1] = name
+        entry = {
+            "Stoneleigh Condominiums": [-929.0, -320.0],
+            "West Ridge Condominiums": [-752.2, -540.1],
+        }.get(name)
+        if entry:
+            building.extend([None] * (15-len(building)))
+            building[14] = entry
+
+    # The covered entrance is on the Leon side, west of the rear drive.
+    leon, = [r for r in records if r[:3] == ["r", "r", 8] and r[4] == "Leon Street"
+             and r[3][:2] == [-953.5, -289.2] and r[3][-2:] == [-945.7, -381.7]]
+    junction = [-950.9, -320.0]
+    if junction != leon[3][2:4]:
+        leon[3][2:2] = junction
+    approach = ["r", "f", 1.8, junction + [-941.7, -320.8, -929.0, -320.0], ""]
+    if approach not in records:
+        records.append(approach)
+
+    sidewalk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                  and r[3][:2] == [-780.0, -535.8] and r[3][-2:] == [-641.4, -526.8]]
+    node = [-752.2, -534.05]
+    if node != sidewalk[3][2:4]:
+        sidewalk[3][2:2] = node
+    path = ["r", "f", 1.55, node + [-752.2, -540.1], ""]
+    if path not in records:
+        records.append(path)
+
+
 def detail_west_campus_offices(records):
     sites = [
         ("Park Terrace", (-1188.6, -367.2), "#605c59",
@@ -3346,6 +3383,7 @@ def main():
     correct_historic_nueces_frontages(records)
     connect_west_campus_civic_buildings(records)
     detail_west_campus_offices(records)
+    detail_leon_and_west_26th(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)
