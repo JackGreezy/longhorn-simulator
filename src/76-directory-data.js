@@ -35,6 +35,10 @@ A('housing','Living-learning communities',null,'','Themed floors and communities
 A('housing','Residence hall dining hours',null,'','Official hours for residence hall dining locations (J2, Kins and campus markets). Hours change by term, so check this page.',HD,{t:'meal plans dining hours'});
 /* ---- Housing near campus (private; dynamic West Campus apartments are merged at runtime) ---- */
 A('offcampus','College Houses Super Co-op','College Houses Super Co-op','1905 Nueces St','College Houses student housing with a shared courtyard. The Nueces Co-op is on the third floor.','https://collegehouses.org/houses/nueces/',{t:'Halstead Laurel Nueces co-op cooperative'});
+A('offcampus','Ruth Schulze Co-op','Ruth Schulze Co-op','915 W 22nd St','ICC Austin student cooperative at West 22nd and San Gabriel.','https://www.iccaustin.coop/about/our-communities/',{t:'co-op cooperative student housing'});
+A('offcampus','Avon at 22nd','Avon at 22nd','911 W 22nd St','West Campus apartments next to Ruth Schulze Co-op.','https://www.gbatx.com/properties/avon-22nd',{t:'Avon@22nd apartments'});
+A('offcampus','Savannah Condominiums','Savannah Condominiums','915 W 22½ St','West Campus condos on San Gabriel Street near the UT shuttle.','https://www.realtyprosaustin.com/ut-condo-guide/savannah-condominiums/');
+A('offcampus','Landmark Square Condominiums','Landmark Square Condominiums','706 W 22nd St','West Campus condos with covered parking and an open courtyard.','https://landmarksquare.sites.townsq.io/4');
 A('offcampus','Vanderbilt Condominiums','Vanderbilt Condominiums','912 W 22nd St','West Campus condominiums with covered parking and a central courtyard.','');
 A('offcampus','Overlook Condominiums','Overlook Condominiums','908 Poplar St','West Campus condominiums with wood decks overlooking the wooded slope.','');
 A('offcampus','ICC Austin (student co-ops)',null,'West Campus','Nonprofit, student-run housing cooperatives where members share chores and meals, usually at lower cost than apartments. Check the site for current houses and application dates.','https://www.iccaustin.coop/',{t:'cooperative co-op housing'});

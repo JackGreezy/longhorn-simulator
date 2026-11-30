@@ -166,7 +166,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 506234,-617.7,16.0,716.4,,,lidar,0.895,#524241,West Campus,unreviewed,,
 416236,-1206.6,223.2,712.8,1901 N LAMAR BLVD,,lidar,0.953,#979493,West Campus,unreviewed,,
 525096,-345.3,-914.0,677.9,2812 NUECES ST,The Carrells Apartments,austin-2023,1.0,#c0bbb9,West Campus,partial-photo,"The Carrells Apartments, 2812 Nueces",https://www.redfin.com/TX/Austin/2812-Nueces-St-78705/home/31404883 | https://www.apartments.com/the-carrells-apartments-austin-tx/pjzzg6v/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-548562,-606.6,54.5,677.7,706 W 22ND ST,,lidar,0.874,#71514d,West Campus,unreviewed,,
+548562,-606.6,54.5,677.7,706 W 22ND ST,Landmark Square Condominiums,lidar,0.874,#985243,West Campus,street-photo,"Landmark Square Condominiums, 706 W 22nd",https://www.realtyprosaustin.com/ut-condo-guide/landmark-square-condominiums/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 486463,-288.8,-682.7,674.2,2701 NUECES ST,,lidar,0.921,#625b59,West Campus,unreviewed,,
 549454,-874.1,119.5,673.8,2104 SAN GABRIEL ST,West Campus Flats,lidar,0.91,#5a585c,West Campus,street-photo,"West Campus Flats, 2104 San Gabriel",https://www.westsidegroup.com/west-campus-flats | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 503070,-767.0,-1013.2,672.3,2818 SAN GABRIEL ST,,austin-2023,0.999,#bebdba,West Campus,unreviewed,,
@@ -191,7 +191,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 486418,-903.7,-346.0,552.8,2413 LEON ST,,lidar,0.894,#c2c2bc,West Campus,unreviewed,,
 590121,-863.0,-1.9,552.1,2204 SAN GABRIEL ST,,lidar,0.927,#635f5c,West Campus,unreviewed,,
 487275,-585.8,-611.1,537.3,2608 SALADO ST,Big Salado Apartments,lidar,0.953,#c0bcbb,West Campus,street-photo,"Big Salado Apartments, 2608 Salado",https://www.loopnet.com/Listing/2608-2606-Salado-St-Austin-TX/18139321/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-548348,-797.2,98.1,537.1,911 W 22ND ST,,osm,0.924,#bab6b7,West Campus,unreviewed,,
+548348,-797.2,98.1,537.1,911 W 22ND ST,Avon at 22nd,austin-city-footprint,0.993,#d8d7ce,West Campus,partial-photo,"Avon at 22nd, 911 W 22nd",https://www.gbatx.com/properties/avon-22nd | https://www.iccaustin.coop/about/our-communities/ | https://www.highrises.com/rentals/details/911-W-22nd-St-Apt-301_Austin_TX_78705_M97475-21814 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 466495,-497.2,21.7,536.1,2207 RIO GRANDE ST,The Quarters at Hardin House,lidar,0.916,#534746,West Campus,unreviewed,,
 624657,-421.1,-874.0,520.4,2807 RIO GRANDE ST,Alpha Epsilon Pi,austin-2023,0.999,#aba9aa,West Campus,street-photo,"Alpha Epsilon Pi, 2807 Rio Grande",https://texasaepi-scribe.squarespace.com/house | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 548719,-734.7,5.7,514.2,905 W 22ND HALF ST,,lidar,0.904,#5f5a5b,West Campus,unreviewed,,
@@ -203,7 +203,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 1329149,-1003.7,-139.6,489.4,2300 LEON ST,,lidar,0.927,#5c5858,West Campus,street-photo,2300 Leon,https://www.apartments.com/2300-leon-st-austin-tx-unit-201/q98zqex/
 573845,-754.6,-610.7,488.0,,,osm,0.93,#646265,West Campus,unreviewed,,
 548872,-669.4,188.3,487.5,712 W 21ST ST | 714 W 21ST ST,,lidar,0.894,#5e5a5c,West Campus,unreviewed,,
-698877,-816.4,93.8,486.1,915 W 22ND ST,,osm,0.962,#bab6b7,West Campus,unreviewed,,
+698877,-816.4,93.8,486.1,915 W 22ND ST,Ruth Schulze Co-op,austin-city-footprint,0.999,#dddcd0,West Campus,street-photo,"Ruth Schulze Co-op, 915 W 22nd",https://www.iccaustin.coop/about/our-communities/ | https://services.austintexas.gov/edims/document.cfm?id=263847 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 655813,-292.6,-362.0,486.0,2500 1/2 SAN ANTONIO ST | 2500 SAN ANTONIO ST | 2502 SAN ANTONIO ST | 2504 SAN ANTONIO ST | 2506 SAN ANTONIO ST,,lidar,0.877,#6d504a,West Campus,unreviewed,,
 530358,-672.9,244.1,483.1,713 1/2 W 21ST ST,,lidar,0.877,#736c6d,West Campus,unreviewed,,
 527760,-376.6,305.2,480.4,2008 SAN ANTONIO ST,,lidar,0.916,#635d60,West Campus,unreviewed,,
@@ -218,7 +218,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 422713,-1130.0,-305.9,448.0,2404 LONGVIEW ST,Shadow Hill Condominiums,lidar,0.905,#9d7d62,West Campus,street-photo,Shadow Hill Condominiums,https://2404longviewstreetapt105.mls.tours/ | https://www.realtor.com/rentals/details/2404-Longview-St-Apt-106_Austin_TX_78705_M88751-84110 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 614399,-490.7,-178.5,446.1,2313 1/2 RIO GRANDE ST | 2313 RIO GRANDE ST | 617 1/2 W 24TH ST,Villas on 24th,osm,0.988,#969394,West Campus,unreviewed,,
 654403,-807.2,-502.8,445.9,1003 W 26TH ST | 2510 SAN GABRIEL ST | 2512 SAN GABRIEL ST,,lidar,0.911,#595351,West Campus,unreviewed,,
-570877,-809.5,2.1,438.6,915 W 22ND HALF ST,,lidar,0.883,#5f5b5c,West Campus,unreviewed,,
+570877,-809.5,2.1,438.6,915 W 22ND HALF ST,Savannah Condominiums,lidar,0.883,#66625e,West Campus,street-photo,"Savannah Condominiums, 915 W 22½",https://www.realtyprosaustin.com/ut-condo-guide/savannah-condominiums/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 713826,-792.8,173.9,434.5,,21 Pearl West Campus,lidar,0.999,#b2aeae,West Campus,aerial,"21 Pearl, 911 W 21st",https://www.21pearlst.com/gallery/ | https://www.bizjournals.com/austin/news/2019/03/20/more-changes-in-west-campus-21-pearl-sells-moon.html | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 1329484,-1002.0,-156.6,431.7,2302 LEON ST,,lidar,0.91,#817f7a,West Campus,street-photo,2302 Leon,https://www.apartments.com/2302-leon-street-apartments-austin-tx/h915vx1/
 652301,-506.9,-597.0,431.3,2610 RIO GRANDE ST,,lidar,0.904,#848288,West Campus,unreviewed,,

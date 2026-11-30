@@ -824,6 +824,10 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'ruth22',re:/^Ruth Schulze Co-op$/},
+ {k:'avon22',re:/^Avon at 22nd$/},
+ {k:'savannah22',re:/^Savannah Condominiums$/},
+ {k:'landmark22',re:/^Landmark Square Condominiums$/},
  {k:'west22Duplex',re:/^904 West 22nd Street$/},
  {k:'west22Hornsby',re:/^906 West 22nd Street$/},
  {k:'west22Rear',re:/^90[68] West 22nd Rear Building$/},
@@ -6239,7 +6243,134 @@ function west22PearlHouses(b,s){
  return true;
 }
 
+function rebuildWest22Housing(b,s){
+ const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+ const landmark=s.k==='landmark22',savannah=s.k==='savannah22',ruth=s.k==='ruth22';
+ const [nx,nz]=landmark?[0,1]:savannah?[-1,0]:[0,-1];
+ const street=edges.filter(e=>e.nx*nx+e.nz*nz>.86);
+ const front=street.sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const [x,z]=b.entrance,grade=Y(x,z),roof=b.roof;
+ const trim=landmark?'#d6c7b5':savannah?'#bec7b1':ruth?'#e4e0d4':'#b8bdb8';
+ const mainWall=b.col,base=landmark?grade+2.55:savannah?grade+.87:grade+.25;
+ const eave=landmark?roof-2.42:savannah?roof-1.33:ruth?roof-3.15:roof-.35;
+ const finish=landmark?'flat':'saladoLaps',glass='#43575b';
+ const part=(e,u,y,d,w,h,t,col)=>midrisePart(G,e,u,y,d,w,h,t,col);
+ const facadeCoord=e=>(x-e.ax)*e.ux+(z-e.az)*e.uz;
+ const levels=landmark?2:3;
+ for(const e of edges){
+  const foot=Math.min(grade,yMinAlong(e));
+  const sides=e.nx<-.83||e.nx>.83;
+  const brick=savannah&&!street.includes(e)&&sides;
+  if(!landmark||!street.includes(e))strip(G,e,foot-.35,base,1,'flat','#a39b8d',0,undefined,.004);
+  else{
+   const piers=e.L<3.6?[e.L*.5]:[.25,e.L-.25];
+   for(const u of piers)part(e,u,foot-.27,.05,.42,base-foot+.30,.48,trim);
+  }
+  strip(G,e,base,eave,levels,brick?'wedgewoodBrick':finish,brick?'#f0dbba':mainWall,0,undefined,.005);
+  part(e,e.L/2,eave-.15,.04,e.L,.19,.19,landmark?b.roofColor:trim);
+  if(e.L<2.8)continue;
+  const count=Math.max(1,Math.round(e.L/(savannah?3.05:3.62)));
+  for(let f=0;f<levels;f++)for(let i=0;i<count;i++){
+   const u=e.L*(i+.5)/count,y=base+.67+f*(eave-base)/levels;
+   if(street.includes(e)&&f===0&&Math.abs(facadeCoord(e)-u)<1.65&&!landmark)continue;
+   const width=Math.min(e.L/count*.73,landmark?1.52:savannah?2.13:1.89);
+   historicSash(G,e,u,y,.055,width,landmark?1.33:1.44,width>1.3?3:1,2,trim,glass);
+  }
+ }
+ fillUp(G,[ring],eave-.025,CO(b.roofColor));
+ if(landmark){
+  // The tile-roofed wings enclose a courtyard open to the street.
+  const wings=[
+   [[-623,40.8],[-612.4,41.5],[-614.15,68.8],[-623.25,68.0]],
+   [[-601.4,42.4],[-592.0,43.0],[-593.9,69.6],[-605.1,69.28]],
+   [[-613.0,45.1],[-600.2,45.85],[-601.2,55.7],[-613.7,55.05]],
+  ];
+  for(const wing of wings)surveyedRoof(G,wing,front,eave,roof,'hip',b.roofColor);
+  for(const [px,pz] of [[-612.8,69],[-601.5,70]]){
+   const e=street.reduce((a,c)=>Math.hypot(c.mx-px,c.mz-pz)<Math.hypot(a.mx-px,a.mz-pz)?c:a,front);
+   const u=Math.max(1.2,Math.min(e.L-1.2,(px-e.ax)*e.ux+(pz-e.az)*e.uz));
+   const w=2.72,depth=1.24,y=base+.04;
+   const ridge=eave+1.81,face=.24;
+   historicRoof(G,e,u-2.06,u+2.06,face,-4.15,eave,ridge,0,[b.roofColor,b.roofColor,mainWall]);
+   const center=PT(e,u,eave+.46,face+.011),normal=[e.nx,0,e.nz];
+   for(let i=0;i<12;i++){
+    const arc=a=>PT(e,u+.58*Math.cos(a),eave+.46+.43*Math.sin(a),face+.011);
+    tf(G,center,arc(i*Math.PI/12),arc((i+1)*Math.PI/12),normal,CO('#4e6066'));
+   }
+   part(e,u,y-.17,.64,w+.17,.22,1.36,trim);
+   historicRoof(G,e,u-w*.55,u+w*.55,1.55,-.20,y+2.35,y+2.92,.37,[b.roofColor,b.roofColor,trim]);
+   for(const p of [u-w*.48,u+w*.48])part(e,p,y,depth,.15,2.33,.15,trim);
+   midriseRail(G,e,u-w*.48,u+w*.48,y,depth,'#715048');
+  }
+  return true;
+ }
+ if(savannah){
+  surveyedRoof(G,ring,front,eave,roof,'hip',b.roofColor);
+  const gallery=street.filter(e=>e.L>3.4&&e.mx<-815);
+  for(const e of gallery){
+   const left=.17,right=e.L-.17,mid=e.L*.5;
+   for(let f=0;f<3;f++){
+    const level=base+(eave-base)*f/3-.04;
+    part(e,mid,level-.14,.60,e.L-.15,.22,1.28,trim);
+    midriseRail(G,e,left,right,level,1.16,'#414643');
+    for(const u of [left,right])part(e,u,level,1.17,.069,(eave-base)/3,.075,'#414643');
+   }
+  }
+  const stair=gallery.find(e=>e.mz>1&&e.mz<7)||gallery[0];
+  if(stair){
+   const w=Math.min(4.8,stair.L-.35);
+   for(let f=0;f<2;f++)for(let i=0;i<14;i++){
+    const t=(i+.5)/14,u=f%2?t*w:stair.L-t*w;
+    const level=base+(eave-base)*(f+t)/3;
+    part(stair,u,level,1.32,.28,.055,.74,'#524d47');
+    if(i%4===0)part(stair,u,level,1.67,.045,.93,.055,'#414643');
+   }
+  }
+  return true;
+ }
+ // Contemporary West 22nd frontages share a roof seam and distinct materials.
+ const e=street.find(side=>facadeCoord(side)>0&&facadeCoord(side)<side.L)||front;
+ const entry=Math.max(.85,Math.min(e.L-.85,facadeCoord(e)));
+ part(e,entry,grade+.03,.07,1.50,2.49,.12,'#343c3d');
+ if(ruth){
+  const hall=street.filter(q=>q.L>4.6).find(q=>q.mx>-821&&q.mx<-812)||front;
+  const u=Math.max(1.8,Math.min(hall.L-1.8,facadeCoord(hall)));
+  const width=Math.min(7.2,hall.L+.45),low=grade+.15;
+  for(const end of [u-width*.40,u+width*.40])
+   part(hall,end,low,.20,width*.19,eave-low+.48,.39,trim);
+  for(let f=0;f<3;f++){
+   const y=grade+2.97+f*3.20;
+   part(hall,u,y,.36,width,.50,.59,trim);
+   if(f<2)midriseRail(G,hall,u-width*.27,u+width*.27,y+.50,.45,'#98968a');
+  }
+  const point=(offset,h)=>PT(hall,u+offset,eave+h,.65);
+  const a=-width/2,c=width/2,n=[hall.nx,0,hall.nz];
+  const beam=(left,low,right,high)=>qf(G,point(left,low),point(left,high),
+    point(right,high),point(right,low),n,CO(trim));
+  beam(a,.05,c,.67);
+  beam(a,.67,-.03,1.10);
+  beam(width*.35,.67,c,1.10);
+  tf(G,point(a,1.10),point(0,3.14),point(0,1.10),n,CO(trim));
+  tf(G,point(width*.36,1.10),point(width*.30,1.92),point(c,1.10),n,CO(trim));
+  const slopeTrim=(a,b)=>qf(G,point(a[0],a[1]),point(a[0],a[1]-.14),
+   point(b[0],b[1]-.14),point(b[0],b[1]),n,CO(trim));
+  slopeTrim([a,1.10],[0,3.14]);
+  slopeTrim([0,3.14],[c,1.10]);
+ }else{
+  for(const side of street.filter(q=>q.L>5)){
+   for(let f=1;f<=3;f++){
+    const y=grade+f*3.02;
+    part(side,side.L*.54,y,.40,side.L*.63,.15,.93,trim);
+    midriseRail(G,side,side.L*.24,side.L*.84,y+.15,.88,'#a05d36');
+   }
+  }
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='ruth22'||s.k==='avon22'||s.k==='savannah22'||s.k==='landmark22')return rebuildWest22Housing(b,s);
  if(s.k==='west22Duplex'||s.k==='west22Hornsby'||s.k==='west22Rear')return west22PearlHouses(b,s);
  if(s.k==='nuecesMosque'||s.k==='nueces1906')return nuecesMosqueHouses(b,s);
  if(s.k==='gerhardSchoch')return gerhardSchochHouse(b);

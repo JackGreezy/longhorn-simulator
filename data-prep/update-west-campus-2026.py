@@ -1339,6 +1339,84 @@ def separate_pearl_and_west_22nd(records):
             records.append(spur)
 
 
+def rebuild_west_22nd_apartments(records):
+    # City footprints 698877 and 548348 share a jagged survey seam.
+    # The January 2025 aerial shows distinct rooflines at 915 and 911.
+    ruth = [
+        (-806.53,83.44), (-814.76,82.80), (-814.72,82.30), (-822.72,81.68),
+        (-822.75,82.01), (-827.23,81.66), (-828.75,101.11), (-824.51,101.44),
+        (-824.39,99.90), (-820.60,100.20), (-820.73,101.84), (-817.13,102.12),
+        (-817.56,107.70), (-808.54,108.40), (-807.01,108.46), (-805.26,86.13),
+        (-806.73,86.01),
+    ]
+    avon = [
+        (-795.02,83.79), (-806.53,83.44), (-806.73,86.01), (-805.26,86.13),
+        (-807.01,108.46), (-808.54,108.40), (-808.80,111.65), (-787.87,113.30),
+        (-787.53,108.97), (-788.75,108.87), (-790.24,106.66), (-790.06,104.39),
+        (-787.89,102.42), (-787.05,102.48), (-786.73,98.38), (-787.85,98.29),
+        (-789.54,96.03), (-789.27,92.57), (-787.12,90.82), (-786.18,90.89),
+        (-785.68,84.53),
+    ]
+    for i, building in enumerate(records):
+        if building[0] != "b":
+            continue
+        if building[1] in {"Ruth Schulze Co-op", "Avon at 22nd"}:
+            continue
+        shape = survey.building_polygon(building)
+        if shape.covers(Point(-817,94)) and shape.covers(Point(-797,98)):
+            del records[i]
+            break
+
+    sites = [
+        ("Ruth Schulze Co-op", ruth, 53.7, "#adb49b", "#dddcd0", [-817,81.8]),
+        ("Avon at 22nd", avon, 53.6, "#878c8c", "#d8d7ce", [-794,83.38]),
+    ]
+    for name, outline, top, wall, roof, entry in sites:
+        if any(row[:2] == ["b",name] for row in records):
+            continue
+        records.append(["b", name, "", 35.5, 37.6, top, "l",
+                        [survey.flat(orient(Polygon(outline)).exterior.coords[:-1])],
+                        [], [], wall, "austin-city-footprint", None, roof, entry])
+
+    for name, center, wall, roof, entry in [
+        ("Savannah Condominiums", (-809.5,2.1), "#a1ad94", "#66625e", [-820.8,1.1]),
+        ("Landmark Square Condominiums", (-597.0,55), "#ded6c5", "#985243", [-607.8,72.3]),
+    ]:
+        row, = [r for r in records if r[0] == "b" and survey.building_polygon(r).covers(Point(center))]
+        row[1] = name
+        row[8:10] = [[], []]
+        row.extend([None]*(15-len(row)))
+        row[10], row[13], row[14] = wall, roof, entry
+
+    sidewalk_junctions = [
+        ((-829.2,79.9), (-693.4,91.6), [(-817,80.95), (-794,82.93)]),
+        ((-824.9,14.9), (-822.5,-21.2), [(-823.98,1.1)]),
+        ((-606.2,83.7), (-677.4,77.5), [(-607.8,83.56)]),
+    ]
+    for a,b,points in sidewalk_junctions:
+        for path in records:
+            if path[:3] != ["r","f",2.6]:
+                continue
+            nodes=list(zip(path[3][::2],path[3][1::2]))
+            if a not in nodes or b not in nodes:
+                continue
+            if all(point in nodes for point in points):
+                break
+            i,j=nodes.index(a),nodes.index(b)
+            if j != i+1:
+                raise ValueError(f"Unexpected west 22nd sidewalk at {a}")
+            path[3][2*j:2*j] = [v for point in points for v in point]
+            break
+        else:
+            raise ValueError(f"Missing sidewalk near {a}")
+    for points, entries in zip((j[2] for j in sidewalk_junctions),
+                               ([sites[0][5],sites[1][5]], [[-820.8,1.1]], [[-607.8,72.3]])):
+        for node,entry in zip(points,entries):
+            path=["r","f",1.55,list(node)+entry,""]
+            if path not in records:
+                records.append(path)
+
+
 def connect_west_22nd_houses(records):
     houses = [
         ("Austin Folk House", (-415.1, 85.8), (-410.8, 100.0), "#806651",
@@ -3105,6 +3183,7 @@ def main():
     correct_villas_on_nueces(records)
     connect_west_22nd_houses(records)
     separate_pearl_and_west_22nd(records)
+    rebuild_west_22nd_apartments(records)
     connect_white_springfield_house(records)
     connect_historic_verandas(records)
     connect_west_26th_apartments(records)
