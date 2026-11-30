@@ -1930,6 +1930,47 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_graham_place(records):
+    # Named surveyed buildings on both sides of the block between Pearl and Rio Grande.
+    sites = [
+        ("705 Graham Place", (-550.1, -420.9), [-548.3, -429.3]),
+        ("707 Graham Place", (-563.7, -421.0), [-562.3, -430.5]),
+        ("709 Graham Place", (-576.8, -418.9), [-577.5, -428.9]),
+        ("711 Graham Place", (-590.4, -422.1), [-589.3, -430.5]),
+        ("713 Graham Place", (-611.2, -423.0), [-609.2, -431.0]),
+        ("715 Graham Place", (-632.5, -423.0), [-631.5, -433.0]),
+        ("Graham Place Condominiums", (-590.0, -462.0), [-582.7, -452.5]),
+        ("Sabinal Condominiums", (-619.0, -464.0), [-619.0, -450.7]),
+    ]
+    for name, center, entry in sites:
+        building, = [r for r in records if r[0] == "b"
+                     and survey.building_polygon(r).covers(Point(center))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[14] = entry
+
+    street, = [r for r in records if r[:3] == ["r", "r", 8] and r[4] == "Graham Place"
+               and r[3][:2] == [-487.8, -429.2] and r[3][-2:] == [-639.2, -440.8]]
+    sidewalk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                 and r[3][:2] == [-632.1, -443.9] and r[3][-2:] == [-495.4, -435.1]]
+    for segment, frontages in ((street, sites[:6]), (sidewalk, sites[6:])):
+        x0, z0 = segment[3][:2]
+        x1, z1 = segment[3][-2:]
+        junctions = []
+        for _, _, entrance in frontages:
+            x = entrance[0]
+            z = round(z0 + (z1-z0)*(x-x0)/(x1-x0), 2)
+            junctions.append((x, z))
+            path = ["r", "f", 1.6, [x, z, *entrance], ""]
+            if path not in records:
+                records.append(path)
+        vertices = set(zip(segment[3][::2], segment[3][1::2]))
+        if not all(p in vertices for p in junctions):
+            assert len(segment[3]) == 4
+            segment[3][2:2] = [value for point in sorted(junctions, reverse=x1<x0)
+                              for value in point]
+
+
 def detail_icc_cooperatives(records):
     # Existing sidewalk edges connect these frontages to the campus walking graph.
     sites = [
@@ -3481,6 +3522,7 @@ def main():
     detail_hotel_ella(records)
     detail_rio_grande_at_26th(records)
     detail_icc_cooperatives(records)
+    detail_graham_place(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)

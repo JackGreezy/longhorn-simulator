@@ -851,9 +851,20 @@ const WEST_22_SURVEY_FRONTAGES=[
  ['1211 West 22nd Half Street',{wall:'#c3c8c5',trim:'#e1e0d6',door:'#5b6258',roof:'cross',porch:.32,posts:2,bays:[.20,.72,.86],offset:.37,shutters:'#52615e'}],
 ];
 
+const GRAHAM_SURVEY_FRONTAGES=[
+ ['705 Graham Place',{wall:'#c4b391',trim:'#e9e2c9',door:'#444846',texture:'casaWhiteBrick',roof:'hip',stories:2,porch:.24,bays:[.18,.78],offset:.57,barrelPorch:true}],
+ ['707 Graham Place',{wall:'#b6a581',trim:'#e7ddbe',door:'#414441',texture:'casaWhiteBrick',roof:'cross',stories:2,porch:.27,bays:[.19,.76],offset:.46,barrelPorch:true}],
+ ['709 Graham Place',{wall:'#b3ad92',trim:'#d0c8ad',door:'#4f614a',roof:'front',porch:.29,posts:2,bays:[.20,.71,.83],offset:.53,entryGable:true}],
+ ['711 Graham Place',{wall:'#a4abad',trim:'#c9c9bc',door:'#884442',roof:'side',porch:.42,posts:2,bays:[.53,.81],offset:.31,porchOffset:.54,entryGable:true}],
+ ['713 Graham Place',{wall:'#969083',trim:'#c6c3ad',door:'#54584f',roof:'side',porch:.23,posts:2,bays:[.16,.72,.84],offset:.46,entryGable:true,chimney:true,porchGlass:true}],
+ ['715 Graham Place',{wall:'#a19a95',trim:'#ded7c7',door:'#74473f',roof:'front',stories:2,porch:.38,posts:0,bays:[.15,.36,.64,.85],offset:.50}],
+];
+
 const SP=[
- ...WEST_22_SURVEY_FRONTAGES.map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
+ ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
   residence:{...facade,facing:facade.facing??[0,Number(name.split(' ')[0])%2?-1:1]}})),
+ {k:'grahamCondos',re:/^Graham Place Condominiums$/,sign:{t:'GRAHAM PLACE',c:'#873f43'},gate:{t:'CONDOMINIUMS',c:'#873f43'}},
+ {k:'sabinalCondos',re:/^Sabinal Condominiums$/},
  {k:'tejasClub',re:/^Tejas Club$/,sign:{t:'TEJAS',c:'#f5f0df'}},
  {k:'houseOfCommons',re:/^House of Commons Co-op$/,sign:{t:'HOUSE OF COMMONS',c:'#427857'}},
  {k:'littlefieldApartments',re:/^Littlefield House Apartments$/,sign:{t:'2608',c:'#4a3c36'}},
@@ -3087,7 +3098,7 @@ function surveyedFrontage(b,s){
  const eave=s.roof==='flat'?crest:s.apartments?Math.min(crest,grade+9.98):Math.min(crest-.64,deck+2.73*stories+(s.dormers?1.15:.09));
  const roofColor=b.roofColor||'#565452';
  const glass='#596763';
- const texture=s.finish==='brick'?'kirbyBrick':s.finish==='masonry'?'wedgewoodBrick':s.finish==='shingles'?'saladoShingles':s.finish==='flat'?'flat':'saladoLaps';
+ const texture=s.texture||(s.finish==='brick'?'kirbyBrick':s.finish==='masonry'?'wedgewoodBrick':s.finish==='shingles'?'saladoShingles':s.finish==='flat'?'flat':'saladoLaps');
  for(const e of edges){
   const y=yMinAlong(e)-.21;
   if(s.claddingAbove){
@@ -3225,6 +3236,22 @@ function surveyedFrontage(b,s){
     PT(front,at+.045,y-.08,tip),PT(front,at-.045,y-.08,tip),normal,CO(s.trim));
   }
  }
+ if(s.barrelPorch){
+  const y=deck+2.13,r=.72,depth=.81,normal=[front.nx,0,front.nz];
+  for(let j=0;j<14;j++){
+   const a=j*Math.PI/14,b=(j+1)*Math.PI/14;
+   const arch=(angle,d,k)=>PT(front,u+Math.cos(angle)*(r+k),y+Math.sin(angle)*(r+k),d);
+   const slope=[front.nx*.12,Math.sin((a+b)/2),front.nz*.12];
+   qf(G,arch(a,.06,.08),arch(b,.06,.08),arch(b,depth,.08),arch(a,depth,.08),slope,CO(s.trim));
+   qf(G,arch(a,depth,0),arch(b,depth,0),arch(b,depth,.09),arch(a,depth,.09),normal,CO(s.trim));
+  }
+  for(const side of [-1,1]){
+   part(u+side*r,y-.13,.40,.15,.15,.91,s.trim);
+   historicSash(G,front,u+side*.83,deck+.31,.083,.43,1.53,2,2,'#535149',glass);
+  }
+ }
+ if(s.porchGlass)
+  historicSash(G,front,u,deck+.16,.218,Math.min(L*.36,3.94),1.92,4,1,s.trim,glass);
  if(s.frontDormer){
   const middle=L*(s.offset??.52),w=Math.min(3.05,L*.41),low=eave+.11;
   const height=Math.min(1.44,(crest-low)*.63),cap=low+height;
@@ -3251,30 +3278,31 @@ function surveyedFrontage(b,s){
   }
  }
  if(s.posts||s.entryGable||s.highGable){
+  const porchU=s.porchOffset==null?u:L*s.porchOffset;
   const fascia=Math.min(eave-.10,deck+2.65),roofFront=d+.19,small=s.entryGable||s.highGable;
   const w=small?Math.min(L*.53,3.65):porchWidth;
   if(s.flatPorch){
-   part(u,fascia-.10,d*.44,w+.24,.275,d*1.32,roofColor);
-   part(u,fascia-.235,roofFront-.14,w+.29,.135,.26,s.trim);
+   part(porchU,fascia-.10,d*.44,w+.24,.275,d*1.32,roofColor);
+   part(porchU,fascia-.235,roofFront-.14,w+.29,.135,.26,s.trim);
   }else{
    const peak=s.highGable?Math.min(crest+.41,fascia+2.45):Math.min(crest+.14,fascia+1.38);
-   historicRoof(G,front,u-w/2-.13,u+w/2+.13,roofFront,-.36,fascia,peak,0,[roofColor,roofColor,s.wall]);
+   historicRoof(G,front,porchU-w/2-.13,porchU+w/2+.13,roofFront,-.36,fascia,peak,0,[roofColor,roofColor,s.wall]);
    const n=[front.nx,0,front.nz],p=(a,y)=>PT(front,a,y,roofFront+.010);
-   for(const v of [-1,1])qf(G,p(u+v*w/2,fascia-.035),p(u,peak+.015),
-     p(u,peak-.103),p(u+v*w/2,fascia-.155),n,CO(s.trim));
-   if(s.highGable)part(u,peak-.93,roofFront+.035,.25,.24,.075,'#626664');
+   for(const v of [-1,1])qf(G,p(porchU+v*w/2,fascia-.035),p(porchU,peak+.015),
+     p(porchU,peak-.103),p(porchU+v*w/2,fascia-.155),n,CO(s.trim));
+   if(s.highGable)part(porchU,peak-.93,roofFront+.035,.25,.24,.075,'#626664');
   }
   for(let i=0;i<s.posts;i++){
-   const v=u+(i/Math.max(1,s.posts-1)-.5)*(w-.30),base=s.piers?.69:0;
+   const v=porchU+(i/Math.max(1,s.posts-1)-.5)*(w-.30),base=s.piers?.69:0;
    if(s.piers)part(v,deck,d,.37,base+.07,.40,s.piers);
    part(v,deck+base,d,.142,fascia-deck-base,.144,s.trim);
    part(v,fascia-.11,d,.22,.15,.24,s.trim);
   }
   if((s.porch>.39||s.balustrade||s.crossRail)&&s.posts>0){
-   const railDist=d-.09,left=u-w/2+.20,right=u+w/2-.20;
-   if(s.screenPorch)for(const v of [u-w*.26,u+w*.26])
+   const railDist=d-.09,left=porchU-w/2+.20,right=porchU+w/2-.20;
+   if(s.screenPorch)for(const v of [porchU-w*.26,porchU+w*.26])
     part(v,deck+.82,d-.18,w*.42,Math.max(.1,fascia-deck-1.02),.036,'#545652');
-   for(const [a,b] of [[left,u-.91],[u+.91,right]]){
+   for(const [a,b] of [[left,porchU-.91],[porchU+.91,right]]){
     if(b-a<.22)continue;
     part((a+b)/2,deck+.81,railDist,b-a,.05,.065,s.trim);
     part((a+b)/2,deck+.11,railDist,b-a,.05,.054,s.trim);
@@ -7102,7 +7130,69 @@ function iccResidence(b,s){
  return true;
 }
 
+function grahamCondos(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const sabinal=s.k==='sabinalCondos',top=b.roof;
+ const wall=sabinal?'#e1ddd2':'#c5bba3',trim=sabinal?'#efebe0':'#e5dbc0';
+ const rail=sabinal?'#6e6257':'#363d42',glass='#59646a',door='#924c49';
+ const floors=sabinal?3:2,cap=sabinal?top-.23:Math.min(top-1.73,b.mid+6.45);
+ for(const e of edges){
+  const base=yMinAlong(e)-.26,step=(cap-base-.63)/floors;
+  const street=e.nz>.92&&e.L>4;
+  const court=sabinal?e.mz>-462&&e.mz<-452&&e.L>5:e.mz>=-458.4&&e.L>5;
+  strip(G,e,base,cap,floors,sabinal?'flat':'saladoLaps',wall,null,null,0);
+  midrisePart(G,e,e.L/2,cap-.17,.07,e.L+.16,.15,.26,trim);
+  if(e.L<3.15)continue;
+  const bays=Math.max(1,Math.round(e.L/(sabinal?3.40:3.57))),spacing=e.L/bays;
+  for(let floor=0;floor<floors;floor++){
+   const y=base+floor*step;
+   if(!sabinal&&court&&floor===1){
+    midrisePart(G,e,e.L/2,y+.18,.61,e.L,.20,1.19,trim);
+    midriseRail(G,e,.14,e.L-.14,y+.20,1.18,rail);
+   }
+   for(let j=0;j<bays;j++){
+    const x=(j+.5)*spacing;
+    if(sabinal&&court&&street&&floor===0&&e.mx>-612){
+     midrisePart(G,e,x,base+.18,.082,spacing-.30,2.54,.12,'#4e4843');
+     continue;
+    }
+    if(!sabinal&&court){
+     historicSash(G,e,x-spacing*.14,y+.45,.076,spacing*.48,1.74,2,1,trim,glass);
+     const tone=j%2===0?door:'#584c43';
+     midrisePart(G,e,x+spacing*.23,y+.30,.10,spacing*.24,2.05,.11,tone);
+    }else if(sabinal&&street){
+     historicSash(G,e,x-spacing*.19,y+.99,.047,spacing*.27,1.07,1,2,trim,glass);
+     const tall=floor>0&&j===bays-1;
+     historicSash(G,e,x+spacing*.20,y+(tall?.53:.99),.047,spacing*.25,tall?1.80:.93,tall?2:1,2,trim,glass);
+     if(tall)midriseRail(G,e,x+spacing*.03,x+spacing*.37,y+.48,.22,rail);
+    }else historicSash(G,e,x,y+.67,.044,spacing*.56,1.48,2,2,trim,glass);
+   }
+  }
+ }
+ if(sabinal){
+  fillUp(G,[b.poly],top-.24,CO('#aaa6a3'));
+  const gate={ax:-611.35,az:-450.6,ux:-.997,uz:-.077,nx:-.077,nz:.997,L:15.88};
+  const y=Math.min(Y(-612,-451),Y(-626,-452))+.12;
+  for(let i=0;i<=46;i++)
+   midrisePart(G,gate,.14+i*(gate.L-.28)/46,y,.04,.055,1.32,.065,rail);
+  for(const d of [.12,gate.L-.12])midrisePart(G,gate,d,y-.06,.02,.49,1.69,.56,wall);
+  midrisePart(G,gate,gate.L/2,y+1.31,.03,gate.L,.065,.068,rail);
+  for(const [x,z] of [[-631.7,-455.5],[-607.5,-456.3]])
+   box(G,x,cap-.65,z,.92,1.23,1.10,CO(wall),.077);
+ }else{
+  const basis=edges.sort((a,b)=>b.L-a.L)[0];
+  surveyedRoof(G,b.poly,basis,cap,top,'hip',b.roofColor||'#655d55');
+  const plate={ax:-585.0,az:-451.0,ux:-1,uz:0,nx:0,nz:1,L:3.10,mx:-586.55,mz:-451.0};
+  const y=Y(-586.55,-451.0)+.15;
+  midrisePart(G,plate,1.55,y,.06,3.10,.96,.37,'#e3d4b7');
+  s._sign=sign(plate,1.55,y+.66,.33,s.sign.i,s.sign.c,.261);
+  sign(plate,1.55,y+.34,.22,s.gate.i,s.gate.c,.261);
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='grahamCondos'||s.k==='sabinalCondos')return grahamCondos(b,s);
  if(s.icc)return iccResidence(b,s);
  if(s.k==='tejasClub'||s.k==='houseOfCommons')return rioGrandeHouses(b,s);
  if(s.k==='littlefieldApartments')return littlefieldApartments(b,s);
