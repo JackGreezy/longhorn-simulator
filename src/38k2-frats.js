@@ -303,11 +303,20 @@ run('Delta Tau Delta',[497.3,-440.9,-.49,.87],(X,b)=>{
 /* ================= Beta Upsilon Chi, 2317 Shoal Creek: cream painted brick, black BYX capitals, black door in a recessed frame ================= */
 run('Beta Upsilon Chi',[-1145.1,-237.1,-1,0],(X,b)=>{
  const F0=X.F0,e1=F0+7.0,G=X.G,CR='#efe9d8';
- skin(X,{c:CR,top:e1,fl:2,edge:i=>i.nS>.8&&i.S>-.5?{}:{},win:{w:1.6,h:2.0,bay:4.2,m:1.8,ys:[F0+1.0,F0+4.4],tr:'#e0dac9',gl:'#2a343b',mv:2,mh:0,mc:'#1b1c1e',sill:'#dcd6c5'},nw:[[11.5,19.5,-1,1],[1,7,-1,1]]});
+ skin(X,{c:CR,top:e1,fl:2,win:{w:1.6,h:2.0,bay:4.2,m:1.8,ys:[F0+1.0,F0+4.4],tr:'#e0dac9',gl:'#2a343b',mv:2,mh:0,mc:'#1b1c1e',sill:'#dcd6c5'},nw:[[11.5,19.5,-1,1],[1,7,-1,1]]});
  /* entrance: cream surround, black door, plain black letters, street number */
  X.bx(15.5,.22,F0,2.9,3.1,.2,'#f4eedd');X.vq(G,14.55,.34,16.45,.34,F0+.02,F0+2.45,[0,1],'#1c1e21');X.vq(G,15.47,.36,15.53,.36,F0+.02,F0+2.45,[0,1],'#2d3033');X.vq(G,15.7,.37,16.3,.37,F0+.9,F0+2.1,[0,1],'#5d6f7c');
  X.bx(15.5,1.0,F0-.02,4.4,.14,1.7,'#cfc9bb');X.txt('BYX',15.5,.3,F0+4.1,2.3,.85,'#17171a','700 #px "Times New Roman",Georgia,serif');X.txt('2317',4.0,.3,F0+1.9,.9,.28,'#17171a','600 #px Arial,sans-serif');
  X.fwin(15.5,.1,F0+4.4,2.6,1.9,{tr:'#e0dac9',gl:'#2a343b',mv:2,mh:0,mc:'#1b1c1e',off:.08});
+ /* The pale street colonnade stands in front of the recessed brick bays. */
+ const porticoLeft=6.1,porticoRight=24.7,porticoDepth=1.72;
+ const facadeBase=Math.min(F0-.06,X.g(15.5,porticoDepth)+.73);
+ X.plat(porticoLeft,porticoRight,0,porticoDepth,facadeBase,'#c8c1af');
+ for(const v of [6.6,10.9,15.0,19.4,24.2])
+  X.bx(v,porticoDepth-.16,facadeBase,.52,e1-facadeBase-.38,.50,'#eee8d7');
+ X.bx((porticoLeft+porticoRight)/2,porticoDepth/2,e1-.42,porticoRight-porticoLeft+.30,.37,porticoDepth+.19,'#ddd5c3');
+ for(const [a,b] of [[porticoLeft+.53,13.6],[17.05,porticoRight-.45]])
+  X.bx((a+b)/2,porticoDepth-.02,facadeBase+.86,b-a,.075,.075,'#675f52');
  /* flat roof with a light parapet cap */
  ring(X,e1-.05,.15,'#d9d5cb','#e9e5da','#d9d5cb');for(const q of rects(X))slab(X,q.r0,q.r1,q.s0,q.s1,e1-.05,.3,'#d9d5cb');
  {const P=b.poly;P.forEach((a,i)=>{const c=P[(i+1)%P.length],L=hy(c[0]-a[0],c[1]-a[1]);if(L<.9)return;const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L;let nx=uz,nz=-ux;if(insideP(P,(a[0]+c[0])/2+nx*.6,(a[1]+c[1])/2+nz*.6)){nx=-nx;nz=-nz}

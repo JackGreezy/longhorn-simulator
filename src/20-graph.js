@@ -1,10 +1,12 @@
 await loading?.phase(49,'Connecting walking routes…');
 function segDist(x,z,a){const dx=a[2]-a[0],dz=a[3]-a[1],L=dx*dx+dz*dz||1e-9,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/L,0,1),ex=x-a[0]-dx*t,ez=z-a[1]-dz*t;return[Math.hypot(ex,ez),ex,ez]}
+// Caswell's west courts reach the edge of the terrain.
+const westWalkBound=(z,margin)=>X0+(z>=-246&&z<=-151?2:margin);
 function collide(o,r=.5){
   for(let n=0;n<3;n++){const i=Math.floor(o.x/CS),j=Math.floor(o.z/CS);let hit=false;
     for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){const l=segs.get((i+u)*4096+j+v);if(l)for(const s of l){const[d,ex,ez]=segDist(o.x,o.z,s);if(d<r&&d>1e-6){o.x+=ex/d*(r-d);o.z+=ez/d*(r-d);hit=true}}}
     if(!hit)break}
-  o.x=clamp(o.x,X0+30,X1-30);o.z=clamp(o.z,Z0+30,Z1-30);
+  o.x=clamp(o.x,westWalkBound(o.z,30),X1-30);o.z=clamp(o.z,Z0+30,Z1-30);
 }
 const polyDist=(b,x,z)=>{let m=1e9;const p=b.poly;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];m=Math.min(m,segDist(x,z,[p[i][0],p[i][1],q[0],q[1]])[0])}return m};
 

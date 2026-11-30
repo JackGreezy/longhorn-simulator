@@ -896,6 +896,23 @@ const ROBBINS_DAVID_SURVEY=[
  ['2310 Longview Street',{wall:'#a8a99e',trim:'#c6bea9',door:'#626352',roof:'hip',porch:.11,offset:.28,bays:[.49,.82],shutters:'#c3b59d',facing:[1,0]}],
 ];
 
+const SHOAL_AREA_SURVEY=[
+ ['2201 Leon Street',{wall:'#bca990',trim:'#dfdfdc',door:'#555b5e',roof:'front',finish:'masonry',porch:.10,offset:.36,bays:[.17,.57,.77],sashCols:3,facing:[-1,0]}],
+ ['2218 Leon Street',{wall:'#a4a394',trim:'#e6e2d7',door:'#545345',roof:'side',stories:2,porch:.43,posts:4,flatPorch:true,offset:.49,bays:[.24,.52,.76],balustrade:true,rail:'#e1e0d5',facing:[1,0]}],
+ ['The Asscastle',{wall:'#c6c5b8',trim:'#edeae2',door:'#6c6759',roof:'clipped-side',finish:'flat',porch:.42,posts:4,flatPorch:true,offset:.51,bays:[.19,.83],shedDormer:true,facing:[-1,0]}],
+ ['2307 Shoal Creek Boulevard',{wall:'#8b847b',trim:'#b6b0a2',door:'#6d6658',roof:'side',porch:.09,offset:.54,bays:[.19,.84],sashCols:3,facing:[-.62,-.78]}],
+ ['2311 Shoal Creek Boulevard',{wall:'#b6aa8b',trim:'#cbc2a7',door:'#626656',roof:'hip',stories:2,finish:'masonry',porch:.12,offset:.45,bays:[.21,.68,.86],sashCols:3,carport:true,facing:[-.83,-.55]}],
+ ['2837 Shoal Crest Avenue',{wall:'#b8ae98',trim:'#dbd7c7',door:'#6d5344',roof:'side',finish:'masonry',porch:.30,entryGable:true,offset:.51,bays:[.21,.81],facing:[-1,0]}],
+ ['2840 Shoal Crest Avenue',{wall:'#7c7974',trim:'#c8beb3',door:'#773b38',roof:'side',stories:2,porch:.34,posts:3,flatPorch:true,offset:.50,bays:[.24,.47,.75],facing:[1,0]}],
+ ['2843 Shoal Crest Avenue',{wall:'#a2a49a',trim:'#e1dfd1',door:'#736853',roof:'front',porch:.46,posts:2,entryGable:true,offset:.73,bays:[.19,.38],facing:[-1,0]}],
+ ['2844 Shoal Crest Avenue',{wall:'#d3d6cb',trim:'#e6e6da',door:'#606759',roof:'front',porch:.28,posts:2,flatPorch:true,offset:.68,bays:[.24,.82],shutters:'#777e6c',facing:[1,0]}],
+ ['2845 Shoal Crest Avenue',{wall:'#d8d6c8',trim:'#e7e4d5',door:'#3c4d4a',roof:'side',finish:'flat',porch:.15,entryGable:true,offset:.37,bays:[.17,.68,.82],shutters:'#72756b',facing:[-1,0]}],
+ ['2827 San Gabriel Street',{wall:'#deded3',trim:'#eae9de',door:'#6f766b',roof:'front',porch:.27,offset:.47,bays:[.18,.72,.84],fence:'#454948',facing:[-1,0]}],
+ ['2838 San Gabriel Street',{wall:'#d2d2c8',trim:'#e3e1d7',door:'#62685f',roof:'side',stories:2,porch:.28,posts:2,flatPorch:true,offset:.49,bays:[.19,.74],sashCols:3,facing:[1,0]}],
+ ['2842 San Gabriel Street',{wall:'#c6b78f',trim:'#dcd5be',door:'#4c554a',roof:'side',finish:'brick',porch:.22,offset:.50,bays:[.22,.78],shutters:'#4a7077',entryGable:true,arch:true,facing:[1,0]}],
+ ['2826 Pearl Street',{wall:'#d5d6cb',trim:'#e5e2d4',door:'#633f36',roof:'side',porch:.54,posts:2,entryGable:true,offset:.52,bays:[.23,.77],facing:[1,0]}],
+];
+
 const NORTH_SURVEY_HOMES=[
  ['804 West 28½ Street',{wall:'#cfc49e',trim:'#e4ddc8',door:'#686f66',roof:'side',porch:.34,posts:2,offset:.75,porchOffset:.75,flatPorch:true,bays:[.16,.39],chimney:true,facing:[0,1]}],
  ['805 West 28½ Street',{wall:'#a6a4a0',trim:'#dddad4',door:'#49433e',roof:'front',porch:.60,posts:2,offset:.59,porchOffset:.28,entryGable:true,bays:[.16,.74,.88],sashCols:3,paintedSteps:'#8a5846',facing:[0,-1]}],
@@ -907,6 +924,8 @@ const NORTH_SURVEY_HOMES=[
 ];
 
 const SP=[
+ {k:'caswellClubhouse',re:/^Caswell Tennis Center$/},
+ {k:'caswellCanopy',re:/^Caswell Tennis Center Canopy$/},
  {k:'rio2826Main',re:/^2826 Rio Grande Street$/,sign:{t:'2826 RIO GRANDE',c:'#e9e4d8'}},
  {k:'rio2826Rear',re:/^2826 Rio Grande Garage Apartment$/},
  {k:'rio2809',re:/^2809 Rio Grande Street Apartments$/,sign:{t:'2809 RIO GRANDE',c:'#eee4d3'}},
@@ -923,7 +942,7 @@ const SP=[
  {k:'sanAntonio2008',re:/^2008 San Antonio Street$/,sign:{t:'2008',c:'#e4e8d8'}},
  {k:'lowerDragRetail',re:/^(Möge Tee|K-Bop|2004 Guadalupe Street)$/},
  {k:'west23Congregational',re:/^Congregational Church of Austin$/},
- ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES,...ROBBINS_DAVID_SURVEY,...NORTH_SURVEY_HOMES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
+ ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES,...ROBBINS_DAVID_SURVEY,...SHOAL_AREA_SURVEY,...NORTH_SURVEY_HOMES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
   residence:{...facade,facing:facade.facing??[0,Number(name.split(' ')[0])%2?-1:1]}})),
  {k:'cranfillHouse',re:/^Cranfill House$/},
  {k:'cliff1911',re:/^1911 Cliff Street$/},
@@ -3011,14 +3030,16 @@ function surveyedRoof(G,ring,front,eave,top,type,color,gableColor=color){
                                (x-front.ax)*front.nx+(z-front.az)*front.nz]);
  const u=local.map(p=>p[0]),d=local.map(p=>p[1]);
  const u0=Math.min(...u),u1=Math.max(...u),d0=Math.min(...d),d1=Math.max(...d),rise=top-eave;
- const useDepth=type==='side'||type==='gambrel';
+ const useDepth=type==='side'||type==='gambrel'||type==='clipped-side';
  const [low,high]=useDepth?[d0,d1]:[u0,u1];
  const slope=2*rise/Math.max(1,high-low),ax=useDepth?1:0;
  const from=(i,k,b)=>[i===0?k:0,i===1?k:0,b];
  const planes=[from(ax,slope,-low*slope),from(ax,-slope,high*slope)];
- if(type==='hip'||type==='clipped'){
-  const k=(type==='clipped'?4.2:2)*rise/Math.max(1,Math.min(u1-u0,d1-d0));
-  planes.push(from(1,k,-d0*k),from(1,-k,d1*k));
+ const clippedEnds=type==='clipped'||type==='clipped-side';
+ if(type==='hip'||clippedEnds){
+  const k=(clippedEnds?4.2:2)*rise/Math.max(1,Math.min(u1-u0,d1-d0));
+  const [a,b]=useDepth?[u0,u1]:[d0,d1];
+  planes.push(from(1-ax,k,-a*k),from(1-ax,-k,b*k));
  }
  if(type==='gambrel'){
   const k=slope*.48;
@@ -7852,7 +7873,55 @@ function upperRioFlats(b,s){
  return true;
 }
 
+function caswellTennisClubhouse(b,canopy){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const east=edges.find(e=>e.nx>.9&&e.L>4),south=edges.find(e=>e.nz>.9&&e.L>4);
+ if(!east||!south)return false;
+ const wall='#bfa87f',steel='#3d595d',trim='#c7c6b5',glass='#526165';
+ const roof=b.roof,grade=b.mid;
+ if(canopy){
+  const underside=roof-.55;
+  fillUp(G,[b.poly],roof,CO('#91958b'));
+  for(const e of edges){
+   midrisePart(G,e,e.L/2,underside,.02,e.L,.55,.12,steel);
+   for(const t of [.09,.91]){
+    const u=t*e.L,[x,,z]=PT(e,u,0,.05),y=Y(x,z);
+    midrisePart(G,e,u,y,.03,.12,underside-y,.14,steel);
+   }
+  }
+  for(let u=.26;u<east.L;u+=.27)
+   midrisePart(G,east,u,roof-.045,-south.L/2,.056,.073,south.L,trim);
+  return true;
+ }
+ const floor=roof-2.97,top=roof-.35,west=edges.find(e=>e.nx<-.9&&e.L>8);
+ for(const e of edges){
+  const lower=yMinAlong(e)-.16;
+  strip(G,e,lower,floor,1,'wedgewoodBrick',wall,0,()=>0,0);
+  midrisePart(G,e,e.L/2,floor-.18,.08,e.L,.18,.21,trim);
+  midrisePart(G,e,e.L/2,top,.08,e.L+.32,.35,.24,steel);
+  const bays=Math.max(2,Math.round(e.L/2.77));
+  for(let i=0;i<bays;i++){
+   const u=(i+.5)*e.L/bays;
+   midrisePart(G,e,u,floor,.025,.12,top-floor,.15,steel);
+  }
+  if(e!==west)strip(G,e,floor,top,1,'wedgewoodBrick',wall,0,()=>0,0);
+ }
+ fillUp(G,[b.poly],roof,CO('#bbbcb0'));
+ historicSash(G,east,east.L*.52,grade-.47,.07,Math.min(5.9,east.L*.54),2.10,5,2,steel,glass);
+ historicSash(G,south,south.L*.52,grade-.37,.07,Math.min(3.7,south.L*.61),1.68,3,2,steel,glass);
+ if(west){
+  const length=west.L*.87,depth=1.42;
+  midrisePart(G,west,west.L/2,floor-.23,depth/2,length,.21,depth,trim);
+  midriseRail(G,west,(west.L-length)/2,(west.L+length)/2,floor,depth-.10,steel);
+  for(const v of [.20,.50,.80])
+   midrisePart(G,west,west.L*v,floor,depth-.10,.14,top-floor,.14,steel);
+  midrisePart(G,west,west.L/2,top,depth/2,length,.25,depth,steel);
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='caswellClubhouse'||s.k==='caswellCanopy')return caswellTennisClubhouse(b,s.k==='caswellCanopy');
  if(s.k==='rio2826Main'||s.k==='rio2826Rear')return rioGrandeCorner2826(b,s);
  if(s.k==='rio2809'||s.k==='elmsNueces')return upperRioFlats(b,s);
  if(s.k==='pearl2509'||s.k==='stCharlesLeon')return pearlAndLeonLowRise(b,s);
