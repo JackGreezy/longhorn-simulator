@@ -883,6 +883,19 @@ const LONGVIEW_SURVEY_FRONTAGES=[
  ['Patterson House',{wall:'#deded2',trim:'#e5e3d2',door:'#62645b',roof:'gambrel',stories:2,porch:.53,posts:3,bays:[.23,.73],offset:.52,flatPorch:true,shutters:'#465354',fence:'#637773',facing:[1,0]}],
 ];
 
+const ROBBINS_DAVID_SURVEY=[
+ ['1900 Robbins Place',{wall:'#d2c6aa',trim:'#e6ddc8',door:'#54544a',roof:'front',porch:.32,posts:2,entryGable:true,offset:.41,bays:[.18,.75],facing:[1,0]}],
+ ['1902 Robbins Place',{wall:'#c4bca8',trim:'#e1dece',door:'#656c69',roof:'front',porch:.12,offset:.59,bays:[.30,.82],facing:[1,0]}],
+ ['1907 Robbins Place',{wall:'#c4ad85',trim:'#dfdacf',door:'#71746a',roof:'cap',stories:2,finish:'masonry',offset:.21,bays:[.17,.73],balconyEnd:true,facing:[-1,0]}],
+ ['1913 Robbins Place',{wall:'#a97b64',trim:'#e0ded4',door:'#654139',roof:'front',gableColor:'#dedcd0',finish:'brick',porch:.28,offset:.21,bays:[.47,.59],arch:true,porchArch:.82,facing:[-1,0]}],
+ ['1918 Robbins Place',{wall:'#bcb5a0',trim:'#d0cbb9',door:'#6d6a58',roof:'hip',stories:2,porch:.36,posts:3,flatPorch:true,offset:.54,bays:[.22,.76],facing:[1,0]}],
+ ['1905 David Street',{wall:'#acaa93',trim:'#dedac9',door:'#803f32',roof:'front',porch:.54,posts:2,entryGable:true,offset:.70,bays:[.22,.36],balustrade:true,facing:[-1,0]}],
+ ['1913 David Street',{wall:'#b9b8ad',trim:'#dedbd1',door:'#777d6a',roof:'hip',porch:.39,posts:2,flatPorch:true,offset:.24,bays:[.57,.82],facing:[-1,0]}],
+ ['1909 Cliff Street Bungalow',{wall:'#ccc7b5',trim:'#e1dfd4',door:'#6d726b',roof:'hip',porch:.67,posts:3,flatPorch:true,piers:'#978b79',offset:.48,bays:[.18,.77,.89],facing:[-1,0]}],
+ ['2304 Longview Street',{wall:'#ded3b5',trim:'#b1ae97',door:'#414e42',roof:'hip',finish:'masonry',porch:.13,offset:.41,bays:[.17,.65,.87],sashCols:3,facing:[1,0]}],
+ ['2310 Longview Street',{wall:'#a8a99e',trim:'#c6bea9',door:'#626352',roof:'hip',porch:.11,offset:.28,bays:[.49,.82],shutters:'#c3b59d',facing:[1,0]}],
+];
+
 const NORTH_SURVEY_HOMES=[
  ['804 West 28½ Street',{wall:'#cfc49e',trim:'#e4ddc8',door:'#686f66',roof:'side',porch:.34,posts:2,offset:.75,porchOffset:.75,flatPorch:true,bays:[.16,.39],chimney:true,facing:[0,1]}],
  ['805 West 28½ Street',{wall:'#a6a4a0',trim:'#dddad4',door:'#49433e',roof:'front',porch:.60,posts:2,offset:.59,porchOffset:.28,entryGable:true,bays:[.16,.74,.88],sashCols:3,paintedSteps:'#8a5846',facing:[0,-1]}],
@@ -910,7 +923,7 @@ const SP=[
  {k:'sanAntonio2008',re:/^2008 San Antonio Street$/,sign:{t:'2008',c:'#e4e8d8'}},
  {k:'lowerDragRetail',re:/^(Möge Tee|K-Bop|2004 Guadalupe Street)$/},
  {k:'west23Congregational',re:/^Congregational Church of Austin$/},
- ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES,...NORTH_SURVEY_HOMES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
+ ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES,...ROBBINS_DAVID_SURVEY,...NORTH_SURVEY_HOMES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
   residence:{...facade,facing:facade.facing??[0,Number(name.split(' ')[0])%2?-1:1]}})),
  {k:'cranfillHouse',re:/^Cranfill House$/},
  {k:'cliff1911',re:/^1911 Cliff Street$/},
@@ -2993,7 +3006,7 @@ function historicRoof(G,e,left,right,front,back,eave,ridge,hip,colors){
  }
 }
 
-function surveyedRoof(G,ring,front,eave,top,type,color){
+function surveyedRoof(G,ring,front,eave,top,type,color,gableColor=color){
  const local=ring.map(([x,z])=>[(x-front.ax)*front.ux+(z-front.az)*front.uz,
                                (x-front.ax)*front.nx+(z-front.az)*front.nz]);
  const u=local.map(p=>p[0]),d=local.map(p=>p[1]);
@@ -3041,7 +3054,7 @@ function surveyedRoof(G,ring,front,eave,top,type,color){
    const at=t=>a.map((x,j)=>lerp(x,b[j],t));
    const p=at(i/12),q=at((i+1)/12);
    const y=edgeHeight(p),z=edgeHeight(q);
-   if(y>eave+.014||z>eave+.014)qf(G,pos(p,eave-.055),pos(q,eave-.055),pos(q,z),pos(p,y),normal,CO(color));
+   if(y>eave+.014||z>eave+.014)qf(G,pos(p,eave-.055),pos(q,eave-.055),pos(q,z),pos(p,y),normal,CO(e.nx*front.nx+e.nz*front.nz>.84?gableColor:color));
   }
  }
 }
@@ -3150,7 +3163,7 @@ function surveyedFrontage(b,s){
  const [cx,,cz]=PT(front,front.L*.50,0,.65),grade=Y(cx,cz);
  const deck=grade+(s.porch??.06),stories=s.stories??1;
  const crest=Math.max(b.roof,deck+stories*2.53+1.19);
- const eave=s.roof==='flat'?crest:s.apartments?Math.min(crest,grade+9.98):Math.min(crest-.64,deck+2.73*stories+(s.dormers?1.15:.09));
+ const eave=s.roof==='flat'?crest:s.roof==='cap'?crest-.76:s.apartments?Math.min(crest,grade+9.98):Math.min(crest-.64,deck+2.73*stories+(s.dormers?1.15:.09));
  const roofColor=b.roofColor||'#565452';
  const glass='#596763';
  const texture=s.texture||(s.finish==='brick'?'kirbyBrick':s.finish==='masonry'?'wedgewoodBrick':s.finish==='shingles'?'saladoShingles':s.finish==='flat'?'flat':'saladoLaps');
@@ -3208,7 +3221,7 @@ function surveyedFrontage(b,s){
   return true;
  }
  if(s.roof==='flat')fillUp(G,[b.poly,...b.holes],crest,CO(roofColor));
- else surveyedRoof(G,b.poly,front,eave,crest,s.roof,roofColor);
+ else surveyedRoof(G,b.poly,front,eave,crest,s.roof==='cap'?'hip':s.roof,roofColor,s.gableColor);
  if(s.remodeledPorch){
   remodeled1113Porch(G,front,deck,eave,crest,s.wall,s.trim,roofColor);
   return true;
@@ -3221,10 +3234,23 @@ function surveyedFrontage(b,s){
   for(const v of [-1,1])part(center+v*(width*.5-.17),base,3.95,.16,2.67,.16,s.trim);
  }
  const porchWidth=Math.min(L-.17,Math.max(s.flatPorch?L*.91:L*.59,2.58)),d=s.posts?1.42:.72;
- part(u,grade-.13,d*.31,porchWidth,.17+(s.porch??.18),d*1.37,'#a79d8e');
- for(let i=0;i<(s.porch>.53?4:2);i++){
-  const steps=s.porch>.53?4:2,y=grade-.069,h=Math.max(.09,s.porch/steps*(steps-i));
+ const porchRise=s.porch??.18,steps=porchRise>.53?4:2;
+ part(u,grade-.13,d*.31,porchWidth,.17+porchRise,d*1.37,'#a79d8e');
+ for(let i=0;i<steps;i++){
+  const y=grade-.069,h=Math.max(.09,porchRise/steps*(steps-i));
   part(u,y,d+.19+i*.261,Math.min(1.94,porchWidth*.65),h,.39,s.paintedSteps||'#a59a8a');
+ }
+ if(s.balconyEnd){
+  const edge=edges.find(e=>e.L>5&&e.nz<-.88);
+  if(edge){
+   const width=Math.min(edge.L-.35,5.8),mid=edge.L/2,depth=1.24;
+   const beam=(v,y,d,w,h,color)=>midrisePart(G,edge,v,y,d,w,h,.16,color);
+   for(const y of [deck,deck+2.71,eave-.17])
+    midrisePart(G,edge,mid,y,depth/2,width,.17,depth,'#bdb8a6');
+   for(const v of [mid-width/2+.16,mid,mid+width/2-.16])
+    beam(v,deck,depth-.09,.16,eave-deck,'#dfdacf');
+   midriseRail(G,edge,mid-width/2+.10,mid+width/2-.10,deck+2.71,depth-.13,'#d7d3c3');
+  }
  }
  if(s.arch){
   const h=Math.min(deck+2.74,eave-.07),r=.67,y=h-r,V=[front.nx,0,front.nz];
@@ -3234,6 +3260,16 @@ function surveyedFrontage(b,s){
    const a=j*Math.PI/16,b=(j+1)*Math.PI/16,p=(a,r)=>PT(front,u+Math.cos(a)*r,y+Math.sin(a)*r,.154);
    tf(G,PT(front,u,y,.166),p(a,r-.093),p(b,r-.093),V,CO(s.door));
    qf(G,p(a,r-.08),p(b,r-.08),p(b,r+.044),p(a,r+.044),V,CO(s.trim));
+  }
+  if(s.porchArch){
+   const v=L*s.porchArch,size=Math.min(.92,L*.14),spring=h-size,shadow='#464038';
+   const p=(angle,r,depth)=>PT(front,v+Math.cos(angle)*r,spring+Math.sin(angle)*r,depth);
+   part(v,deck,.08,2*size,spring-deck,.15,shadow);
+   for(let j=0;j<16;j++){
+    const a=j*Math.PI/16,b=(j+1)*Math.PI/16;
+    tf(G,PT(front,v,spring,.16),p(a,size,.16),p(b,size,.16),V,CO(shadow));
+    qf(G,p(a,size,.18),p(b,size,.18),p(b,size+.12,.18),p(a,size+.12,.18),V,CO(s.wall));
+   }
   }
  }else{
   const h=Math.min(2.21,eave-deck-.20);
