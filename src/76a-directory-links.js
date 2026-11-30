@@ -158,6 +158,7 @@ const DIR_OFFICIAL={
   '2207 leon condominiums':['https://uptownrealtyaustin.com/communities/2207_leon/','2207 Leon Street'],
   'georgian condominiums':['https://uptownrealtyaustin.com/communities/georgian/','715 West 22½ Street'],
   'neill-cochran house museum':['https://www.nchmuseum.org/visit/','2310 San Gabriel Street'],
+  'lamar senior activity center':['https://www.austintexas.gov/parks/locations/lamar-senior-activity-center','2874 Shoal Crest Avenue'],
   'caswell tennis center':['https://www.caswelltennisatx.com/','2312 Shoal Creek Boulevard'],
   'caven lacrosse and sports center at clark field':['https://www.utrecsports.org/facilities/facility/caven-lacrosse-and-sports-center-at-clark-field','1910 San Jacinto Blvd'],
 };

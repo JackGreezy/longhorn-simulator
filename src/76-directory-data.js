@@ -121,6 +121,7 @@ A('rec','Lee and Joe Jamail Texas Swimming Center','TSC','','Competition pool fo
 A('rec','Texas Rec Sports (programs and intramurals)',null,'','Intramurals, sport clubs, group fitness and outdoor trips. Sign up on the official site.','https://www.utrecsports.org/',{t:'intramural club sports fitness'});
 /* ---- Sports venues ---- */
 A('sports','Caven Lacrosse and Sports Center at Clark Field','xz','South of Jester Circle','UT RecSports facility with a synthetic multi-use field, a 444-yard jogging loop and a THRIVE 450 outdoor gym by Waller Creek.','',{xz:[463.5,533.5],t:'running track lacrosse jogging'});
+A('rec','Lamar Senior Activity Center','Lamar Senior Activity Center','2874 Shoal Crest Avenue','Austin Parks and Recreation center offering fitness classes, workshops and social programs for adults 50 and older. Access the parking lot from Shoal Crest Avenue.','https://www.austintexas.gov/parks/locations/lamar-senior-activity-center');
 A('sports','Caswell Tennis Center','xz','2312 Shoal Creek Boulevard','City tennis center with eight lighted courts, a practice wall and a pro shop.','https://www.caswelltennisatx.com/',{xz:[-1197.7,-188.1],t:'tennis courts rec'});
 A('sports','Darrell K Royal–Texas Memorial Stadium','DKR','','Football stadium. Tickets and gameday info are on the athletics site.','https://texassports.com/',{t:'football stadium dkr'});
 A('sports','Moody Center','MOODY','','Arena for basketball and concerts. Tickets through the official site.','https://moodycenteratx.com/',{t:'basketball arena concerts'});

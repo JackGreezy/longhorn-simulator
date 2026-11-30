@@ -925,6 +925,7 @@ const NORTH_SURVEY_HOMES=[
 ];
 
 const SP=[
+ {k:'lamarSeniorActivityCenter',re:/^Lamar Senior Activity Center$/,sign:{t:'LAMAR SENIOR ACTIVITY CENTER',c:'#e0d9c9'}},
  {k:'palladian',re:/^Palladian Condominiums$/},
  {k:'west22Half905',re:/^905 West 22½ Street Apartments$/},
  {k:'leon2220',re:/^2220 Leon Street Apartments$/},
@@ -8284,7 +8285,94 @@ function surveyedLowRiseApartments(b,s){
  return true;
 }
 
+function lamarSeniorActivityCenter(b,s){
+ const G=gOf(GA,b.cx,b.cz);
+ const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=edges.find(e=>e.nx>.92&&e.L>24);
+ if(!front)return false;
+ const roof=b.roof,eave=roof-3.72,stone='#d6cbb5',timber='#443f3a',trim='#67615a';
+ const entry=edges.find(e=>e.nx>.47&&e.nz>.45&&e.L>9&&e.mz>-1242&&e.mz<-1239)||front;
+ const entrance=entry.L/2;
+ const [ex,,ez]=PT(entry,entrance,0,2.4),entryGrade=Y(ex,ez);
+ for(const e of edges){
+  const bottom=yMinAlong(e)-.26,exposed=e.nx>.85||e.nx<-.88;
+  strip(G,e,bottom,eave,2,'dosRiosStone',stone,0,()=>0,0);
+  midrisePart(G,e,e.L/2,eave-.18,.12,e.L+.20,.17,.30,'#65615c');
+  if(!exposed||e.L<6.8)continue;
+  const bays=Math.max(1,Math.round(e.L/4.85)),w=e.L/bays;
+  for(let i=0;i<bays;i++){
+   const u=(i+.5)*w;
+   if(e===entry&&Math.abs(u-entrance)<3.3)continue;
+   const [x,,z]=PT(e,u,0,.3),y=Math.min(Y(x,z)+1.02,eave-1.56);
+   if(y>bottom+.22)historicSash(G,e,u,y,.11,Math.min(1.6,w*.59),1.27,2,1,trim,'#4e5654');
+  }
+ }
+ surveyedRoof(G,b.poly,front,eave,roof,'side','#716e6b');
+ const e=entry,u=entrance,canopyY=entryGrade+2.77;
+ const part=(a,y,d,w,h,dep,c)=>midrisePart(G,e,u+a,y,d,w,h,dep,c);
+ part(0,entryGrade+.06,.12,3.56,2.46,.19,'#343532');
+ historicSash(G,e,u,entryGrade+.12,.246,2.97,2.05,3,1,'#514b42','#495451');
+ part(0,entryGrade+2.31,.23,3.45,.20,.20,timber);
+ for(const a of [-2.11,2.11]){
+  const [x,,z]=PT(e,u+a,0,2.63),bottom=Y(x,z);
+  part(a,bottom,2.63,.20,canopyY-bottom,.21,timber);
+  part(a,canopyY-.17,1.34,.22,.25,2.91,timber);
+ }
+ part(0,canopyY-.13,2.63,4.68,.23,.27,timber);
+ for(let i=-7;i<=7;i++)part(i*.31,canopyY+.09,1.38,.09,.13,2.98,timber);
+ part(0,canopyY+.20,1.43,4.79,.11,2.95,'#605d56');
+ const side=e.uz<0?1:-1;
+ for(const a of [-3.28,3.3]){
+  const [x,,z]=PT(e,u+a,0,2.08),y=Y(x,z);
+  part(a,y,2.0,1.82,.23,1.26,'#c2b69f');
+  part(a,y+.21,2.0,1.53,.029,.99,'#676958');
+ }
+ const [bx,,bz]=PT(e,u+side*3.23,0,3.23),by=Y(bx,bz),steel='#34434a';
+ part(side*3.23,by+.40,3.23,1.74,.08,.42,steel);
+ for(let i=-6;i<=6;i++)part(side*3.23+i*.13,by+.45,3.01,.085,.49,.045,steel);
+ for(const a of [side*3.23-.69,side*3.23+.69])part(a,by,3.23,.072,.43,.45,steel);
+ const marker={ax:-850.5,az:-1266.8,ux:1,uz:0,nx:0,nz:1,L:4.1,mx:-848.45,mz:-1266.8};
+ const my=Y(marker.mx,marker.mz);
+ midrisePart(G,marker,2.05,my+.53,0,4.1,1.03,.17,'#3d4139');
+ for(const a of [.73,3.37])midrisePart(G,marker,a,my-.22,0,.12,1.54,.18,'#484940');
+ s._sign=sign(marker,2.05,my+1.11,.22,s.sign.i,s.sign.c,.096);
+
+ // Trace both paved areas from the city's aerial without flattening the sloped site.
+ const lots=[
+  [[-866.3,-1258.8],[-858.8,-1263.4],[-847.0,-1261.7],[-843.9,-1253.7],[-846.1,-1240.5],[-850.6,-1222.1],[-856.4,-1201.6],[-862.6,-1174.6],[-875.5,-1171.8],[-889.0,-1177.5],[-885.8,-1190.0],[-879.5,-1207.4],[-875.2,-1228.3],[-869.4,-1240.2]],
+  [[-867.1,-1287.5],[-866.0,-1293.4],[-861.4,-1297.6],[-854.9,-1297.9],[-846.5,-1291.4],[-822.4,-1284.4],[-818.6,-1279.7],[-821.8,-1270.3],[-826.6,-1266.9],[-862.5,-1282.3]],
+ ];
+ const asphalt=CO('#777672'),paint=CO('#c0bdb0');
+ const at=(x,z,raise)=>[x,Y(x,z)+raise,z];
+ for(const ring of lots){
+  const xx=ring.map(p=>p[0]),zz=ring.map(p=>p[1]);
+  for(let x=Math.floor(Math.min(...xx));x<Math.ceil(Math.max(...xx));x++)
+   for(let z=Math.floor(Math.min(...zz));z<Math.ceil(Math.max(...zz));z++){
+    if(insideP(ring,x+.5,z+.5))
+     qf(G,at(x,z,.05),at(x,z+1,.05),at(x+1,z+1,.05),at(x+1,z,.05),UP,asphalt);
+   }
+ }
+ // Rows run along the building and the opposite edge of the lot.
+ for(const [ax,az,bx,bz,count,depth] of [
+  [-870.8,-1238.7,-885.1,-1186.1,16,5.0],[-853.4,-1255.4,-865.1,-1201.0,17,-4.8],
+  [-864.8,-1284.4,-829.1,-1268.9,14,-4.7],[-856.9,-1296.4,-823.7,-1281.7,12,4.7],
+ ]){
+  const length=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/length,uz=(bz-az)/length;
+  for(let i=0;i<=count;i++){
+   const t=i/count,x=lerp(ax,bx,t),z=lerp(az,bz,t),dx=uz*depth,dz=-ux*depth;
+   for(let j=0;j<5;j++){
+    const a=j/5,c=(j+1)/5;
+    if(!lots.some(r=>insideP(r,x+dx*(a+c)/2,z+dz*(a+c)/2)))continue;
+    qf(G,at(x+dx*a,z+dz*a,.073),at(x+dx*c,z+dz*c,.073),
+     at(x+dx*c+ux*.09,z+dz*c+uz*.09,.073),at(x+dx*a+ux*.09,z+dz*a+uz*.09,.073),UP,paint);
+   }
+  }
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='lamarSeniorActivityCenter')return lamarSeniorActivityCenter(b,s);
  if(s.k==='palladian'||s.k==='west22Half905'||s.k==='leon2220')return surveyedLowRiseApartments(b,s);
  if(s.k==="phiKappaPsiCourtDeck")return phiKappaPsiCourtDeck(b);
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
