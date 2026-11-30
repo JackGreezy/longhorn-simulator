@@ -959,6 +959,9 @@ const SP=[
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
+ {k:'escalaNorth',re:/^Escala at San Gabriel North and East Wings$/},
+ {k:'escalaSouth',re:/^Escala at San Gabriel South Wing$/},
+ {k:'escalaPoolHouse',re:/^Escala Pool House$/},
  {k:'kappaSigmaLodge',re:/^Kappa Sigma Lodge$/,sign:{t:'ΚΣ',c:'#3a3027'}},
  {k:'sigmaChiDormitory',re:/^Sigma Chi Dormitory$/},
  {k:'sigmaChiHouse',re:/^Sigma Chi$/,sign:{t:'ΣΧ',c:'#39362e'}},
@@ -8129,6 +8132,87 @@ function neillCochranMuseum(b){
  return true;
 }
 
+function escalaAtSanGabriel(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const aux=s.k==='escalaPoolHouse',south=s.k==='escalaSouth';
+ const base=aux?39.04:south?39.78:38.37,eave=aux?41.17:b.roof-2.35;
+ const wall='#d0ad68',trim='#82775e',wood='#665d4d',glass='#526261';
+ const longest=edges.slice().sort((a,c)=>c.L-a.L)[0];
+ const courtFacing=e=>south?e.nz<-.88:e.nz>.88&&e.mz<-594||e.nx<-.88&&e.mz>-592;
+ for(const e of edges){
+  const grade=yMinAlong(e)-.16;
+  if(grade<base-.24)strip(G,e,grade,base,1,'dosRiosStone','#b8ab8b',41,()=>0,0);
+  strip(G,e,base,eave,aux?1:2,'saladoLaps',wall,0,()=>0,0);
+  midrisePart(G,e,.04,base,.035,.12,eave-base,.13,wood);
+  midrisePart(G,e,e.L/2,eave-.16,.04,e.L+.14,.20,.23,wood);
+  if(aux||e.L<2.2)continue;
+  const gallery=e.L>5&&(courtFacing(e)||south&&e.nz>.88);
+  const bays=Math.max(1,Math.round(e.L/3.05)),step=e.L/bays;
+  for(let level=0;level<2;level++){
+   const floor=base+level*2.74;
+   for(let j=0;j<bays;j++){
+    const u=step*(j+.5);
+    historicSash(G,e,u,floor+.48,.067,Math.min(.94,step*.55),1.63,1,2,'#e0dcca',glass);
+    if(gallery&&step>2.2&&j%2===0){
+     midrisePart(G,e,u+step*.28,floor+.01,.085,.73,2.11,.09,'#9d7540');
+     midrisePart(G,e,u+step*.28,floor+.38,.138,.43,1.16,.05,glass);
+    }
+   }
+  }
+  if(!gallery)continue;
+  const upper=base+2.74;
+  midrisePart(G,e,e.L/2,upper-.19,.61,e.L,.20,1.24,trim);
+  midriseRail(G,e,.11,e.L-.11,upper,1.19,wood);
+  if(e.L<8.3)continue;
+  const at=e.L*.40,length=Math.min(4.75,e.L*.54),depth=1.83;
+  const foot=PT(e,at-length/2,0,depth);
+  const low=Math.min(upper-2.10,Y(foot[0],foot[2])+.06);
+  for(let j=0;j<15;j++){
+   const u=at+length*((j+.5)/15-.5),y=lerp(low,upper,(j+1)/15);
+   midrisePart(G,e,u,y-.11,depth,length/15+.023,.115,.96,wood);
+   for(const side of [depth-.45,depth+.45]){
+    midrisePart(G,e,u,y+.93,side,length/15+.025,.058,.058,trim);
+    if(j%4===0)midrisePart(G,e,u,y,side,.048,.99,.049,wood);
+   }
+  }
+  midrisePart(G,e,at+length/2,upper-.18,1.42,.78,.18,1.68,trim);
+ }
+ if(aux){
+  surveyedRoof(G,b.poly,longest,eave,b.roof,'hip','#655e55');
+  const door=edges.find(e=>e.nz<-.48&&e.nx>.40)||longest;
+  midrisePart(G,door,door.L*.48,base,.054,.87,1.99,.09,'#8a6e44');
+  midrisePart(G,door,door.L*.83,base+.70,.055,.60,.91,.08,glass);
+  return true;
+ }
+ if(south)surveyedRoof(G,b.poly,longest,eave,b.roof,'side',b.roofColor);
+ else{
+  // Split the connected footprint at the roof break shown in the aerial.
+  const divide=-593.75;
+  for(const direction of [-1,1]){
+   const ring=[];
+   for(let i=0;i<b.poly.length;i++){
+    const a=b.poly[i],c=b.poly[(i+1)%b.poly.length];
+    const da=direction*(a[1]-divide),dc=direction*(c[1]-divide);
+    if(da>=0)ring.push(a);
+    if((da<0)!==(dc<0))ring.push([lerp(a[0],c[0],da/(da-dc)),divide]);
+   }
+   const axis=edgesOf(ring,(x,z)=>insideP(ring,x,z)).filter(e=>direction<0?Math.abs(e.nz)>.80:Math.abs(e.nx)>.80)
+    .sort((a,c)=>c.L-a.L)[0];
+   if(axis)surveyedRoof(G,ring,axis,eave,b.roof,'side',b.roofColor);
+  }
+ }
+ if(!south)return true;
+ const pool=[[-817.64,-590.21],[-810.85,-584.08],[-814.51,-580.07],[-821.07,-586.24]];
+ const deck=[[-819.14,-592.01],[-808.36,-582.83],[-809.12,-577.84],[-815.36,-576.24],
+             [-817.0,-580.81],[-819.24,-584.22],[-822.43,-582.14],[-824.13,-584.23],[-823.42,-589.11]];
+ const y=Math.max(...pool.map(p=>Y(...p)))+.16;
+ fillUp(G,[deck,pool],y,CO('#b7a48a'));
+ fillUp(G,[pool],y-.08,CO('#40aabd'));
+ for(const e of edgesOf(pool,(x,z)=>insideP(pool,x,z)))
+  midrisePart(G,e,e.L/2,y-.065,0,e.L+.14,.15,.23,'#dac9a8');
+ return true;
+}
+
 function kappaSigmaLodge(b,s){
  const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const north=edges.filter(e=>e.nz<-.85).sort((a,c)=>c.L-a.L)[0];
@@ -9233,6 +9317,7 @@ function build(b,s){
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
+ if(s.k==='escalaNorth'||s.k==='escalaSouth'||s.k==='escalaPoolHouse')return escalaAtSanGabriel(b,s);
  if(s.k==='kappaSigmaLodge')return kappaSigmaLodge(b,s);
  if(s.k==='sigmaChiDormitory')return sigmaChiDormitory(b);
  if(s.k==='sigmaChiHouse')return sigmaChiHouse(b,s);
