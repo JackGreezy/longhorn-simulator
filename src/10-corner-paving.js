@@ -456,6 +456,44 @@ const westCampusPaving = [
     cars: [[-1046.9,-537.03,1.45],[-1047.1,-533.26,1.45],[-1047.92,-524.66,1.45],
            [-1029.05,-536.78,1.45],[-1029.57,-531.56,1.45],[-1029.82,-526.65,1.45]],
   },
+  // West 28th, concrete drive between the two long covered parking rows.
+  { material: 'driveway',
+    outline: [
+      [-402.65,-864.09], [-395.42,-863.63], [-396.86,-841.42], [-398.10,-822.71],
+      [-397.22,-816.90], [-398.71,-814.79], [-406.49,-815.42], [-406.62,-818.28],
+      [-404.33,-822.80], [-403.66,-836.58]
+    ],
+  },
+  // Rio Grande parking strip beside the east canopy.
+  { material: 'driveway',
+    outline: [
+      [-389.25,-863.37], [-385.08,-862.77], [-384.55,-858.85], [-384.94,-845.66],
+      [-385.85,-831.73], [-387.94,-816.65], [-393.35,-817.60], [-392.40,-824.31],
+      [-391.71,-838.49]
+    ],
+    stalls: [
+      [[-390.22,-852.11],[-385.32,-851.73]], [[-390.50,-847.89],[-385.63,-847.50]],
+      [[-390.81,-843.79],[-385.80,-843.48]], [[-391.14,-839.49],[-386.20,-839.24]],
+      [[-391.45,-835.62],[-386.45,-835.32]], [[-391.76,-831.35],[-386.72,-831.06]],
+      [[-392.08,-827.33],[-387.04,-827.02]]
+    ],
+    cars: [[-388.31,-851.24,1.51],[-388.61,-844.94,1.51],[-389.20,-833.48,1.51]],
+  },
+  // The short off-street parking apron west of 605 West 28th.
+  { material: 'asphalt',
+    outline: [
+      [-405.92,-800.72], [-401.45,-799.91], [-399.81,-795.93], [-399.24,-792.63],
+      [-400.90,-786.09], [-406.99,-786.45], [-409.30,-790.12],
+      [-408.61,-794.22], [-407.65,-797.42]
+    ],
+  },
+  // San Pedro houses, short paved approaches outside the entry walls.
+  { material: 'driveway',
+    outline: [[-591.57,-1030.22],[-586.15,-1029.88],[-586.64,-1023.57],[-592.07,-1023.86]],
+  },
+  { material: 'driveway',
+    outline: [[-598.04,-981.97],[-592.01,-981.59],[-592.28,-976.42],[-598.49,-976.79]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -472,7 +510,9 @@ function westCampusPavedAt(x,z) {
   const sanGabriel = x >= -824 && x <= -793 && z >= -517 && z <= -482;
   const leon = x >= -976 && x <= -918 && z >= -396 && z <= -356;
   const nobHill = x >= -1075 && x <= -1010 && z >= -555 && z <= -509;
-  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill) return false;
+  const west28 = x >= -411 && x <= -383 && z >= -865 && z <= -786;
+  const pedro = x >= -599 && x <= -586 && z >= -1031 && z <= -976;
+  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill && !west28 && !pedro) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }
