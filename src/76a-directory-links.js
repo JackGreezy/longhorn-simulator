@@ -48,10 +48,6 @@ const DIR_PLACE_LINKS={
     "",
     "2826 Rio Grande Street"
   ],
-  "Polkadots Bakery@-457.2,-1045.3": [
-    "https://polkadotscupcakefactory.com/",
-    "2826 Rio Grande Street"
-  ],
   "Via 313 Pizza@-195.5,-1304.6": [
     "",
     "3016 Guadalupe Street"

@@ -883,7 +883,21 @@ const LONGVIEW_SURVEY_FRONTAGES=[
  ['Patterson House',{wall:'#deded2',trim:'#e5e3d2',door:'#62645b',roof:'gambrel',stories:2,porch:.53,posts:3,bays:[.23,.73],offset:.52,flatPorch:true,shutters:'#465354',fence:'#637773',facing:[1,0]}],
 ];
 
+const NORTH_SURVEY_HOMES=[
+ ['804 West 28½ Street',{wall:'#cfc49e',trim:'#e4ddc8',door:'#686f66',roof:'side',porch:.34,posts:2,offset:.75,porchOffset:.75,flatPorch:true,bays:[.16,.39],chimney:true,facing:[0,1]}],
+ ['805 West 28½ Street',{wall:'#a6a4a0',trim:'#dddad4',door:'#49433e',roof:'front',porch:.60,posts:2,offset:.59,porchOffset:.28,entryGable:true,bays:[.16,.74,.88],sashCols:3,paintedSteps:'#8a5846',facing:[0,-1]}],
+ ['807 West 28½ Street',{wall:'#c8b79f',trim:'#d9d6c8',door:'#59504a',roof:'front',finish:'masonry',porch:.52,posts:2,offset:.49,bays:[.20,.78],highGable:true,entryGable:true,facing:[0,-1]}],
+ ['2835 Pearl Street',{wall:'#c1c2bb',trim:'#71919a',door:'#434b41',roof:'front',porch:.30,posts:2,offset:.51,bays:[.18,.77,.90],entryGable:true,facing:[-1,0]}],
+ ['2825 Shoal Crest Avenue',{wall:'#cfcbc1',trim:'#e5dfd4',door:'#784733',roof:'front',finish:'flat',porch:.19,offset:.64,bays:[.22,.84],arch:true,entryGable:true,facing:[-1,0]}],
+ ['2830 Shoal Crest Avenue',{wall:'#929c9a',trim:'#dbd8cf',door:'#83432f',roof:'front',porch:.24,offset:.72,bays:[.19,.40],arch:true,highGable:true,facing:[1,0]}],
+ ['2832 Shoal Crest Avenue',{wall:'#c29a84',trim:'#dfd9c6',door:'#654639',roof:'front',finish:'brick',porch:.56,posts:2,piers:'#a47e69',offset:.57,bays:[.18,.77,.88],entryGable:true,paintedSteps:'#ae8e6b',facing:[1,0]}],
+];
+
 const SP=[
+ {k:'rio2826Main',re:/^2826 Rio Grande Street$/,sign:{t:'2826 RIO GRANDE',c:'#e9e4d8'}},
+ {k:'rio2826Rear',re:/^2826 Rio Grande Garage Apartment$/},
+ {k:'rio2809',re:/^2809 Rio Grande Street Apartments$/,sign:{t:'2809 RIO GRANDE',c:'#eee4d3'}},
+ {k:'elmsNueces',re:/^The Elms Condominiums$/},
  {k:'pearl2509',re:/^2509 Pearl Street Apartments$/,sign:{t:'2509',c:'#eae1d1'}},
  {k:'stCharlesLeon',re:/^St\. Charles Condominiums$/},
  {k:'west26Courtyard',re:/^709 West 26th Street Apartments$/,sign:{t:'709',c:'#e7e0d4'}},
@@ -896,7 +910,7 @@ const SP=[
  {k:'sanAntonio2008',re:/^2008 San Antonio Street$/,sign:{t:'2008',c:'#e4e8d8'}},
  {k:'lowerDragRetail',re:/^(Möge Tee|K-Bop|2004 Guadalupe Street)$/},
  {k:'west23Congregational',re:/^Congregational Church of Austin$/},
- ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
+ ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES,...NORTH_SURVEY_HOMES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
   residence:{...facade,facing:facade.facing??[0,Number(name.split(' ')[0])%2?-1:1]}})),
  {k:'cranfillHouse',re:/^Cranfill House$/},
  {k:'cliff1911',re:/^1911 Cliff Street$/},
@@ -7707,7 +7721,104 @@ function parksAnnexB(b){
  return true;
 }
 
+function rioGrandeCorner2826(b,s){
+ const G=gOf(GA,b.cx,b.cz);
+ const E=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const rear=s.k==='rio2826Rear',grade=b.mid,eave=grade+(rear?5.16:3.89);
+ const wall=rear?'#c2bfb1':'#b8b6a3',trim=rear?'#858981':'#d5d0c3';
+ const blue=rear?'#69544d':'#506f89',stone='#ba9576',dark='#5a5b51';
+ const front=E.filter(e=>(rear?e.nz:e.nx)>.94).sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const part=(e,u,y,d,w,h,thick,c)=>midrisePart(G,e,u,y,d,w,h,thick,c);
+ for(const e of E){
+  strip(G,e,b.base,eave,rear?2:1,'saladoLaps',wall,0,()=>0,0);
+  part(e,e.L/2,eave-.13,.036,e.L,.14,.23,trim);
+  if(e.L<3.4)continue;
+  const n=Math.max(1,Math.round(e.L/3.35));
+  for(let i=0;i<n;i++){
+   const u=(i+.50)*e.L/n;
+   historicSash(G,e,u,grade+(rear?3.10:1.04),.06,Math.min(1.44,e.L/n*.6),1.55,2,2,trim,'#566e71');
+  }
+  if(!rear&&e.nz>.93&&e.L>=6.4){
+   const deck=grade+.25,d=1.24,w=e.L-.23;
+   part(e,e.L/2,deck-.28,.54,w,.32,1.22,stone);
+   qf(G,PT(e,.10,eave-.22,.014),PT(e,e.L-.1,eave-.22,.014),
+    PT(e,e.L-.1,eave-.66,d),PT(e,.10,eave-.66,d),UP,CO(blue));
+   for(const u of [.28,e.L*.35,e.L*.66,e.L-.28])
+    part(e,u,deck,d-.12,.13,eave-deck-.61,.14,trim);
+   midriseRail(G,e,.30,e.L-.31,deck-.06,d-.12,dark);
+  }
+ }
+ surveyedRoof(G,b.poly,front,eave,b.roof,'hip',blue);
+ const L=front.L,u=L*(rear?.50:.44);
+ if(rear){
+  const deck=grade+2.66,w=L-.17;
+  part(front,u,grade+.06,.072,w,2.43,.15,'#dedbd0');
+  part(front,u,deck-.20,.54,w,.22,1.25,'#a19c8e');
+  part(front,u,eave-.18,.50,w+.29,.16,1.34,blue);
+  for(const v of [.15,L*.51,L-.19])part(front,v,deck,1.07,.125,eave-deck-.18,.125,trim);
+  midriseRail(G,front,.17,L-.20,deck-.05,1.13,dark);
+  return true;
+ }
+ const deck=grade+.21,w=Math.min(4.45,L*.57),fascia=eave-.51;
+ part(front,u,deck-.30,.49,w+.4,.33,1.30,stone);
+ for(const x of [u-w/2,u+w/2]){
+  part(front,x,deck,.83,.51,fascia-deck+.72,.48,stone);
+  part(front,x,fascia+.69,.85,.66,.15,.58,'#cab198');
+ }
+ historicRoof(G,front,u-w/2-.17,u+w/2+.17,1.34,-1.88,fascia,fascia+1.24,.03,[blue,'#5e7e96',blue]);
+ part(front,u,deck,.096,1.38,2.62,.15,'#393e3a');
+ historicSash(G,front,u,deck+.31,.169,1.18,2.06,2,2,trim,'#4a5e5c');
+ s._sign=sign(front,u,fascia-.30,.28,s.sign.i,s.sign.c,1.37);
+ return true;
+}
+
+function upperRioFlats(b,s){
+ const G=gOf(GA,b.cx,b.cz),E=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const elms=s.k==='elmsNueces',grade=b.mid,eave=b.roof-(elms?1.40:1.64);
+ const brick=elms?'#bf9e7f':'#c08c74',siding=elms?'#d6d3c5':'#b58f7b',trim=elms?'#b8b8ab':'#a7977e';
+ const front=E.filter(e=>-e.nx>.93&&e.L>3.6).sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const part=(e,u,y,d,w,h,thick,c)=>midrisePart(G,e,u,y,d,w,h,thick,c);
+ for(const e of E){
+  strip(G,e,b.base,grade+2.78,1,'wedgewoodBrick',brick,0,()=>0,0);
+  strip(G,e,grade+2.78,eave,elms?2:1,elms?'saladoLaps':'wedgewoodBrick',siding,0,()=>0,0);
+  part(e,e.L/2,eave-.15,.048,e.L,.16,.20,elms?trim:'#794940');
+  if(e.L<3.4)continue;
+  const bays=Math.max(1,Math.round(e.L/3.05)),w=e.L/bays;
+  for(let j=0;j<(elms?3:2);j++)for(let i=0;i<bays;i++){
+   const u=(i+.5)*w,y=grade+.46+2.85*j;
+   if(y+1.30>eave)continue;
+   historicSash(G,e,u,y,.064,w*.59,1.38,2,2,trim,'#4e6261');
+   if(elms&&j===1&&e.L>6&&i%3===1){
+    part(e,u,y-.20,.54,w*.97,.18,1.11,'#8f8171');
+    midriseRail(G,e,u-w*.47,u+w*.47,y-.22,1.06,'#666960');
+   }
+  }
+ }
+ surveyedRoof(G,b.poly,front,eave,b.roof,elms?'hip':'front',b.roofColor);
+ if(elms){
+  box(G,b.cx+1.26,eave-.29,b.cz-.84,.72,1.88,.64,CO('#bcb8ae'),.085);
+ }else{
+  const u=front.L*.70,deck=grade+2.79,w=Math.min(2.49,front.L*.35);
+  part(front,front.L/2,grade+2.47,.062,front.L,.22,.08,'#d2b59a');
+  part(front,u,deck-.13,.57,w,.17,1.22,'#a98f75');
+  midriseRail(G,front,u-w/2+.04,u+w/2-.04,deck-.08,1.15,'#604f40');
+  for(let i=0;i<13;i++){
+   const y=grade+.15+i*.198,at=u+1.30-i*.102,d=2.53-i*.104;
+   part(front,at,y,d,.77,.14,.20,'#9f8063');
+   for(const shift of [-.41,.41])
+    part(front,at+shift,y,d,.035,.84,.034,'#74634f');
+  }
+  part(front,u+.04,grade+.12,.09,.98,2.05,.13,'#524a40');
+  s._sign=sign(front,front.L*.53,grade+2.40,.29,s.sign.i,s.sign.c,.14);
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='rio2826Main'||s.k==='rio2826Rear')return rioGrandeCorner2826(b,s);
+ if(s.k==='rio2809'||s.k==='elmsNueces')return upperRioFlats(b,s);
  if(s.k==='pearl2509'||s.k==='stCharlesLeon')return pearlAndLeonLowRise(b,s);
  if(s.k==='west26Courtyard')return west26Courtyard(b,s);
  if(s.k==='sanPedro2710')return sanPedro2710(b);
