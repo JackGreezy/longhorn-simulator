@@ -13,7 +13,7 @@ async function loadRooms(force=false){
   roomRequest=(async()=>{
     try{
       if(location.protocol==='file:')throw Error('static');
-      const response=await fetch('/api/campus-sync/rooms',{signal:AbortSignal.timeout(8000)});
+      const response=await fetch(campusEndpoint('rooms'),{signal:AbortSignal.timeout(8000)});
       if(!response.ok)throw Error('offline');
       const data=await response.json();
       if(!data.b||!data.termCode)throw Error('invalid');

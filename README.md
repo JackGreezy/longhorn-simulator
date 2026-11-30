@@ -2,9 +2,13 @@
 
 Walk the Forty Acres in a browser-based 3D campus, then rehearse the route from your next class to a club meeting, practice, or study spot.
 
-[Play Longhorn Simulator](https://longhornsimulator.com/)
+[Play Longhorn Simulator](https://longhornsimulator.com/) · [Play on GitHub Pages](https://jackgreezy.github.io/longhorn-simulator/)
 
 ![Longhorn Simulator and an in-game walk along Guadalupe Street](brand/og.jpg)
+
+## Explore campus
+
+**Wander campus** starts a free walk. Use the map to find buildings and landmarks, or use **Random day** to get a route without importing classes. The game uses the same 3D campus for free exploration and schedule rehearsals, so you can practice recognizing entrances and paths before walking them in Austin.
 
 ## Plan a week
 
@@ -31,6 +35,10 @@ The application uses vanilla JavaScript and Three.js 0.160.0, served locally und
 
 ## Deploy
 
+GitHub Pages builds from `main` with `node prepare-github-pages.mjs`. The mirror packages public campus-sync snapshots at build time. File imports, local schedules, free exploration, and route rehearsals run in the browser. [The primary site](https://longhornsimulator.com/) serves the live campus-sync endpoints.
+
+### Cloudflare Pages
+
 ```sh
 stage_dir=$(mktemp -d)
 node prepare-cloudflare.mjs "$stage_dir/site"
@@ -42,6 +50,8 @@ Upload the staged folder or ZIP to Cloudflare Pages. The included Worker serves 
 The packaged room archive works without setup. For current course updates, configure an approved HTTPS `PP_COURSE_SCHEDULE_URL` serving a Longhorn Rooms snapshot, or set `PP_COURSE_SCHEDULE_FILE` to a snapshot while building. The source snapshot includes `meta.termCode`, `meta.termLabel`, `meta.captured`, and room meetings under `buildings`. For new terms, include `meta.classDates.first`, `meta.classDates.last`, and `meta.classDates.breaks` as Austin calendar dates.
 
 ## Credits
+
+Inspired by [Stanford Simulator](https://stanfordsimulator.com/), the walkable browser campus shared by [Matthew Yu (@matthewyuart)](https://x.com/matthewyuart/status/2127181770022150152).
 
 Longhorn Simulator is an independent fan project. The University of Texas at Austin’s official schedules, building access, room reservations, and club information remain with their respective campus services.
 

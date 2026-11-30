@@ -8,7 +8,8 @@ const inlineGuide=Object.fromEntries(guideSteps.map(step=>[
 const webGuide=Object.fromEntries(guideSteps.map(step=>[step,'guide-images/'+step+'.jpg']));
 const source=readdirSync('src').sort().map((f,i)=>(i>0&&process.env.PROF?`(window.__t=window.__t||[]).push(['${f}',performance.now()|0]);\n`:'')+r('src/'+f,'utf8')).join('\n');
 const withGuide=images=>source.replace('/*PLAN_GUIDE_IMAGES*/ {}',()=>JSON.stringify(images));
-const game=withGuide(webGuide);
+const staticPages=process.env.LONGHORN_GITHUB_PAGES==='1';
+const game=(staticPages?'window.LONGHORN_STATIC_PAGES=true;\n':'')+withGuide(webGuide);
 w('dist/game.js',game);
 w('dist/game.check.js',game);
 const script=body=>'<script>'+body+'</'+'script>';
