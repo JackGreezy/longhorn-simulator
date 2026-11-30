@@ -913,6 +913,7 @@ const SHOAL_AREA_SURVEY=[
 ];
 
 const NORTH_SURVEY_HOMES=[
+ ['905 West 28½ Street',{wall:'#d9d8cc',trim:'#e2dfd2',door:'#565b57',roof:'front',porch:.53,offset:.70,porchOffset:.71,bays:[.19,.43],highGable:true,entryGable:true,gableColor:'#deddd2',facing:[0,-1]}],
  ['605 West 28th Street',{wall:'#c5bcae',trim:'#ddd8cc',door:'#665a51',roof:'side',porch:.24,posts:2,flatPorch:true,offset:.48,bays:[.21,.78],facing:[0,-1]}],
  ['806 West 28½ Street',{wall:'#cbc9be',trim:'#e6e2d6',door:'#656861',roof:'hip',porch:.30,posts:2,entryGable:true,offset:.47,bays:[.19,.79],facing:[0,1]}],
  ['2823 San Pedro Street',{wall:'#efebe0',trim:'#ded5c3',door:'#694f3e',roof:'flat',finish:'flat',porch:.14,offset:.57,bays:[.23,.82],stories:2,facing:[-1,0]}],
@@ -962,6 +963,7 @@ const SP=[
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
+ {k:'west28RearApartment',re:/^805 West 28½ Street Rear Apartment$/},
  {k:'sanPedro2833',re:/^2833 San Pedro Street$/},
  {k:'leon2500',re:/^2500 Leon Street Apartments$/,sign:{t:'2500 LEON ST',c:'#34312a'}},
  {k:'west25CompanionNorth',re:/^1108 West 25th Street Apartments$/},
@@ -8157,6 +8159,34 @@ function surveyedOffsetWings(G,b,eave,divide,profile){
  }
 }
 
+function west28RearApartment(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const south=edges.find(e=>e.nz>.93),east=edges.find(e=>e.nx>.93);
+ if(!south||!east)return false;
+ const grade=Y(south.mx,south.mz)+.13,deck=grade+2.58,eave=b.roof-1.06;
+ const siding='#c9bb9b',trim='#e3dbc6',wood='#8a735d',screen='#67625a',glass='#4e5450';
+ for(const e of edges){
+  strip(G,e,yMinAlong(e)-.16,eave,2,'saladoLaps',siding,0,()=>0,0);
+  if(e===south)continue;
+  for(const bay of [.29,.72])for(const y of [grade+.78,deck+.79])
+   historicSash(G,e,e.L*bay,y,.052,1.13,1.18,2,2,trim,glass);
+ }
+ surveyedRoof(G,b.poly,east,eave,b.roof,'front',b.roofColor||'#62584f',siding);
+ const width=south.L-.28,depth=1.42,center=south.L/2,top=eave-.12;
+ const part=(u,y,d,w,h,t,c)=>midrisePart(G,south,u,y,d,w,h,t,c);
+ for(const [y,color] of [[grade-.12,'#b0a493'],[deck-.17,wood],[top,trim]])
+  part(center,y,depth/2,width,.15,depth+.08,color);
+ for(const bay of [.34,.59,.82])
+  historicSash(G,south,south.L*bay,grade+.07,.051,1.36,2.09,2,1,trim,glass);
+ for(let i=0;i<5;i++){
+  const u=center-width/2+.08+i*(width-.16)/4;
+  part(u,grade,depth-.04,.10,top-grade,.12,wood);
+ }
+ part(center,deck,depth-.09,width-.18,top-deck,.035,screen);
+ for(const h of [.14,.65,1.13])part(center,deck+h,depth+.02,width,.057,.069,wood);
+ return true;
+}
+
 function sanPedro2833(b){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const west=edges.find(e=>e.nx<-.94&&e.L>6);
@@ -9507,6 +9537,7 @@ function build(b,s){
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
+ if(s.k==='west28RearApartment')return west28RearApartment(b);
  if(s.k==='sanPedro2833')return sanPedro2833(b);
  if(s.k==='leon2410'||s.k==='leon2417'||s.k==='leon2500'||s.k.startsWith('west25Companion'))return leon25StreetCorner(b,s);
  if(s.k==='sanGabrielPlace')return sanGabrielPlace(b);
