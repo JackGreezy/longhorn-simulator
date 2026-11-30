@@ -43,7 +43,7 @@ function addDrapedPaving(G,outline,color,lift){
   if(surface.material==='concrete')addDrapedPaving(concrete,surface.outline,'#c6c1b5',.146);
   else if(surface.material==='driveway')addDrapedPaving(asphalt,surface.outline,'#82817d',.175);
   else addDrapedPaving(asphalt,surface.outline,'#727476',.105);
-  for(const path of surface.stalls||[])ribbon(paint,path,.11,paintColor,.156);
+  for(const path of surface.stalls||[])ribbon(paint,path,.11,paintColor,surface.material==='driveway'?.195:.156);
   for(const [x,z,angle] of surface.cars||[]){
    if(free(x,z))parkCar(x,Y(x,z)+.105,z,angle);
   }

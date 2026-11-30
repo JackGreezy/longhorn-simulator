@@ -359,6 +359,29 @@ const westCampusPaving = [
       [-487.13,-1023.84,1.46], [-488.97,-987.66,1.44], [-489.49,-984.78,1.44]
     ],
   },
+  // Kappa Sigma, parking apron on the east end of the residence hall.
+  { material: 'driveway',
+    outline: [
+      [-846.2,-566.2], [-843.4,-566.5], [-842.9,-569.0], [-839.3,-568.5],
+      [-835.2,-567.7], [-831.0,-567.3], [-829.4,-565.5], [-830.0,-558.5],
+      [-830.2,-551.2], [-830.6,-546.4], [-831.8,-545.5], [-842.5,-546.8],
+      [-844.0,-548.2], [-843.5,-552.2], [-846.8,-554.8], [-848.0,-558.7]
+    ],
+    stalls: [
+      [[-835.8,-562.5],[-830.4,-561.9]], [[-836.0,-559.6],[-830.5,-559.0]],
+      [[-836.2,-556.7],[-830.8,-556.0]], [[-836.3,-553.8],[-831.1,-553.0]],
+      [[-836.5,-550.9],[-831.3,-550.0]]
+    ],
+    cars: [[-833.5,-561.1,1.45],[-833.6,-555.0,1.45],[-833.9,-552.2,1.45]],
+  },
+  // Kappa Sigma, paved apron behind the basketball court.
+  { material: 'concrete',
+    outline: [
+      [-863.1,-600.2], [-862.3,-600.1], [-862.1,-600.8], [-862.0,-604.8],
+      [-857.2,-604.6], [-851.4,-603.5], [-848.3,-602.7], [-848.8,-598.8],
+      [-852.3,-599.2], [-857.7,-599.9]
+    ],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -371,7 +394,8 @@ function westCampusPavedAt(x,z) {
   const coop21 = x >= -612 && x <= -581 && z >= 270 && z <= 280;
   const west27 = x >= -275 && x <= -263 && z >= -716 && z <= -675;
   const robbins = x >= -966 && x <= -929 && z >= 192 && z <= 223;
-  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins) return false;
+  const kappa = x >= -864 && x <= -829 && z >= -606 && z <= -545;
+  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }

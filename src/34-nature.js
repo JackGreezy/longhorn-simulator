@@ -196,8 +196,25 @@ if(TP){const y=TP.y;flat(TP.p,y,waterM('#4c6a55'),5);const G=new Geo();curb(G,TP
   beachvolleyball:()=>T2('bv',128,256,(g,w,h)=>{g.fillStyle='#dfcb9c';g.fillRect(0,0,w,h);g.strokeStyle='#2f5fa8';g.lineWidth=3;g.strokeRect(14,14,w-28,h-28);g.fillStyle='#222';g.fillRect(8,h/2-1,w-16,3)}),
   baseball:()=>T2('base',512,512,(g,w,h)=>{turf(g,w,h,'#468f46','#4c984c')}),
   running:()=>T2('trk',64,64,(g,w,h)=>{g.fillStyle='#b5573c';g.fillRect(0,0,w,h);for(let i=0;i<120;i++){g.fillStyle=`rgba(${R()<.5?'60,15,5':'255,190,160'},${R()*.12})`;g.fillRect(R()*w,R()*h,2,2)}})};
+ kinds.kappaCourt=()=>T2('kappaCourt',256,480,(g,w,h)=>{
+  g.fillStyle='#5c5d59';g.fillRect(0,0,w,h);
+  for(const [y,start] of [[12,0],[h-12,Math.PI]]){
+   g.fillStyle='#995b48';g.beginPath();g.arc(w/2,y,115,start,start+Math.PI);g.fill();
+  }
+  line(g,w,h,()=>{
+   g.strokeRect(12,12,w-24,h-24);
+   g.beginPath();g.moveTo(12,h/2);g.lineTo(w-12,h/2);g.stroke();
+   for(const [y,baseline,start] of [[12,104,0],[h-104,h-104,Math.PI]]){
+    g.strokeRect(w/2-40,y,80,92);
+    g.beginPath();g.arc(w/2,baseline,31,start,start+Math.PI);g.stroke();
+   }
+   for(const [y,start] of [[12,0],[h-12,Math.PI]]){
+    g.beginPath();g.arc(w/2,y,115,start,start+Math.PI);g.stroke();
+   }
+  },2);
+ });
  kinds.pad=()=>T2('pad',8,8,(g,w,h)=>{g.fillStyle='#6f8f78';g.fillRect(0,0,w,h)});/* football, soccer, athletics, baseball, lacrosse and every track near campus are drawn in 35c-practice.js with true dimensions; this pass keeps the small courts */
- for(const g of ground){if(g.k!=='p'&&g.k!=='k'||g.p.length<3)continue;if(/Campbell/.test(g.name)||/basketball/.test(g.sport)&&HOUSES.some(h=>/^(Sigma Alpha Mu|Pi Kappa Alpha)$/.test(h.n)&&Math.hypot(g.p[0][0]-h.x,g.p[0][1]-h.z)<40))continue;const gcx=g.p.reduce((s,p)=>s+p[0],0)/g.p.length;if(g.k==='k'||Math.abs(gcx-890)<520&&/football|soccer|athletics|baseball|softball|multi|lacrosse|rugby|hockey/.test(g.sport||''))continue;const sp=g.k==='k'?'running':(g.sport||'').split(';')[0],kind=sp===''?'pad':kinds[sp]?sp:/softball|baseball/.test(g.sport)?'baseball':/soccer/.test(g.sport)?'soccer':/volleyball/.test(g.sport)?'beachvolleyball':/football|lacrosse|multi|rugby|hockey/.test(g.sport)||Math.abs(areaOf(g.p))>1500?'multi':'basketball';const k2=/Clark|Caven|Lacrosse/.test(g.name)||(g.k==='p'&&Math.abs(g.p.reduce((s,p)=>s+p[0],0)/g.p.length-429)<45&&Math.abs(g.p.reduce((s,p)=>s+p[1],0)/g.p.length-500)<60&&Math.abs(areaOf(g.p))>3000)?'clark':kind;
+ for(const g of ground){if(g.k!=='p'&&g.k!=='k'||g.p.length<3)continue;if(/Campbell/.test(g.name)||/basketball/.test(g.sport)&&HOUSES.some(h=>/^(Sigma Alpha Mu|Pi Kappa Alpha)$/.test(h.n)&&Math.hypot(g.p[0][0]-h.x,g.p[0][1]-h.z)<40))continue;const gcx=g.p.reduce((s,p)=>s+p[0],0)/g.p.length;if(g.k==='k'||Math.abs(gcx-890)<520&&/football|soccer|athletics|baseball|softball|multi|lacrosse|rugby|hockey/.test(g.sport||''))continue;const sp=g.k==='k'?'running':(g.sport||'').split(';')[0],kind=sp===''?'pad':kinds[sp]?sp:/softball|baseball/.test(g.sport)?'baseball':/soccer/.test(g.sport)?'soccer':/volleyball/.test(g.sport)?'beachvolleyball':/football|lacrosse|multi|rugby|hockey/.test(g.sport)||Math.abs(areaOf(g.p))>1500?'multi':'basketball';const k2=g.name==='Kappa Sigma Basketball Court'?'kappaCourt':/Clark|Caven|Lacrosse/.test(g.name)||(g.k==='p'&&Math.abs(g.p.reduce((s,p)=>s+p[0],0)/g.p.length-429)<45&&Math.abs(g.p.reduce((s,p)=>s+p[1],0)/g.p.length-500)<60&&Math.abs(areaOf(g.p))>3000)?'clark':kind;
   /* frame along the longest edge */let best=0,ax=1,az=0;g.p.forEach((a,i)=>{const b=g.p[(i+1)%g.p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>best){best=L;ax=(b[0]-a[0])/L;az=(b[1]-a[1])/L}});let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of g.p){const u=-p[0]*az+p[1]*ax,v=p[0]*ax+p[1]*az;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
   if(u1-u0>v1-v0){const t=ax;ax=-az;az=t;u0=v0=1e9;u1=v1=-1e9;for(const p of g.p){const u=-p[0]*az+p[1]*ax,v=p[0]*ax+p[1]*az;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}}
   const G=new Geo(),y=g.y+.05+(g.k==='k'?0:.03),U=p=>k2==='running'?[p[0]/6,p[1]/6]:[(-p[0]*az+p[1]*ax-u0)/(u1-u0||1),(p[0]*ax+p[1]*az-v0)/(v1-v0||1)];let f=[];try{f=T.ShapeUtils.triangulateShape(g.p.map(p=>new T.Vector2(...p)),[])}catch{}for(const t of f){const[a,b,c]=t.map(i=>g.p[i]);G.tri([a[0],y,a[1]],[c[0],y,c[1]],[b[0],y,b[1]],UP,WH,U(a),U(c),U(b))}
