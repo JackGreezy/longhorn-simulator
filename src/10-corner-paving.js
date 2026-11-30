@@ -242,6 +242,23 @@ const westCampusPaving = [
     ],
     cars: [[-603.4,275.2,-.46],[-595.7,276.0,-.46],[-592.0,276.2,-.46]],
   },
+  // West parking strip between the Sigma Chi dormitory and basketball court.
+  { material: 'asphalt',
+    outline: [
+      [-269.65,-715.9], [-263.7,-715.4], [-266.65,-681.4], [-269.21,-675.8],
+      [-274.26,-678.1], [-273.34,-689.3], [-271.52,-706.0]
+    ],
+    stalls: [
+      [[-269.7,-714.5],[-265.4,-713.9]], [[-269.8,-711.4],[-265.7,-710.7]],
+      [[-270.2,-708.5],[-266.0,-707.8]], [[-270.6,-705.5],[-266.4,-704.9]],
+      [[-271.0,-702.6],[-266.7,-702.0]], [[-271.4,-699.8],[-266.8,-699.1]],
+      [[-271.9,-697.0],[-267.1,-696.3]], [[-272.2,-694.1],[-267.5,-693.4]],
+      [[-272.5,-691.3],[-267.8,-690.6]], [[-272.7,-688.4],[-268.0,-687.8]],
+      [[-273.0,-685.6],[-268.3,-685.0]], [[-273.4,-682.7],[-268.6,-682.1]]
+    ],
+    cars: [[-267.7,-712.3,1.43],[-268.3,-706.4,1.43],[-269.1,-700.7,1.43],
+           [-270.0,-694.9,1.43],[-270.8,-689.4,1.43],[-271.1,-683.9,1.43]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -252,7 +269,8 @@ function westCampusPavedAt(x,z) {
   const westMlk = x >= -1183 && x <= -1168 && z >= 232 && z <= 245;
   const west21 = x >= -741 && x <= -689 && z >= 105 && z <= 126;
   const coop21 = x >= -612 && x <= -581 && z >= 270 && z <= 280;
-  if (!north && !westMlk && !west21 && !coop21) return false;
+  const west27 = x >= -275 && x <= -263 && z >= -716 && z <= -675;
+  if (!north && !westMlk && !west21 && !coop21 && !west27) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }
