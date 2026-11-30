@@ -1930,6 +1930,42 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_rio_grande_at_26th(records):
+    sites = [
+        ("Tejas Club", (-513.0, -539.8), [-512.1, -531.65]),
+        ("Littlefield House Apartments", (-505.2, -563.5), [-492.5, -562.8]),
+        ("House of Commons Co-op", (-501.0, -596.0), [-489.8, -596.7]),
+    ]
+    for name, center, entry in sites:
+        building, = [r for r in records if r[0] == "b"
+                     and survey.building_polygon(r).covers(Point(center))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[14] = entry
+
+    sidewalk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                 and r[3][:2] == [-465.9, -803.0] and r[3][-2:] == [-567.0, -520.7]]
+    for start, end, junctions in (
+        ((-471.7, -717.7), (-488.9, -514.9),
+         [[-481.96, -596.7], [-484.84, -562.8]]),
+        ((-489.9, -514.9), (-567.0, -520.7), [[-512.1, -516.57]]),
+    ):
+        vertices = list(zip(sidewalk[3][::2], sidewalk[3][1::2]))
+        if all(tuple(junction) in vertices for junction in junctions):
+            continue
+        start_index = vertices.index(start)
+        assert vertices[start_index+1] == end
+        offset = (start_index+1)*2
+        sidewalk[3][offset:offset] = [value for point in junctions for value in point]
+
+    for (_, _, entry), junction in zip(sites, (
+        [-512.1, -516.57], [-484.84, -562.8], [-481.96, -596.7],
+    )):
+        approach = ["r", "f", 1.65, junction + entry, ""]
+        if approach not in records:
+            records.append(approach)
+
+
 def detail_hotel_ella(records):
     for name, center in (
         ("Hotel Ella Guest Wing", (-606.0, 302.0)),
@@ -3407,6 +3443,7 @@ def main():
     detail_west_campus_offices(records)
     detail_leon_and_west_26th(records)
     detail_hotel_ella(records)
+    detail_rio_grande_at_26th(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)
