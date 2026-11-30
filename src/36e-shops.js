@@ -601,6 +601,9 @@ function mockingbirdFront(c){
  c.b(window,.432,.84,ww,1.63,.048,dark);
  c.b(window,.474,.95,ww-.13,1.55,.027,'#534e40',GG);
  c.b(window,.49,.83,ww+.25,.12,.20,'#7b6651');
+ c.b(window,.50,2.14,ww,.34,.032,'#282823');
+ c.b(window,.524,2.17,ww*.46,.27,.027,'#e2dbc8');
+ for(const u of [window-ww*.23,window+ww*.23])c.b(u,.55,2.14,.034,.34,.029,'#cec5b4');
  for(const u of [window-ww*.33,window+ww*.33])c.b(u,.49,.91,.053,1.60,.05,timber);
  c.sign(drawSign('PARKING IN BACK',{bg:timber,fg:'#f2ece0',font:'cond',ar:5.1}),window,.477,.48,ww-.35,.31);
  c.b(sideDoor,.363,.04,.86,2.43,.07,dark);
@@ -1232,18 +1235,85 @@ guadalupe2828();
 guadRetailWalk();
 guadFoodCourt();
 
-const mockingbirdSide=findFace(-201,-594,'Mockingbird Saloon',[0,1],b=>b.name==='Mockingbird Saloon');
-if(mockingbirdSide){
- const c=mkCtx(mockingbirdSide,mockingbirdSide.L-.34,mockingbirdSide.L*.5),W=c.W;
- c.b(0,.33,0,W,2.33,.20,'#7b423c');
- for(let y=.14;y<2.33;y+=.145)c.b(0,.44,y,W,.014,.025,'#93554e');
- c.b(0,.33,2.33,W,1.98,.20,'#dedcd2');
+function mockingbirdSite(){
+ const side=findFace(-201,-594,'Mockingbird Saloon',[0,1],b=>b.name==='Mockingbird Saloon');
+ if(!side)return;
+ const c=mkCtx(side,side.L-.24,side.L*.5),W=c.W;
+ c.b(0,.30,0,W,4.32,.19,'#bda797');
+ for(let y=.12;y<4.28;y+=.145)c.b(0,.408,y,W,.014,.016,'#a29083');
  c.b(0,.34,4.28,W+.13,.12,.23,'#e2e1d7');
- c.b(-W*.35,.447,2.46,W*.17,1.31,.024,'#393b37');
- c.b(-W*.16,.447,2.46,W*.14,1.31,.024,'#b9b6ac');
- c.b(W*.02,.447,2.46,W*.13,1.31,.024,'#92554a');
- REPORT.push(['Mockingbird Saloon south wall','custom',Math.round(c.cx),Math.round(c.cz),'side',mockingbirdSide.b.name]);
+
+ // January 2025 City aerial, in world metres. The fenced patio interrupts
+ // the row of alley parking; the drive aisle connects to Guadalupe.
+ const lot=[[-242,-613.7],[-232.2,-612.9],[-233,-599.6],[-227.2,-599.1],
+  [-214.08,-598.13],[-188.9,-596.48],[-189.6,-588],[-195.4,-588.4],
+  [-195.8,-580.6],[-222.8,-582.4],[-241.7,-584.4]];
+ const G=gt(GS,-220,-592),asphalt=C('#7c7976');
+ const geometry=lot.map(([x,z])=>new T.Vector2(x,z));
+ const surface=(a,b,d,depth)=>{
+  if(depth===0){
+   const top=([x,z])=>[x,Y(x,z)+.23,z];
+   G.tri(top(a),top(d),top(b),UP,asphalt);
+   return;
+  }
+  const midpoint=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+  const ab=midpoint(a,b),bd=midpoint(b,d),da=midpoint(d,a),next=depth-1;
+  surface(a,ab,da,next);surface(ab,b,bd,next);
+  surface(da,bd,d,next);surface(ab,bd,da,next);
+ };
+ for(const [a,b,d] of T.ShapeUtils.triangulateShape(geometry,[]))surface(lot[a],lot[b],lot[d],3);
+ const stripe=(ax,az,bx,bz)=>ribbon(G,[[ax,az],[bx,bz]],.10,C('#bfac64'),.27);
+ for(let i=0;i<13;i++){
+  const x=-224.2+i*2.6,z=-599.2+i*.185;
+  stripe(x,z,x-1.85,z+4.25);
+ }
+ for(let i=0;i<8;i++){
+  const x=-216.6+i*2.5,z=-582.3+i*.17;
+  stripe(x,z,x+.35,z-4.7);
+ }
+ for(let i=0;i<8;i++){
+  const z=-611+i*3.2;
+  stripe(-241.4,z,-237.1,z+.2);
+ }
+
+ const yard={cx:-226.2,cz:-606.2,rot:.071,P:(d,u=0)=>[-226.2+u-.071*d,-606.2+.071*u+d]};
+ const deck=[[-233.7,-612.1],[-223.9,-611.4],[-224.6,-601.1],[-234.4,-601.8]];
+ const height=Math.max(...deck.map(q=>Y(...q)))+.11;
+ const D=deck.map(([x,z])=>[x,height,z]),wood=C('#75634d');
+ G.tri(D[0],D[2],D[1],UP,wood);G.tri(D[0],D[3],D[2],UP,wood);
+ for(const [u,d] of [[-5.9,-3.0],[-3.0,-3.05],[-5.9,.45],[-3.0,.45]])pPicnic(yard,u,d,'#8e795f',d<0);
+
+ // Low timber privacy fence with a gap toward the parking area.
+ const fence=(a,b)=>{
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  for(let i=0;i<Math.round(L/.18);i++){
+   const t=(i+.5)/Math.round(L/.18),x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t);
+   box(G,x,Y(x,z),z,.167,1.67,.065,C(i%4===0?'#625144':'#504239'),angle);
+  }
+ };
+ fence(deck[0],deck[1]);fence(deck[3],deck[0]);fence([-231.4,-601.58],deck[2]);
+ for(const [u,d] of [[-7.1,-5.1],[-1.2,-5.1],[-7.1,3.1],[-1.2,3.1]]){
+  const q=yard.P(d,u);cyl(G,q[0],Y(...q),q[1],.061,.061,3.05,C('#483c33'),5);
+ }
+ for(let i=0;i<17;i++){
+  const t=i/16,[x,z]=yard.P(lerp(-5.1,3.1,t),lerp(-7.1,-1.2,t));
+  box(gt(GLT,x,z),x,Y(x,z)+2.74-.36*Math.sin(Math.PI*t),z,.085,.1,.085,C('#ffdea1'));
+ }
+
+ // The white membrane on the tall Guadalupe volume carries vents and a
+ // dark HVAC curb on its rear half. Separate the low porch roofs visually.
+ const roof=side.b.top;
+ for(const [x,z,w,d] of [[-207.4,-602.5,1.32,.82],[-203.9,-604.1,1.08,.82],[-205.3,-600.8,.73,.64]]){
+  box(G,x,roof-.06,z,w,.36,d,C('#5b5b56'),.071);
+  box(G,x,roof+.30,z,w+.06,.06,d+.06,C('#85847c'),.071);
+ }
+ for(const [x,z] of [[-200.5,-603],[-203.6,-598.7],[-207.4,-605.9]]){
+  cyl(G,x,roof-.04,z,.15,.14,.45,C('#686761'),7);
+  cyl(G,x,roof+.40,z,.25,.24,.06,C('#797973'),7);
+ }
+ REPORT.push(['Mockingbird Saloon rear patio and parking','custom',-227,-605,'rear',side.b.name]);
 }
+mockingbirdSite();
 
 const jennsRear=findFace(-228.8,-403.5,"Jenn's Copy & Binding",[-1,0],b=>b.name==="Jenn's Copy & Binding");
 if(jennsRear){
