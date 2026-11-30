@@ -897,6 +897,7 @@ const ROBBINS_DAVID_SURVEY=[
 ];
 
 const SHOAL_AREA_SURVEY=[
+ ['2207 Leon Courtyard Building',{wall:'#cbc5b8',trim:'#962e30',door:'#832d32',roof:'side',stories:2,porch:.10,offset:.57,bays:[.21,.80],facing:[0,-1]}],
  ['2201 Leon Street',{wall:'#bca990',trim:'#dfdfdc',door:'#555b5e',roof:'front',finish:'masonry',porch:.10,offset:.36,bays:[.17,.57,.77],sashCols:3,facing:[-1,0]}],
  ['2218 Leon Street',{wall:'#a4a394',trim:'#e6e2d7',door:'#545345',roof:'side',stories:2,porch:.43,posts:4,flatPorch:true,offset:.49,bays:[.24,.52,.76],balustrade:true,rail:'#e1e0d5',facing:[1,0]}],
  ['The Asscastle',{wall:'#c6c5b8',trim:'#edeae2',door:'#6c6759',roof:'clipped-side',finish:'flat',porch:.42,posts:4,flatPorch:true,offset:.51,bays:[.19,.83],shedDormer:true,facing:[-1,0]}],
@@ -924,6 +925,10 @@ const NORTH_SURVEY_HOMES=[
 ];
 
 const SP=[
+ {k:"phiKappaPsiCourtDeck",re:/^Phi Kappa Psi Court Deck$/},
+ {k:'condos2207',re:/^2207 Leon Condominiums$/,sign:{t:'2207 LEON',c:'#742d2e'}},
+ {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
+ {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
  {k:'sigmaChiHouse',re:/^Sigma Chi$/,sign:{t:'ΣΧ',c:'#39362e'}},
  {k:'longviewTerrace',re:/^Longview Terrace$/,sign:{t:'LONGVIEW TERRACE',c:'#e5e7df'}},
@@ -8101,7 +8106,115 @@ function lamar1901(b){
  return true;
 }
 
+function westCampusCourtyardCondos(b,s){
+ const G=gOf(GA,b.cx,b.cz),inside=(x,z)=>insideP(b.poly,x,z),edges=edgesOf(b.poly,inside);
+ const georgian=s.k==='georgianCondos',crest=b.roof,eave=crest-(georgian?1.28:.19);
+ const ground=eave-8.10,wall=georgian?'#b6a486':'#c4b7a3',trim=georgian?'#e1ddd1':'#584c49';
+ const beams=georgian?'#dedbcf':'#98534e',glazing=georgian?'#536160':'#6f8076';
+ const doors=georgian?'#a39b86':'#884240';
+ const inCourt=georgian?((x,z)=>x<-657&&x>-671&&z>8&&z<21):((x,z)=>x>-939&&x<-919&&z>-6&&z<9);
+ let stairEdge;
+ for(const e of edges){
+  const lower=yMinAlong(e)-.19;
+  const court=inCourt(e.mx+e.nx*.8,e.mz+e.nz*.8);
+  if(court&&e.L>7&&(!stairEdge||e.L>stairEdge.L))stairEdge=e;
+  strip(G,e,lower,eave,3,'wedgewoodBrick',wall,0,()=>0,0);
+  if(!court&&!georgian&&e.L>5)
+   strip(G,e,ground+.19,eave-.06,1,'saladoLaps','#c2bfba',0,()=>0,.032);
+  if(georgian&&court)strip(G,e,ground+2.59,eave,2,'saladoLaps','#c6bca5',0,()=>0,0);
+  const part=(u,y,d,w,h,depth,c)=>midrisePart(G,e,u,y,d,w,h,depth,c);
+  part(e.L*.5,eave-.13,.11,e.L+.15,.18,.26,beams);
+  if(e.L<3.1)continue;
+  const bays=Math.max(1,Math.round(e.L/(court?3.31:4.75))),w=e.L/bays;
+  for(let floor=0;floor<3;floor++){
+   const y=ground+2.65*floor,depth=georgian?.93:.79;
+   if(court&&floor){
+    part(e.L/2,y-.17,depth/2,e.L,.18,depth,beams);
+    midriseRail(G,e,.08,e.L-.08,y,depth-.04,trim);
+   }
+   for(let k=0;k<bays;k++){
+    const u=(k+.5)*w;
+    const y0=Math.max(y+.30,lower+.19);
+    if(y0+1.41>eave-.16)continue;
+    if(court){
+     part(u-w*.23,y,.073,.86,2.04,.12,doors);
+     historicSash(G,e,u+w*.13,y0+.24,.059,Math.min(1.75,w*.53),1.41,georgian?3:2,2,trim,glazing);
+     if(floor)part(u-w*.488,y-.17,depth-.06,.052,2.64,.064,trim);
+    }else{
+     historicSash(G,e,u,y0+.10,.079,Math.min(1.25,w*.40),1.59,georgian?3:2,2,trim,glazing);
+     if(!georgian)for(const v of [-1,1])part(u+v*.74,y,.114,.065,2.65,.06,beams);
+    }
+   }
+  }
+ }
+ const roofFront=edges.find(e=>e.nx<-.93&&e.L>5)||edges[0];
+ if(georgian)surveyedRoof(G,b.poly,roofFront,eave,crest,'hip',b.roofColor);
+ else fillUp(G,[b.poly],crest,CO(b.roofColor));
+ if(stairEdge){
+  const e=stairEdge,L=Math.min(e.L-.5,4.92),a=.26,offset=georgian?1.31:1.12;
+  for(let floor=0;floor<2;floor++){
+   const y=ground+floor*2.65;
+   for(let i=0;i<13;i++){
+    const f=(i+.5)/13,u=a+L*(floor===0?f:1-f),h=y+i*2.65/13;
+    midrisePart(G,e,u,h,offset,L/13+.045,.14,.81,beams);
+    for(const d of [offset-.37,offset+.37])
+     midrisePart(G,e,u,h,d,.036,.98,.041,trim);
+   }
+   for(const d of [offset-.37,offset+.37]){
+    const start=ground+floor*2.65+.98,end=start+2.65;
+    qf(G,PT(e,a,floor?end:start,d),PT(e,a+L,floor?start:end,d),
+     PT(e,a+L,(floor?start:end)+.06,d),PT(e,a,(floor?end:start)+.06,d),[e.nx,0,e.nz],CO(trim));
+   }
+  }
+ }
+ const front=edges.filter(e=>e.nx<-.93).sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const location=georgian?.33:.58;
+ s._sign=sign(front,front.L*location,ground+(georgian?2.42:2.52),.43,s.sign.i,s.sign.c,.18);
+ return true;
+}
+
+function phiKappaPsiEastWing(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const eave=b.roof-1.48,wall='#ded1b8',trim='#bc9e7e',frame='#4a453e',glass='#526665';
+ const front=edges.filter(e=>e.nx<-.87).sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ for(const e of edges){
+  const grade=yMinAlong(e)-.10,lower=b.mid+.18;
+  strip(G,e,grade,eave,3,'wedgewoodBrick',wall,0,()=>0,0);
+  midrisePart(G,e,e.L/2,eave-.21,.38,e.L+.15,.22,.82,trim);
+  const bays=Math.max(1,Math.round(e.L/4.05)),w=e.L/bays;
+  for(let i=0;i<bays;i++){
+   const u=(i+.5)*w;
+   if(e===front){
+    midrisePart(G,e,u,lower,.06,w*.64,2.28,.12,'#564d43');
+    midrisePart(G,e,u,lower+2.27,.38,w*.74,.13,.73,'#7b674f');
+   }
+   for(let j=e===front?1:0;j<3;j++)historicSash(G,e,u,lower+.64+j*3.05,.058,w*.35,1.65,2,2,frame,glass);
+  }
+ }
+ surveyedRoof(G,b.poly,front,eave,b.roof,'hip','#985d4b');
+ return true;
+}
+
+function phiKappaPsiCourtDeck(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z)),roof=b.roof;
+ for(const e of edges){
+  const grade=yMinAlong(e)-.12;
+  strip(G,e,grade,roof,1,'flat','#cbc3b0',0,()=>0,0);
+  midrisePart(G,e,e.L/2,roof-.28,.06,e.L+.07,.24,.19,'#bdb6a6');
+  if(e.nz>.94&&e.L>9){
+   midrisePart(G,e,e.L*.5,grade+.11,.074,e.L*.63,Math.min(2.35,roof-grade-.34),.12,'#5c5a52');
+  }
+ }
+ fillUp(G,[b.poly],roof,CO('#6e6b68'));
+ return true;
+}
+
 function build(b,s){
+ if(s.k==="phiKappaPsiCourtDeck")return phiKappaPsiCourtDeck(b);
+ if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
+ if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.k==='sigmaChiHouse')return sigmaChiHouse(b,s);
  if(s.k==='longviewTerrace')return longviewTerrace(b,s);

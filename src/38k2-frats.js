@@ -269,10 +269,18 @@ run('Kappa Sigma',[-877.7,-559.0,0,1],(X,b)=>{
 /* ================= Phi Kappa Psi, 2501 Nueces: cream limestone/stucco with a green base, tall dark-green windows, clay tile hip ================= */
 run('Phi Kappa Psi',[-328.5,-392.7,-1,0],(X,b)=>{
  const F0=X.F0,e1=F0+8.8,G=X.G,LS='#efe6d0';
- skin(X,{c:'#e8dcbf',top:e1,fl:1,base:'#6c9c5f',bh:1.3,bandc:'#dcd0b0',band:[e1-.7],edge:i=>i.nS>.8&&i.S>-.5?{win:false}:{},
+ skin(X,{c:'#e8dcbf',top:e1,fl:1,base:'#6c9c5f',bh:1.3,bandc:'#dcd0b0',band:[e1-.7],edge:i=>i.nS>.8&&i.S>-.5?{win:false}:i.nS<-.8?{win:false,base:'#e8dcbf'}:{},
   win:{w:1.25,h:5.0,bay:3.4,m:1.7,ys:[F0+1.6],tr:LS,gl:'#26332f',mv:2,mh:3,mc:'#2f5a45',sill:LS},nw:[[-1,42,-1,1]]});
  const bays=[];for(let R=1.9;R<39.5;R+=3.4)if(Math.abs(R-13.1)>1.8)bays.push(R);
  for(const R of bays)X.fwin(R,0,F0+1.6,1.25,5.0,{tr:LS,gl:'#26332f',mv:2,mh:3,mc:'#2f5a45',sill:LS,off:.08});
+ /* The east wall opens to the central courtyard through tall dark metal glazing. */
+ for(const R of [4.4,10.2,16.1,22.0,28.0,34.0]){
+  const q=X.at(R,-19);
+  X.wq(q[0],q[1],X.r[0],X.r[1],-X.s[0],-X.s[1],F0+.19,3.25,5.68,
+   {tr:'#cfbaa3',gl:'#4c605f',mv:3,mh:3,mc:'#46443b',sill:'#c0b098',off:.15});
+ }
+ X.bx(20.0,-19.21,e1-.25,40.0,.23,1.04,'#a3734f');
+ for(let i=0;i<6;i++)X.bx(12+i*3.1,-8.84,e1+2.12,1.95,.49,1.54,'#aaa295');
  /* entrance portal in limestone */
  X.bx(13.1,.3,F0,2.9,3.6,.6,LS);X.vq(G,12.1,.62,14.1,.62,F0,F0+2.5,[0,1],'#2a2623');X.vq(G,13.05,.64,13.15,.64,F0,F0+2.5,[0,1],'#0c0d0e');X.vq(G,12.2,.64,14.0,.64,F0+2.55,F0+3.2,[0,1],'#2f5a45');X.bx(13.1,1.4,F0-.04,3.6,.1,1.6,'#d8d2c4');
  /* clay tile hip with deep timber eaves, limestone cornice band, chimney */

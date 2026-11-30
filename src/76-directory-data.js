@@ -38,6 +38,8 @@ A('offcampus','College Houses Super Co-op','College Houses Super Co-op','1905 Nu
 A('offcampus','Ruth Schulze Co-op','Ruth Schulze Co-op','915 W 22nd St','ICC Austin student cooperative at West 22nd and San Gabriel.','https://www.iccaustin.coop/about/our-communities/',{t:'co-op cooperative student housing'});
 A('offcampus','Avon at 22nd','Avon at 22nd','911 W 22nd St','West Campus apartments next to Ruth Schulze Co-op.','https://www.gbatx.com/properties/avon-22nd',{t:'Avon@22nd apartments'});
 A('offcampus','Savannah Condominiums','Savannah Condominiums','915 W 22½ St','West Campus condos on San Gabriel Street near the UT shuttle.','https://www.realtyprosaustin.com/ut-condo-guide/savannah-condominiums/');
+A('offcampus','2207 Leon Condominiums','2207 Leon Condominiums','2207 Leon Street','West Campus condominiums with open galleries around a shared courtyard.','https://uptownrealtyaustin.com/communities/2207_leon/');
+A('offcampus','Georgian Condominiums','Georgian Condominiums','715 West 22½ Street','A 15-unit West Campus condominium building with exterior stairs, balconies and covered parking.','https://uptownrealtyaustin.com/communities/georgian/');
 A('offcampus','Landmark Square Condominiums','Landmark Square Condominiums','706 W 22nd St','West Campus condos with covered parking and an open courtyard.','https://landmarksquare.sites.townsq.io/4');
 A('offcampus','Vanderbilt Condominiums','Vanderbilt Condominiums','912 W 22nd St','West Campus condominiums with covered parking and a central courtyard.','');
 A('offcampus','Overlook Condominiums','Overlook Condominiums','908 Poplar St','West Campus condominiums with wood decks overlooking the wooded slope.','');

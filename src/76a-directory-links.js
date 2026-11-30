@@ -155,6 +155,8 @@ const DIR_OFFICIAL={
   'gyro fusion':['https://gyrofusionatx.com/','2801 Guadalupe St','Mediterranean restaurant at the northwest corner of Guadalupe and West 28th Street.'],
   'clown dog bikes':['https://www.clowndogbikes.com/clown-dog-website-contact','2821 San Jacinto Blvd'],
   'the castilian':['https://www.americancampus.com/student-apartments/tx/austin/the-castilian','2323 San Antonio St'],
+  '2207 leon condominiums':['https://uptownrealtyaustin.com/communities/2207_leon/','2207 Leon Street'],
+  'georgian condominiums':['https://uptownrealtyaustin.com/communities/georgian/','715 West 22½ Street'],
   'neill-cochran house museum':['https://www.nchmuseum.org/visit/','2310 San Gabriel Street'],
   'caswell tennis center':['https://www.caswelltennisatx.com/','2312 Shoal Creek Boulevard'],
   'caven lacrosse and sports center at clark field':['https://www.utrecsports.org/facilities/facility/caven-lacrosse-and-sports-center-at-clark-field','1910 San Jacinto Blvd'],

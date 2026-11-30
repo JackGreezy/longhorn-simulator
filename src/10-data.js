@@ -50,7 +50,7 @@ for(const r of data){const k=r[0];
   else if(k==='r')ways.push({cls:r[1],w:r[4]==='Speedway'&&r[1]==='p'?12:r[2],p:pts(r[3]),name:r[4],br:!!r[5]||(Math.abs(r[3][0]-354)<2&&Math.abs(r[3][1]+401)<3)});
   else if(k==='w')ground.push({k:'w',name:r[1],p:pts(r[2])});
   else if(k==='g'||k==='a')ground.push({k,p:pts(r[1])});
-  else if(k==='p')ground.push({k:r[1]==='track'?'k':'p',name:r[2],p:pts(r[3]),sport:r[4]||'',surf:r[5]||''});
+  else if(k==='p')ground.push({k:r[1]==='track'?'k':'p',name:r[2],p:pts(r[3]),sport:r[4]||'',surf:r[5]||'',deckY:r[6]});
   else if(k==='l')lines.push({k:r[1],p:pts(r[2])});
   else if(k==='c')creeks.push({k:r[1],p:pts(r[2])});
   else if(k==='s')statues.push(r);else if(k==='bs')stops.push(r);else if(k==='xn')xnodes.push(r);else if(k==='sg')sigs.push(r);else if(k==='po')pois.push(r);else if(k==='dk')podia.push({p:pts(r[1]),y:r[2]});
@@ -88,7 +88,7 @@ const LFY=(()=>{const c=Math.cos(.0885),s=Math.sin(.0885),y=Y(-20.9-14*s,248+14*
 const EMY=(()=>{const y=Math.max(Y(398.5,79.5),Y(403.5,79.5))+.25;carve(390,430,60,100,(x,z)=>Math.hypot(x-409.5,z-79.5)<13.6?y-1.1:null);return y})();
 if(TP){const q=TP.p.map(p=>Y(p[0],p[1])).sort((a,b)=>a-b),y=q[q.length>>1]-.28;TP.y=y;const inP=(x,z)=>{let c=false;for(let i=0,j=TP.p.length-1;i<TP.p.length;j=i++){const a=TP.p[i],b=TP.p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};carve(-50,10,-115,-60,(x,z)=>inP(x,z)?y-.6:null)}
 /* sports surfaces are level: cut the ground just below each one */
-for(const g of ground)if((g.k==='p'||g.k==='k')&&g.p.length>2){const q=g.p.map(p=>Y(p[0],p[1])).sort((a,b)=>a-b);g.y=q[Math.floor(q.length*.6)]+.06;if(q.at(-1)-q[0]>4)g.y=q[q.length>>1]+.06;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of g.p){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}const inP=(x,z)=>{let k=false;for(let i=0,j=g.p.length-1;i<g.p.length;j=i++){const u=g.p[i],v=g.p[j];if((u[1]>z)!==(v[1]>z)&&x<(v[0]-u[0])*(z-u[1])/(v[1]-u[1])+u[0])k=!k}return k};for(let j=Math.max(0,(c-Z0)/HS|0);j<=Math.min(HZ-1,(d-Z0)/HS+1|0);j++)for(let i=Math.max(0,(a-X0)/HS|0);i<=Math.min(HX-1,(b-X0)/HS+1|0);i++)if(inP(X0+i*HS,Z0+j*HS))HT[j*HX+i]=g.y-.05}
+for(const g of ground)if((g.k==='p'||g.k==='k')&&g.p.length>2){if(Number.isFinite(g.deckY)){g.y=g.deckY;continue}const q=g.p.map(p=>Y(p[0],p[1])).sort((a,b)=>a-b);g.y=q[Math.floor(q.length*.6)]+.06;if(q.at(-1)-q[0]>4)g.y=q[q.length>>1]+.06;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of g.p){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}const inP=(x,z)=>{let k=false;for(let i=0,j=g.p.length-1;i<g.p.length;j=i++){const u=g.p[i],v=g.p[j];if((u[1]>z)!==(v[1]>z)&&x<(v[0]-u[0])*(z-u[1])/(v[1]-u[1])+u[0])k=!k}return k};for(let j=Math.max(0,(c-Z0)/HS|0);j<=Math.min(HZ-1,(d-Z0)/HS+1|0);j++)for(let i=Math.max(0,(a-X0)/HS|0);i<=Math.min(HX-1,(b-X0)/HS+1|0);i++)if(inP(X0+i*HS,Z0+j*HS))HT[j*HX+i]=g.y-.05}
 const FIELD=[[688.1,217.4],[678.5,326.7],[629.8,322.5],[639.5,213.1]];
 
 /* ---------- raster + collision ---------- */
