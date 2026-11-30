@@ -1,5 +1,6 @@
 // Bundles src/*.js into dist/: web build, single-file build, and a wrapper-less page for artifact hosting.
 import{readFileSync as r,writeFileSync as w,mkdirSync,readdirSync,cpSync}from'node:fs';
+import{createHash}from'node:crypto';
 mkdirSync('dist',{recursive:true});
 const guideSteps=['classes','activities','routes','utrp-source','hornslink-source'];
 const inlineGuide=Object.fromEntries(guideSteps.map(step=>[
@@ -10,6 +11,8 @@ const source=readdirSync('src').sort().map((f,i)=>(i>0&&process.env.PROF?`(windo
 const withGuide=images=>source.replace('/*PLAN_GUIDE_IMAGES*/ {}',()=>JSON.stringify(images));
 const staticPages=process.env.LONGHORN_GITHUB_PAGES==='1';
 const game=(staticPages?'window.LONGHORN_STATIC_PAGES=true;\n':'')+withGuide(webGuide);
+const webBundle='game.'+createHash('sha256').update(game).digest('hex').slice(0,16)+'.js';
+w('dist/'+webBundle,game);
 w('dist/game.js',game);
 w('dist/game.check.js',game);
 const script=body=>'<script>'+body+'</'+'script>';
@@ -18,7 +21,7 @@ const entry='<script data-campus-startup src="game.js"></script>';
 const h=template.replace(entry,()=>script(withGuide(inlineGuide)));
 const web=template
   .replace('data-campus-startup src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"', 'data-campus-startup defer src="vendor/three-r160.min.js"')
-  .replace(entry,'<script data-campus-startup defer src="game.js"></script>');
+  .replace(entry,`<script data-campus-startup defer src="${webBundle}"></script>`);
 const site='https://longhornsimulator.com/';
 const title='Longhorn Simulator | Explore UT Austin in 3D';
 const desc='Explore a walkable 3D UT Austin campus. Import classes and HornsLink events, plan the walk between them, and rehearse your route.';

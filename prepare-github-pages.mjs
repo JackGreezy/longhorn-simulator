@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 execFileSync(process.execPath, ['build.mjs'], {
   env: { ...process.env, LONGHORN_GITHUB_PAGES: '1' },
@@ -8,8 +8,10 @@ execFileSync(process.execPath, ['build.mjs'], {
 execFileSync(process.execPath, ['--check', 'dist/game.js']);
 
 const output = 'pages-dist';
+const [webBundle] = (await readFile('dist/index.html', 'utf8')).match(/game\.[0-9a-f]{16}\.js/) || [];
+if (!webBundle) throw new Error('Missing versioned game bundle.');
 await mkdir(output, { recursive: true });
-for (const name of ['index.html', 'game.js', 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'rooms.json', 'weather.json']) {
+for (const name of ['index.html', 'game.js', webBundle, 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'rooms.json', 'weather.json']) {
   await cp('dist/' + name, output + '/' + name, { recursive: true });
 }
 await writeFile(output + '/.nojekyll', '');
