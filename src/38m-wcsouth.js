@@ -884,6 +884,11 @@ const LONGVIEW_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'pearl2509',re:/^2509 Pearl Street Apartments$/,sign:{t:'2509',c:'#eae1d1'}},
+ {k:'stCharlesLeon',re:/^St\. Charles Condominiums$/},
+ {k:'west26Courtyard',re:/^709 West 26th Street Apartments$/,sign:{t:'709',c:'#e7e0d4'}},
+ {k:'sanPedro2710',re:/^2710 San Pedro Street Duplex$/},
+ {k:'parksAnnexB',re:/^Austin Parks and Recreation Annex B$/},
  {k:'nineHundredGarage',re:/^9Hundred Parking Garage$/,sign:{t:'900 WEST 23RD',c:'#f0e8d2'}},
  {k:'nineHundredApartments',re:/^9Hundred Apartments$/},
  {k:'sanRemo',re:/^San Remo Apartments$/},
@@ -7562,7 +7567,151 @@ function centralWestCampusFlats(b,s){
  return true;
 }
 
+function pearlAndLeonLowRise(b,s){
+ const G=gOf(GA,b.cx,b.cz),pearl=s.k==='pearl2509';
+ const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const street=edges.filter(e=>(pearl?-e.nx:e.nx)>.94).sort((a,c)=>c.L-a.L)[0];
+ if(!street)return false;
+ const grade=b.mid,eave=b.roof-(pearl?2.02:.68),deck=grade+(pearl?2.52:1.0);
+ const stone=pearl?'#d7c2a8':'#afc0c3',frame=pearl?'#9a8979':'#51656a',glass='#586c73';
+ const part=(e,u,y,d,w,h,thick,c)=>midrisePart(G,e,u,y,d,w,h,thick,c);
+ for(const e of edges){
+  const end=e.nx<-.93||e.nx>.93;
+  strip(G,e,b.base,deck,1,pearl?'dosRiosStone':'flat',pearl?'#c9b9a3':'#5a5c59',0,()=>0,0);
+  strip(G,e,deck,eave,pearl?3:2,pearl?'dosRiosStone':'saladoLaps',stone,0,()=>0,0);
+  const bays=Math.max(1,Math.round(e.L/(pearl?3.75:3.04))),w=e.L/bays;
+  if(e.L>=2.17&&(!end||e===street)){
+   for(let j=0;j<(pearl?3:2);j++){
+    const y=deck+.22+j*(pearl?2.59:2.38);
+    if(y+1.75>eave)continue;
+    for(let i=0;i<bays;i++){
+     const u=(i+.5)*w;
+     const balcony=pearl&&e===street&&i===1&&j<2;
+     if(balcony){
+      part(e,u,y-.10,.40,w*.78,.18,.86,'#9c8b75');
+      part(e,u,y+.02,.80,w*.80,.71,.12,'#c9b89e');
+     }
+     historicSash(G,e,u,y+.32,.05,w*(pearl?.55:.66),pearl?1.34:1.16,2,2,frame,glass);
+     if(!pearl&&!end&&j===0&&w>2.7){
+      part(e,u+w*.35,y-.12,.073,.67,1.91,.11,(i+j)%3?'#728180':'#cbaa50');
+     }
+    }
+   }
+  }
+  if(!pearl&&end&&e.L>5){
+   const y=yMinAlong(e);
+   part(e,e.L/2,y+.12,.051,e.L-.38,2.05,.075,'#2e3030');
+   for(const u of [.33,e.L/2,e.L-.33])part(e,u,y+.03,.20,.15,2.18,.15,'#a9aba3');
+  }
+  part(e,e.L/2,eave-.15,.025,e.L,.22,.24,frame);
+ }
+ if(pearl){
+  const y=yMinAlong(street),u=street.L*.51,w=street.L*.63;
+  part(street,u,y+.14,.07,w,2.08,.13,'#292f2d');
+  part(street,u,y+2.14,.14,w+.28,.22,.27,'#aaa093');
+  for(const a of [u-w/2-.12,u+w/2+.12])part(street,a,y,.15,.21,2.28,.28,'#baa890');
+  surveyedRoof(G,b.poly,street,eave,b.roof,'hip','#675d56');
+  s._sign=sign(street,.25*street.L,y+2.77,.25,s.sign.i,s.sign.c,.17);
+ }else{
+  const orientation={...street,ax:-931,az:-348.3,ux:.998,uz:.065,nx:-.065,nz:.998};
+  for(const [a,c,d,cap] of [[.0,10.4,5.45,43.79],[10.4,23.3,6.31,44],
+   [23.3,32.4,5.18,43.83],[32.4,51.5,5.58,43.91]]){
+   historicRoof(G,orientation,a,c,d,-d,eave,cap,.60,['#c9cdca','#b4b9ba','#91a2a3']);
+  }
+  fillUp(G,[b.poly],eave-.03,CO('#bfc4c4'));
+ }
+ return true;
+}
+
+function west26Courtyard(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const wall='#dcc8a5',trim='#4c6477',metal='#303e40',roof=b.roof,grade=b.mid;
+ const part=(e,u,y,d,w,h,thick,c)=>midrisePart(G,e,u,y,d,w,h,thick,c);
+ for(const e of edges){
+  strip(G,e,b.base,roof,2,'dosRiosStone',wall,0,()=>0,0);
+  part(e,e.L/2,roof-.22,.025,e.L,.27,.23,trim);
+  const facesCourt=Math.abs(e.nz)<.16&&e.L>12&&Math.abs(e.mx+560)<8&&e.mz<-480;
+  if(e.L<4||e.nz<-.93)continue;
+  const bays=Math.round(e.L/3.6),w=e.L/bays;
+  for(let level=0;level<2;level++){
+   const y=grade+.06+level*2.65;
+   if(facesCourt&&level){
+    part(e,e.L/2,y-.14,.42,e.L,.18,.90,'#b3a28b');
+    midriseRail(G,e,.05,e.L-.05,y,.88,metal);
+   }
+   for(let i=0;i<bays;i++){
+    const u=(i+.5)*w;
+    if(facesCourt)part(e,u-w*.25,y,.063,.78,2.03,.14,'#6f6654');
+    historicSash(G,e,u+(facesCourt?w*.13:0),y+.67,.052,w*.50,1.25,2,2,'#a49378','#657776');
+   }
+  }
+ }
+ fillUp(G,[b.poly],roof-.13,CO('#747d89'));
+ const cx=-559.4,cz=-492.5,y=Y(cx,cz)+.10;
+ const ellipse=(rx,rz)=>Array.from({length:32},(_,i)=>[cx+rx*Math.cos(i*TAU/32),cz+rz*Math.sin(i*TAU/32)]);
+ const outside=ellipse(3.02,4.91),water=ellipse(2.60,4.50);
+ fillUp(G,[outside,water.slice().reverse()],y+.04,CO('#c4ad8d'));
+ fillUp(G,[water],y+.016,CO('#459196'));
+ const gate={ax:-564,az:-500.8,mx:-559.5,mz:-500.8,ux:1,uz:0,nx:0,nz:-1,L:9};
+ const low=Y(gate.mx,gate.mz);
+ for(const u of [.2,8.82])part(gate,u,low-.04,0,.42,1.94,.46,'#b6a38a');
+ for(let i=0;i<30;i++)part(gate,.43+i*.286,low+.09,0,.039,1.65,.046,metal);
+ for(const h of [.28,1.52])part(gate,gate.L/2,low+h,0,8.55,.062,.060,metal);
+ part(gate,gate.L/2,low+.76,-.038,.47,.39,.048,'#64727a');
+ s._sign=sign(gate,gate.L/2,low+.96,.145,s.sign.i,s.sign.c,.023);
+ return true;
+}
+
+function sanPedro2710(b){
+ const G=gOf(GA,b.cx,b.cz);
+ const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z)),base=b.mid,eave=b.roof-1.94;
+ const east=edges.filter(e=>e.nx>.95).sort((a,c)=>c.L-a.L)[0];
+ if(!east)return false;
+ const color='#505b5d',frame='#303b39',wood='#9c6e46',glass='#586d64';
+ const part=(e,u,y,d,w,h,thick,c)=>midrisePart(G,e,u,y,d,w,h,thick,c);
+ for(const e of edges){
+  strip(G,e,b.base,base+1.72,1,'flat','#6c6e69',0,()=>0,0);
+  strip(G,e,base+1.72,eave,3,'cliffCypress',color,0,()=>0,0);
+  if(e.L<3.4)continue;
+  const bays=Math.round(e.L/3.44),w=e.L/bays;
+  for(let j=0;j<3;j++){
+   const deck=base+1.12+j*3.09;
+   for(let i=0;i<bays;i++){
+    const u=(i+.5)*w,tall=j>0&&i%3===0;
+    historicSash(G,e,u,deck+.66,.052,w*(tall?.32:.53),tall?1.96:1.46,1,tall?1:2,frame,glass);
+   }
+  }
+  if(e.nx<-.94&&e.L>7){
+   for(const h of [base+1.63,base+4.46]){
+    part(e,e.L/2,h-.16,.81,e.L-.54,.18,1.63,wood);
+    part(e,e.L/2,h+.02,1.62,e.L-.54,.20,.14,frame);
+    for(let j=0;j<5;j++)part(e,e.L/2,h+.22+j*.14,1.68,e.L-.58,.029,.035,frame);
+   }
+   historicSash(G,e,e.L*.63,base+1.68,.09,1.06,2.17,1,1,frame,glass);
+  }
+ }
+ surveyedRoof(G,b.poly,east,eave,b.roof,'side','#514e4b');
+ return true;
+}
+
+function parksAnnexB(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const fascia='#d2cfbf',roof=b.roof;
+ for(const e of edges){
+  strip(G,e,b.base,roof,2,'flat','#d0c7b5',0,()=>0,0);
+  midrisePart(G,e,e.L/2,roof-.21,.04,e.L,.27,.21,fascia);
+ }
+ fillUp(G,[b.poly],roof-.13,CO('#c5c4be'));
+ for(const [x,z,w,d] of [[-765,-1012.4,1.85,1.15],[-769.3,-1016.2,1.1,1.02],[-765.8,-1006.50,1.23,1.05],[-768.78,-1020.6,1.17,.74]])
+  box(G,x,roof-.08,z,w,.59,d,CO('#7d8581'),.075);
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='pearl2509'||s.k==='stCharlesLeon')return pearlAndLeonLowRise(b,s);
+ if(s.k==='west26Courtyard')return west26Courtyard(b,s);
+ if(s.k==='sanPedro2710')return sanPedro2710(b);
+ if(s.k==='parksAnnexB')return parksAnnexB(b);
  if(s.k==='nineHundredGarage'||s.k==='nineHundredApartments')return nineHundredComplex(b,s);
  if(s.k==='sanRemo'||s.k==='sanGabriel2217'||s.k==='sanAntonio2008')return centralWestCampusFlats(b,s);
  if(s.k==='lowerDragRetail')return lowerDragRetail(b);
