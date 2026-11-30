@@ -144,6 +144,9 @@ const DIR_PLACE_LINKS={
 
 /* Operator pages and published addresses take priority over community map tags. */
 const DIR_OFFICIAL={
+  'moontower':['https://moontoweratx.com/','2204 San Antonio St'],
+  'inspire on 22nd':['https://inspire22nd.com/','2200 Nueces St'],
+  '21 rio':['https://www.21rio.com/','2101 Rio Grande St'],
   'posse east':['https://www.posseeast.com/','2900 Duval St','Sports bar just across Duval Street from campus, serving burgers, sandwiches and Tex-Mex.'],
   'taco joint':['https://austintacojoint.com/','2809 San Jacinto Blvd','Campus location of the Austin taco shop, north of the engineering buildings.'],
   'medici roasting':['https://mediciroasting.com/pages/guadalupe','2222B Guadalupe St','Medici’s Guadalupe café is across the Drag from campus in the former Metro coffee shop.'],

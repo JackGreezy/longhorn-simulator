@@ -68,10 +68,74 @@ slot('union',[0,1].map(v=>(g,R)=>{fr(g,'#aeb6ba',0,0,TW,TH);for(let x=0;x<TW;x+=
  flo((y,f)=>{fr(g,'rgba(70,80,85,.22)',0,y,TW,2);const c=GL[(R()*3)|0];if(v){fr(g,'#e9ecec',17,y+14,38,38);fr(g,'#3b3f42',19,y+16,34,34)}fr(g,c,23,y+19,26,26);fr(g,'rgba(255,255,255,.22)',23,y+19,26,6)})}));
 slot('villas',[(g,R)=>{fr(g,'#ecebe6',0,0,TW,TH);flo((y)=>{fr(g,'#cfcac0',16,y+4,40,4);fr(g,'#17181a',15,y+8,9,50);fr(g,'#17181a',48,y+8,9,50);fr(g,GL[(R()*3)|0],24,y+8,24,50);fr(g,'rgba(255,255,255,.2)',24,y+8,24,8);fr(g,'#d3cec4',0,y+60,TW,3)})}]);
 slot('glassbox',[(g)=>{fr(g,'#2c4d5a',0,0,TW,TH);for(let x=0;x<TW;x+=18)fr(g,'#6f9aa6',x,0,2,TH);flo((y)=>{fr(g,'#1b2d36',0,y+56,TW,8);fr(g,'rgba(255,255,255,.12)',0,y+6,TW,18)})}]);
-slot('moon',[0,1].map(v=>(g,R)=>{fr(g,'#eef1f0',0,0,TW,TH);flo((y,f)=>{for(let k=0;k<2;k++){fr(g,['#8f979b','#a8afb2','#6e777c'][(R()*3)|0],R()*36,y+4+R()*10,22+R()*24,26+R()*30)}
- for(const x of[8,42]){fr(g,R()<.5?'#2f6f80':'#38424a',x,y+10,20,42);fr(g,'rgba(255,255,255,.2)',x,y+10,20,7)}});if(v)fr(g,'#2f8da3',0,0,15,TH)}));
-slot('inspP',[0,1].map(v=>(g,R)=>{fr(g,'#b3b8ba',0,0,TW,TH);for(let x=0;x<TW;x+=6)fr(g,'#a2a7a9',x,0,3,TH);flo((y)=>{for(let x=4;x<TW-8;x+=18){if(R()<.18){fr(g,'#dfe3e3',x,y+14,13,34)}else fr(g,v&&R()<.3?'#356b73':'#2f4a58',x,y+22,14,20)}fr(g,'rgba(60,70,75,.2)',0,y,TW,2)})}));
-slot('inspT',[0,1].map(v=>(g,R)=>{fr(g,v?'#8a8f92':'#e7ebeb',0,0,TW,TH);for(let x=0;x<TW;x+=8)fr(g,v?'#7a7f82':'#cfd4d5',x,0,2,TH);flo((y)=>{fr(g,v?'#2f3a43':(R()<.4?'#3f5360':'#6a5f78'),24,y+8,24,52);fr(g,'rgba(255,255,255,.18)',24,y+8,24,10);fr(g,'#f4f6f6',22,y+6,2,56);fr(g,'#f4f6f6',48,y+6,2,56)})}));
+slot('moon',[0,1,2].map(v=>(g,R)=>{
+ fr(g,v===1?'#515863':'#e9edeb',0,0,TW,TH);
+ if(v===0)fr(g,'#49525c',42,0,9,TH);
+ if(v===1)for(let x=0;x<TW;x+=12)fr(g,'#5b6470',x,0,1,TH);
+ if(v===2)fr(g,'#244d5e',0,0,18,TH);
+ flo((y,f)=>{
+  const left=v===1?9:19+(f%2)*6,w=v===1?24:18;
+  for(const x of v===1?[left,42]:[left]){
+   fr(g,'#2a353f',x,y+9,w,39);
+   fr(g,R()<.3?'#55808d':'#3f5c6b',x+2,y+11,w-4,34);
+   fr(g,'rgba(196,220,229,.24)',x+2,y+11,w-4,7);
+  }
+  if(v===2){
+   fr(g,'#478193',1,y+4,15,54);
+   fr(g,'#1d3645',1,y+41,15,2);
+  }
+  fr(g,v===1?'#667079':'#ced6d5',0,y+60,TW,2);
+ });
+}));
+slot('moonPodium',[(g)=>{
+ fr(g,'#e2e4df',0,0,TW,TH);
+ for(const x of [3,30,58])fr(g,'#56646c',x,0,7,TH);
+ for(let y=0;y<TH;y+=64)fr(g,'#c7cbca',0,y,TW,2);
+}]);
+slot('inspP',[0,1].map(v=>(g,R)=>{
+ fr(g,v?'#89959e':'#a8b4bc',0,0,TW,TH);
+ for(let x=0;x<TW;x+=7)fr(g,'rgba(69,82,92,.28)',x,0,1,TH);
+ flo(y=>{
+  for(const x of [6,28,50]){
+   fr(g,'#65737c',x,y+18,15,29);
+   fr(g,R()<.2?'#aeafb0':'#3e515d',x+2,y+20,11,25);
+   fr(g,'#c0c8cd',x,y+47,15,2);
+  }
+  fr(g,'#cbd1d3',0,y,TW,2);
+ });
+}));
+slot('inspT',[0,1].map(v=>(g,R)=>{
+ fr(g,v?'#89969f':'#d4dee1',0,0,TW,TH);
+ for(const x of [0,19,52,68])fr(g,v?'#a8b8be':'#edf1f0',x,0,2,TH);
+ flo(y=>{
+  fr(g,'#334c5c',22,y+4,26,53);
+  fr(g,R()<.25?'#69818c':'#547382',24,y+7,22,45);
+  fr(g,'#a6bbbf',24,y+7,22,2);
+  fr(g,'#304754',34,y+7,2,45);
+  fr(g,'#485861',22,y+41,26,4);
+ });
+}));
+slot('rioGarage',[0,1].map(v=>(g)=>{
+ fr(g,v?'#b3b4b1':'#5a5f6b',0,0,TW,TH);
+ flo(y=>{
+  for(const x of [5,34]){
+   fr(g,'#222933',x,y+25,25,19);
+   fr(g,'#aeb1b0',x,y+23,25,2);
+   if(v)for(let n=0;n<5;n++)fr(g,'#636c75',x,y+26+n*3,25,1);
+  }
+ });
+}));
+slot('rioUpper',[0,1].map(v=>(g,R)=>{
+ fr(g,v?'#c9c9c6':'#eeeee5',0,0,TW,TH);
+ flo(y=>{
+  for(const x of [6,39]){
+   fr(g,'#a1aaac',x,y+15,26,32);
+   fr(g,R()<.4?'#59778b':'#45627a',x+2,y+17,22,28);
+   fr(g,'#c0c4bc',x+11,y+17,2,28);
+  }
+  if(v)fr(g,'#575f6b',0,y+54,TW,10);
+ });
+}));
 slot('cast',[(g)=>{fr(g,'#666965',0,0,TW,TH);fr(g,'#d9d8d2',0,0,7,TH);
  flo(y=>{fr(g,'#273942',10,y+9,TW-16,42);fr(g,'#537f98',12,y+11,TW-20,37);
   for(const x of [26,46])fr(g,'#314652',x,y+11,2,37);
@@ -811,10 +875,14 @@ const SP=[
  {k:'castilian',re:/^The Castilian$/,sign:{t:'AMERICAN CAMPUS',c:'#273d50'}},
  {k:'yugoRio',re:/^Yugo Austin Rio$/,sign:{t:'YUGO AUSTIN RIO',c:'#eff4cf'}},
  {k:'yugoNueces',re:/^Yugo Austin Nueces$/,sign:{t:'YUGO AUSTIN NUECES',c:'#eff4cf'}},
- {k:'moontower',re:/^Moontower$/,fl:18,pod:3,set:2.5,pst:'moon',tst:'moon',mech:1,sign:{t:'MOONTOWER',c:'#d4672a',on:'roof'}},
+ {k:'moontower',re:/^Moontower$/,fl:18,pod:5,pst:'moonPodium',tst:'moon',measuredTower:true,towerFloors:13,mech:1,
+  tsel:(j,n,e)=>e.nx<-.85||e.nx>.8&&e.mx<-354?1:j===0||j===n-1?2:0,
+  sign:{t:'MOONTOWER',c:'#d4672a',on:'top'}},
  {k:'skyloft',re:/^Skyloft Austin$/,sign:{t:'SKYLOFT',c:'#f1f1e9',vertical:true}},
- {k:'inspire',re:/^Inspire on 22nd$/,fl:18,pod:6,set:2,pst:'inspP',tst:'inspT',crown:'trellis',sign:{t:'INSPIRE',c:'#1f2a30',on:'pod'}},
- {k:'rio21',re:/^21 Rio$/,fl:21,set:3,pst:'stoneG',pod:7,tst:'stuccoBal',tint:'#f6f4ef',bal:{p:2,c:'#c9b89a'},crown:'trellis',ctint:'#b4512a',mech:1,sign:{t:'21 RIO',c:'#2a2f33',on:'top'}},
+ {k:'inspire',re:/^Inspire on 22nd$/,fl:18,pod:6,set:1.3,pst:'inspP',tst:'inspT',tsel:'corner',crown:'trellis',
+  ctint:'#d3e0e3',sign:{t:'INSPIRE',c:'#1f2a30',on:'entry'}},
+ {k:'rio21',re:/^21 Rio$/,fl:21,set:2.4,pst:'rioGarage',pod:7,tst:'rioUpper',bal:{p:3,c:'#d4d3cb'},mech:1,
+  sign:{t:'21 RIO',c:'#ebede9',on:'entry'}},
  {k:'villasrio',re:/^Villas on Rio$/,sign:{t:'VILLAS ON RIO',c:'#ffffff',on:'pod'}},
  {k:'rise',re:/^Rise at West Campus$/,sign:{t:'RISE',c:'#ffffff',on:'pod'}},
  {k:'callaway',re:/^The Callaway House Austin$/,pod:5,measuredTower:true,pst:'louver',tst:'callT',tsel:'call',crown:'cap',ctint:'#8a4636',retail:0,garage:0,sign:{t:'THE CALLAWAY HOUSE',c:'#e4e5e0',on:'entry'}},
@@ -5066,6 +5134,12 @@ function build(b,s){
  if(front<0)E.forEach((e,i)=>{const p=PT(e,e.L/2,0,3);if(e.L>fl&&freeRoad(p[0],p[2])){fl=e.L;front=i}});
  const callEntry=s.k==='callaway'?E.find(e=>e.nz<-.9&&e.L>60):null;
  const callDoor=callEntry?(-387.25-callEntry.ax)/callEntry.ux:0;
+ if(b.entrance&&['moontower','inspire','rio21'].includes(s.k)){
+  const [x,z]=b.entrance;
+  const distance=e=>segDist(x,z,[e.ax,e.az,e.ax+e.ux*e.L,e.az+e.uz*e.L])[0];
+  const street=E.filter(e=>e.L>=8).sort((a,b)=>distance(a)-distance(b))[0];
+  if(street)front=E.indexOf(street);
+ }
  const standardEntry=s.k==='standard'?E.find(e=>e.nz<-.92&&e.L>60):null;
  if(standardEntry)front=E.indexOf(standardEntry);
  const unionEntry=union?E.find(e=>e.nx<-.9&&e.L>90):null;
@@ -5117,6 +5191,12 @@ function build(b,s){
     }
     fillUp(GW,outlines,tier.y1+(union?1:0),CO('#9d978d'));
    }
+   if(s.k==='moontower'){
+    // Pool and planted deck in the opening between the two wings.
+    box(GW,-351.8,podTop+.05,52.5,5.2,.22,11.8,CO('#d3d3c7'),.076);
+    box(GW,-351.8,podTop+.27,52.5,4.2,.07,10.8,CO('#55a9b7'),.076);
+    for(const x of [-357.1,-355.9])box(GW,x,podTop+.02,53.1,.8,.18,8.3,CO('#527647'),.076);
+   }
    if(s.k==='callaway')callawayTerrace(GW,b.tiers[0].y1);
    if(s.k==='standard')standardTerrace(GW,podTop);
    if(union)unionTerrace(GW,podTop);
@@ -5131,6 +5211,27 @@ function build(b,s){
  if(s.crown==='cap'){TE2.forEach(e=>{const y=roofY+1.0;qf(GW,PT(e,0,y,.2),PT(e,e.L,y,.2),PT(e,e.L,y,.6),PT(e,0,y,.6),UP,CO(s.ctint||'#cfcdc6'));strip(GW,e,roofY+.1,roofY+1.0,1,'flat',s.ctint||'#cfcdc6');})}
  fillUp(GW,[tr,...(hasT&&ring?[]:holes)],roofY+1.0,CO(nueces?'#c0bfba':'#7b7d7e'));
  if(union)unionRoofDetails(GW,TE2,roofY,b.tiers.at(-1).y1);
+ if(s.k==='moontower'||s.k==='inspire'){
+  // Panel banks visible in the January 2025 aerial. Leave service corridors open.
+  const banks=s.k==='moontower'
+   ?[[-370,31,5,3],[-370,58,5,5],[-351.5,34,5,4]]
+   :[[-469,68,5,4],[-469,84,5,5],[-452,68,5,3]];
+  for(const [x,z,wide,deep] of banks)for(let j=0;j<deep;j++)for(let i=0;i<wide;i++){
+   const u=x+i*.95,v=z+j*1.4,y=roofY+1.13;
+   if(![[u-.4,v],[u+.4,v],[u-.4,v+1.1],[u+.4,v+1.1]].every(([a,b])=>insideP(tr,a,b)))continue;
+   qf(GW,[u-.4,y+.18,v],[u+.4,y+.18,v],[u+.4,y,v+1.1],[u-.4,y,v+1.1],UP,
+     CO((i+j)%3===0?'#384d60':'#2e4050'));
+  }
+ }
+ if(s.k==='inspire'){
+  // The rooftop pool sits at the southeast end under pale steel frames.
+  const x=-449.4,z=84.0,y=roofY+1.03,angle=.076;
+  box(GW,x,y,z,7.5,.22,12.0,CO('#ded9ce'),angle);
+  box(GW,x,y+.22,z,6.05,.07,10.55,CO('#54a4bb'),angle);
+  for(const dx of [-3.4,3.4])for(const dz of [-5.4,5.4])
+   box(GW,x+dx,y,z+dz,.15,4.4,.15,CO('#dce6e8'));
+  for(let j=0;j<5;j++)box(GW,x,y+4.39,z-5.4+j*2.7,7,.12,.14,CO('#dce6e8'),angle);
+ }
  const rc=cenOf(tr);
  if(s.crown==='glass'){const r2=inset(tr,3.4);if(r2&&areaR(r2)>120){const ce=edgesOf(r2,(x,z)=>insideP(r2,x,z));ce.forEach(e=>strip(GW,e,roofY+1.0,roofY+1.0+2*FH,2,'glassbox','#ffffff',0));fillUp(GW,[r2],roofY+1.0+2*FH+.25,CO('#2a2e31'));
    ce.forEach(e=>strip(GW,e,roofY+1.0+2*FH,roofY+1.0+2*FH+.25,1,'flat','#2a2e31'))}}
@@ -5184,7 +5285,10 @@ function build(b,s){
   let ok=false;
   if(sg.on==='roof'){const te=edgesOf(tr,hasT&&ring?((x,z)=>insideP(ring,x,z)):solid);let be=te[0];for(const q of te)if(q.L>be.L&&frontOf(q))be=q;if(be){const h=3.2,sgd=SGN[sg.i],wq=h*sgd.w/SRH;if(wq<be.L-2){const s1=Math.max(0,be.L/2-wq/2),pc=PT(be,be.L/2,0,.5);box(GW,pc[0],roofY+1.0,pc[2],wq+.2,1.0,.35,C('#4a4e50'),Math.atan2(be.uz,be.ux));ok=sign(be,be.L/2,roofY+1.0+1.0+h/2,h,sg.i,sg.c,.5)}}}
   else if(sg.on==='top'&&(hasT||H>14)){const te=hasT?edgesOf(tr,ring?((x,z)=>insideP(ring,x,z)):solid):E;let be=te[0];for(const q of te)if(q.L>be.L&&frontOf(q))be=q;if(be)ok=sign(be,be.L/2,roofY-(hasT?3.6:1.9),hasT?3.2:2.2,sg.i,sg.c)}
-  if(sg.on==='entry'){const anchor=PT(e,e.L/2,0,1);ok=sign(e,e.L/2,Y(anchor[0],anchor[2])+3.65,.65,sg.i,sg.c)}
+  if(sg.on==='entry'){
+   const u=b.entrance&&['inspire','rio21'].includes(s.k)?clamp((b.entrance[0]-e.ax)*e.ux+(b.entrance[1]-e.az)*e.uz,2,e.L-2):e.L/2;
+   const anchor=PT(e,u,0,1);ok=sign(e,u,Y(anchor[0],anchor[2])+3.65,.65,sg.i,sg.c);
+  }
   for(const h of[hasT?2.4:2.1,1.6,1.1]){if(ok)break;ok=sign(e,e.L/2,(hasT?podTop:yg+RH)-1.9,h,sg.i,sg.c)}
   s._sign=ok}
  return true}

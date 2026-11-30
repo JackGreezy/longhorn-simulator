@@ -1723,12 +1723,31 @@ def detail_yugo_ruckus(records):
             raise ValueError(f"Missing sidewalk beside {name}")
 
 
+def detail_lower_west_campus_towers(records):
+    # Mark Hart Architecture photographs and the 2025 aerial show an
+    # east-facing recess over the podium. Preserve the surveyed outer walls.
+    moon, = [row for row in records if row[:2] == ["b", "Moontower"]]
+    podium = 53.2
+    footprint = survey.building_polygon(moon)
+    outline = Polygon([
+        (-374.9,25.3),(-342.5,28),(-343.8,44.1),(-358.4,42.9),
+        (-359.9,60.0),(-345.1,61.2),(-346.05,71.1),(-378.1,68.5),
+    ]).intersection(footprint)
+    assert outline.geom_type == "Polygon" and outline.is_valid
+    roof = moon[8][-1][1] if moon[8] else moon[5]
+    moon[5] = podium
+    moon[8] = [[podium, roof, [[survey.flat(orient(outline).exterior.coords[:-1])]]]]
+
+
 def connect_tower_entrances(records):
     sites = [
         ("Skyloft Austin", (-375.7,-45), (-415.5,-48.7), (-408.5,-48.05)),
         ("Torre Student Living", (-462.8,336.4), (-454.7,244.1), (-455.38,251.85)),
         ("Villas on Rio", (-535,222), (-527.7,105), (-530.61,151.6)),
         ("Rise at West Campus", (-438.6,58.2), (-435.2,12.9), (-437.51,43.65)),
+        ("Moontower", (-337.2,25.7), (-341.5,77.4), (-340.12,60.8)),
+        ("Inspire on 22nd", (-442.2,97.3), (-438.6,58.2), (-441.30,87.5)),
+        ("21 Rio", (-535,222), (-530.61,151.6), (-533.94,205.0)),
     ]
     for name, start, end, entry in sites:
         building, = [row for row in records if row[:2] == ["b", name]]
@@ -1745,7 +1764,7 @@ def connect_tower_entrances(records):
             if abs(i-j) == 1:
                 row[3][2*max(i,j):2*max(i,j)] = entry
                 break
-            if abs(i-j) == 2 and nodes[(i+j)//2] == entry:
+            if entry in nodes[min(i,j)+1:max(i,j)]:
                 break
         else:
             raise ValueError(f"Missing sidewalk beside {name}")
@@ -2797,6 +2816,7 @@ def main():
     detail_david_and_west_22nd(records)
     add_icon_tower(records)
     detail_yugo_ruckus(records)
+    detail_lower_west_campus_towers(records)
     connect_tower_entrances(records)
     detail_guadalupe_2801(records)
     detail_guadalupe_2828(records)
