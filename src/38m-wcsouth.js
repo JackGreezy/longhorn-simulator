@@ -962,6 +962,7 @@ const SP=[
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
  {k:'sigmaChiHouse',re:/^Sigma Chi$/,sign:{t:'ΣΧ',c:'#39362e'}},
  {k:'longviewTerrace',re:/^Longview Terrace$/,sign:{t:'LONGVIEW TERRACE',c:'#e5e7df'}},
+ {k:'preservationSquare',re:/^Preservation Square South Wing$/},
  {k:'westMlkGarage',re:/^1230 West MLK Parking Garage$/},
  {k:'lamar1901',re:/^1901 North Lamar Boulevard$/},
  {k:'caswellClubhouse',re:/^Caswell Tennis Center$/},
@@ -3117,6 +3118,68 @@ function surveyedRoof(G,ring,front,eave,top,type,color,gableColor=color){
    if(y>eave+.014||z>eave+.014)qf(G,pos(p,eave-.055),pos(q,eave-.055),pos(q,z),pos(p,y),normal,CO(e.nx*front.nx+e.nz*front.nz>.84?gableColor:color));
   }
  }
+}
+
+function preservationSquare(b){
+ const G=gOf(GA,b.cx,b.cz),inside=(x,z)=>insideP(b.poly,x,z);
+ const edges=edgesOf(b.poly,inside);
+ const front=edges.find(e=>e.mx<-726&&e.nz>.83&&e.L>10);
+ if(!front)return false;
+
+ const wall='#bab19f',trim='#e3ded0',glass='#556063',roof=b.roof;
+ const floor=b.base+1.06,eave=floor+6.45,upper=floor+3.14,porchDepth=1.84;
+ for(const e of edges){
+  const porch=e===front,depth=porch?-porchDepth:0;
+  const finish=e.mx<-721?wall:'#bfb9aa';
+  strip(G,e,Math.min(yMinAlong(e)-.15,floor-.30),eave,2,'saladoLaps',finish,0,undefined,depth);
+  if(porch)continue;
+  const bays=Math.max(1,Math.round(e.L/3.15));
+  if(e.L<2.2)continue;
+  for(let bay=0;bay<bays;bay++){
+   const u=(bay+.5)*e.L/bays;
+   for(const y of [floor+.79,upper+.68])historicSash(G,e,u,y,.049,.92,1.41,2,2,trim,glass);
+  }
+ }
+ const width=front.L,mid=width/2,part=(u,y,d,w,h,t,c)=>midrisePart(G,front,u,y,d,w,h,t,c);
+ for(const u of [.13,width-.13]){
+  part(u,floor-.20,-porchDepth/2,.21,eave-floor+.17,porchDepth,wall);
+ }
+ for(const y of [floor,upper])part(mid,y-.23,-porchDepth/2,width,.24,porchDepth+.15,trim);
+ for(const t of [.02,1/3,2/3,.98]){
+  part(t*width,floor-.03,0,.43,eave-floor+.04,.49,trim);
+  part(t*width,floor-.10,0,.54,.23,.57,'#d3cbbb');
+  part(t*width,eave-.21,0,.54,.20,.57,trim);
+ }
+ for(const y of [floor,upper]){
+  const back=-porchDepth+.07;
+  for(const t of [.16,.83])historicSash(G,front,t*width,y+.61,back,1.08,1.65,2,2,trim,glass);
+  part(mid,y+.01,back,1.04,2.25,.17,'#777566');
+  part(mid,y+1.12,back+.10,.62,.76,.033,glass);
+ }
+ for(let bay=0;bay<3;bay++){
+  const a=width*bay/3+.30,c=width*(bay+1)/3-.30,n=Math.ceil((c-a)/.22);
+  for(const y of [upper+.08,upper+.91])part((a+c)/2,y,.03,c-a,.079,.103,trim);
+  for(let k=0;k<=n;k++)part(lerp(a,c,k/n),upper+.14,.03,.056,.78,.062,trim);
+ }
+ for(let i=0;i<4;i++)part(mid,floor-.58+i*.14,.90-i*.24,1.91,.14,.27,'#b0a89a');
+ part(mid,eave-.36,.01,width+.20,.36,porchDepth*.45,trim);
+
+ const roofSections=[
+  [[-727,120.5],[-727.2,122.7],[-735.4,122],[-735.8,127.1],[-734.8,127.3],
+   [-735,130.5],[-722.1,131.5],[-721.9,129],[-721.45,128.95],[-721.45,120.88]],
+  [[-713.5,127.3],[-713.3,125.9],[-720.6,125.4],[-720.4,123.8],[-721.4,123.7],
+   [-721.1,120.9],[-721.45,120.88],[-721.45,128.95],[-719.1,128.7],[-719.6,135.1],
+   [-717.1,135.3],[-717.3,137.9],[-712,138.33],[-712,127.4]],
+  [[-702.4,139.1],[-701.9,130.6],[-703.9,130.5],[-703.8,129.4],[-709.3,128.9],
+   [-709.2,127.6],[-712,127.4],[-712,138.33]]
+ ];
+ const shingles=b.roofColor||'#514e4c';
+ for(const [i,ring] of roofSections.entries())
+  surveyedRoof(G,ring,front,eave,roof-[.18,1.05,0][i],'hip',shingles);
+ const pedimentWidth=width*.40;
+ historicRoof(G,front,mid-pedimentWidth/2,mid+pedimentWidth/2,.18,-3.04,
+  eave+.13,eave+1.31,0,[shingles,shingles,'#b7b0a3']);
+ return true;
 }
 
 function west22Porches(b){
@@ -8866,6 +8929,7 @@ function build(b,s){
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.k==='sigmaChiHouse')return sigmaChiHouse(b,s);
  if(s.k==='longviewTerrace')return longviewTerrace(b,s);
+ if(s.k==='preservationSquare')return preservationSquare(b);
  if(s.k==='westMlkGarage')return westMlkGarage(b);
  if(s.k==='lamar1901')return lamar1901(b);
  if(s.k==='caswellClubhouse'||s.k==='caswellCanopy')return caswellTennisClubhouse(b,s.k==='caswellCanopy');

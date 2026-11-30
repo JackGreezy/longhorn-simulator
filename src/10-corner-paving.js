@@ -211,6 +211,24 @@ const westCampusPaving = [
       [-1168.77,235.49], [-1168.20,239.85], [-1173.33,243.08], [-1180.16,244.22]
     ],
   },
+  // Preservation Square driveway off Pearl and the bays on either side.
+  { material: 'asphalt',
+    outline: [
+      [-739.7,113.2], [-731.2,109.4], [-724.7,109.6], [-717.6,109.7],
+      [-715.6,112.3], [-716.0,114.1], [-710.3,117.2], [-704.6,115.4],
+      [-706.1,111.4], [-705.7,105.8], [-700.3,106.7], [-695.3,106.9],
+      [-695.6,114.5], [-689.1,115.8], [-689.4,118.4], [-695.9,118.0],
+      [-696.2,124.9], [-701.7,124.3], [-702.5,120.1], [-709.1,119.7],
+      [-720.8,117.1], [-727.3,115.0], [-733.7,117.0], [-736.1,121.0],
+      [-740.1,120.0]
+    ],
+    stalls: [
+      [[-704.2,106.1],[-704.3,110.8]], [[-701.9,106.1],[-701.9,110.7]],
+      [[-701.7,120.7],[-701.8,124.5]], [[-699.4,120.7],[-699.5,124.6]],
+      [[-697.1,120.7],[-697.4,124.6]]
+    ],
+    cars: [[-702.8,108.9,0],[-700.55,122.6,0]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -219,7 +237,8 @@ const westCampusPaving = [
 function westCampusPavedAt(x,z) {
   const north = x >= -611 && x <= -219 && z >= -1110 && z <= -806;
   const westMlk = x >= -1183 && x <= -1168 && z >= 232 && z <= 245;
-  if (!north && !westMlk) return false;
+  const west21 = x >= -741 && x <= -689 && z >= 105 && z <= 126;
+  if (!north && !westMlk && !west21) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }
