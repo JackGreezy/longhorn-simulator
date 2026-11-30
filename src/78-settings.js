@@ -35,7 +35,7 @@ KB.load();
 /* ----- cameras ----- */
 const VIEWS=['third','far','shoulder','first'],VNAME={third:'Third person',far:'Far view',shoulder:'Over the shoulder',first:'First person'};
 let camView=VIEWS.includes(SET.c.view)?SET.c.view:'third',camSide=SET.c.side<0?-1:1,camPrev='third';
-function setView(v,quiet){camView=v;SET.c.view=v;SET.c.side=camSide;saveSet();if(v!=='first')camPitch=clamp(camPitch,-.25,1.1);if(!quiet)toast(VNAME[v]+(v==='shoulder'?(camSide>0?', right shoulder.':', left shoulder.'):'.'),1.4);if(SUI.open)sRender()}
+function setView(v,quiet){camView=v;SET.c.view=v;SET.c.side=camSide;saveSet();if(v!=='first')camPitch=clamp(camPitch,-1.25,1.1);if(!quiet)toast(VNAME[v]+(v==='shoulder'?(camSide>0?', right shoulder.':', left shoulder.'):'.'),1.4);if(SUI.open)sRender()}
 function camCycle(){setView(VIEWS[(VIEWS.indexOf(camView)+1)%VIEWS.length])}
 function camFirstToggle(){if(camView==='first')setView(camPrev==='first'?'third':camPrev);else{camPrev=camView;setView('first')}}
 function camSwap(){camSide=-camSide;if(camView==='third'||camView==='far')camView='shoulder';setView(camView)}
@@ -136,15 +136,15 @@ function placeName(x,z,k){const s=streetAt(x,z);
  const bn=bk?(targets[bk].b.name||bk):'';
  if(bk&&bd<70)return{name:'Near '+bn,sub:s?'On '+s:''};if(s)return{name:s,sub:bk&&bd<220?'Near '+bn:''};return{name:'Campus pin',sub:bk?'Nearest named place: '+bn:''}}
 function dropPin(x,z){let k=keyAt(x,z);if(!k){let m=18/view.s;for(const q in targets){const b=targets[q].b;if(!b.code&&view.s<=2.2)continue;const d=Math.hypot(b.cx-x,b.cz-z);if(d<m){m=d;k=q}}}
- const n=placeName(x,z,k),t=k&&targets[k]?targets[k].n:null;MP={x:t?t.x:x,z:t?t.z:z,key:k,name:n.name,sub:n.sub};pinTxt='';pinCard();bigMap();blip(660,.08)}
+ const n=placeName(x,z,k),t=k&&targets[k]?targets[k].n:null;MP={x:t?t.x:x,z:t?t.z:z,rx:x,rz:z,key:k,name:n.name,sub:n.sub};pinTxt='';pinCard();bigMap();blip(660,.08)}
 function clearPin(){MP=null;pinTxt='';pinBeam.visible=pinSp.visible=false;pinCard();if(!$('big').hidden)bigMap()}
-function pinStats(){const lin=Math.hypot(MP.x-me.x,MP.z-me.z),a=near(me.x,me.z),b=near(MP.x,MP.z),r=a&&b?pathTo(a,b):null;let w=null;if(r)w=r.d+Math.hypot(me.x-a.x,me.z-a.z)+Math.hypot(MP.x-b.x,MP.z-b.z);return{lin,w,min:w===null?null:Math.max(1,Math.ceil(w/1.34/60))}}
-function walkPin(){if(!MP)return;if(st.leg){toast('Finish your class walk first, or teleport.',2.4);return}const p=MP,n=near(p.x,p.z),to={key:'pin',label:p.name,x:n.x,z:n.z,n},w=walkOf({n:near(me.x,me.z)},to)||{min:2,d:80,up:0,p:[]};
+function pinStats(){const me=outP(),lin=Math.hypot(MP.x-me.x,MP.z-me.z),a=near(me.x,me.z),b=near(MP.x,MP.z),r=a&&b?pathTo(a,b):null;let w=null;if(r)w=r.d+Math.hypot(me.x-a.x,me.z-a.z)+Math.hypot(MP.x-b.x,MP.z-b.z);return{lin,w,min:w===null?null:Math.max(1,Math.ceil(w/1.34/60))}}
+function walkPin(){if(!MP)return;if(st.leg){toast('Finish your class walk first, or teleport.',2.4);return}if(ins)leave();const p=MP,n=near(p.x,p.z),to={key:'pin',label:p.name,x:n.x,z:n.z,n},w=walkOf({n:near(me.x,me.z)},to)||{min:2,d:80,up:0,p:[]};
  $('big').hidden=true;st.leg=null;st.wander=true;st.guide={it:{name:p.name,room:'',start:'10:00'},to,k:0,n:1,x:n.x,z:n.z,w};st.rate=w.min/Math.max(20,w.d/7.5);reroute();mode='play';hud();toast(`To ${p.name}. About ${Math.ceil(w.min)} min at a normal walk.`,3.5)}
 function pinCard(){const c=$('pincard'),big=$('big');if(!c)return;if(!MP){c.hidden=true;big.classList.remove('haspin');return}c.hidden=false;big.classList.add('haspin');
  const s=pinStats(),k=MP.key,rooms=k&&targets[k]&&targets[k].b.code&&(ROOMS[k]||(RDATA&&RDATA.b&&RDATA.b[k]));
  const b=(t,f,hot)=>{const e=el('button','btn sm'+(hot?' hot':''),t);e.type='button';e.onclick=f;return e},row=el('div','go');
- row.append(b('Teleport',()=>{const p=MP;clearPin();teleport(p.x,p.z)},true),b('Walk there',walkPin));if(rooms)row.append(b('Rooms',()=>{const q=k;openRooms(q)}));row.append(b('Clear pin',clearPin));
+ row.append(b(typeof wayIn==='function'&&!st.leg&&wayIn(k&&targets[k]?targets[k].b:bldAt(MP.rx??MP.x,MP.rz??MP.z))?'Teleport inside':'Teleport',()=>{const p=MP;clearPin();arrive(p.rx??p.x,p.rz??p.z,p.key&&targets[p.key]?targets[p.key].b:null)},true),b('Walk there',walkPin));if(rooms)row.append(b('Rooms',()=>{const q=k;openRooms(q)}));row.append(b('Clear pin',clearPin));
  c.replaceChildren(el('b','pn',MP.name),...(MP.sub?[el('span','',MP.sub)]:[]),el('span','',`${fmtD(s.lin)} straight line · ${s.w===null?'no walking route found':fmtD(s.w)+' on foot, about '+s.min+' min'}`),row)}
 function pinTick(dt){if(!MP){return}const d=Math.hypot(MP.x-me.x,MP.z-me.z);
  if(mode==='play'&&!ins&&d<5){const nm=MP.name;clearPin();if(!st.guide)toast('You reached '+nm+'.',2);return}

@@ -49,6 +49,43 @@ const roseF=(G,b,E,r)=>{const e=faceR(E,true);if(!e)return;const g=Y(...P2(e,2,0
   const d=P2(e,.2,0);box(G,d[0],g,d[1],2.6,4.2,.35,C('#cfc3a8'),e.rot);const d2=P2(e,.4,0);box(G,d2[0],g,d2[1],1.8,3.4,.2,C('#3a2c22'),e.rot);const d3=P2(e,.3,0);box(G,d3[0],g+3.4,d3[1],1.6,.9,.2,C('#3a2c22'),e.rot)};
 const crenF=(G,E)=>{for(const e of E){if(e.L<4||!outside(e))continue;const n=Math.floor(e.L/1.7);for(let k=0;k<n;k++){const u=(k+.5)/n*e.L-e.L/2,x=e.mx+e.ux*u+e.nx*.25,z=e.mz+e.uz*u+e.nz*.25;if(nearCorner(x,z))continue;box(G,x,e.top,z,.85,1,.5,C('#d6c9ad'),e.rot)}}};
 const porticoF=(G,e,col,H,n)=>{const W=Math.min(13,e.L-1),D=3.4,y=Y(...P2(e,D,0)),wh=C(col);for(let k=0;k<n;k++){const u=(k/(n-1)-.5)*(W-1),q=P2(e,D,u);cyl(G,q[0],y,q[1],.4,.34,H,wh,10);box(G,q[0],y-.1,q[1],1,.3,1,wh,e.rot)}const c=P2(e,D/2,0);box(G,c[0],y+H,c[1],W+.6,.9,D+.8,wh,e.rot);box(G,c[0],y+H+.9,c[1],W-1,.5,D,wh.clone().lerp(C('#c9b99c'),.2),e.rot);const st=P2(e,D+.7,0);box(G,st[0],y-.4,st[1],W+1,.5,1.6,C('#bdb3a2'),e.rot)};
+function morganPorch(G,e){
+ const width=Math.min(10,e.L-.8),depth=2.7,white=C('#f2eddf'),siding=C('#e0cc9c');
+ const y=Y(...P2(e,depth,0))+.62,center=P2(e,depth/2,0);
+ for(const floor of[0,3.25]){
+  const deck=y+floor;
+  box(G,center[0],deck-.17,center[1],width,.17,depth,C('#9d998f'),e.rot);
+  for(const u of[-.43,-.145,.145,.43].map(f=>f*width)){
+   const [x,z]=P2(e,depth-.17,u);
+   cyl(G,x,deck,z,.15,.13,3.28,white,10);
+   box(G,x,deck+3.13,z,.38,.17,.38,white,e.rot);
+  }
+  if(floor){const [x,z]=P2(e,depth-.21,0);
+   box(G,x,deck+.87,z,width-.55,.075,.1,white,e.rot);
+   for(let u=-width/2+.42;u<width/2-.25;u+=.36){
+    const [px,pz]=P2(e,depth-.21,u);
+    box(G,px,deck,pz,.052,.88,.065,white,e.rot);
+   }}
+ }
+ box(G,center[0],y+6.5,center[1],width+.25,.24,depth+.16,white,e.rot);
+ const point=(u,h)=>{const [x,z]=P2(e,depth+.12,u);return [x,h,z]};
+ const a=point(-width/2,y+6.74),b=point(width/2,y+6.74),c=point(0,y+8.2);
+ const normal=[e.nx,0,e.nz];
+ G.tri(a,b,c,normal,siding);G.tri(c,b,a,normal.map(v=>-v),siding);
+ const rear=p=>[p[0]-e.nx*(depth+.12),p[1],p[2]-e.nz*(depth+.12)];
+ for(const [low,high] of [[a,c],[c,b]]){
+  const back=rear(low),backHigh=rear(high),shingle=C('#5a5753');
+  const u=new T.Vector3().fromArray(high).sub(new T.Vector3().fromArray(low));
+  const v=new T.Vector3().fromArray(back).sub(new T.Vector3().fromArray(low));
+  const n=u.cross(v).normalize();
+  if(n.y>0)G.quad(low,high,backHigh,back,n.toArray(),shingle);
+  else G.quad(back,backHigh,high,low,n.negate().toArray(),shingle);
+ }
+ for(let k=0;k<3;k++){
+  const [x,z]=P2(e,depth+.3+(2-k)*.23,0);
+  box(G,x,y-.62,z,2.7,(k+1)*.18,.31,white,e.rot);
+ }
+}
 
 /* ---- the buildings: what each one is known for ---- */
 const DK='#2c3034';
@@ -74,12 +111,14 @@ const SPEC=[
  [/^University Co-op$/,{crown:['#bf5700'],marq:'#bf5700',sign:['UNIVERSITY CO-OP','#bf5700','#ffffff',17,'c']}],
  [/^The Quarters at Hardin House$/,{bal:['#d7d2c6',8,'stack'],crown:['#cfc7b6'],marq:'#5a3d2a',sign:['HARDIN HOUSE','#5a3d2a','#f2e8d4',12,'m']}],
  [/^Goodall Wooten House$/,{crown:['#f4f0e6'],portico:['#f7f4ec',6.4,4]}],
+ [/^Chabad House$/,{morgan:true}],
  [/^Scottish Rite Dormitory$/,{cren:1,portico:['#e8dfc9',7,4]}],
  [/^University Christian Church$/,{church:{hw:2.2,h:9,col:'#d8cdb6',sp:15,roof:'#8d9498'},rose:2.2}],
  [/^University United Methodist Church$/,{church:{hw:2.6,h:7,col:'#c9a47f',sp:6,roof:'#5a4a40'},rose:2.4}],
  [/^Saint Austin Catholic Church$/,{church:{hw:2.4,h:8,col:'#cfc0a4',sp:10,roof:'#6a6a64'},rose:2.2}]
 ];
-for(const[re,sp]of SPEC)for(const b of blds){if(!re.test(b.name)||tris(BG)>TRI_B)continue;
+const WC_SKIP=/^(Rambler|GrandMarc Austin|Union on 24th|Villas on 24th|Yugo Austin (Waterloo|Rio|Nueces)|The Mark Austin|The Nine at West Campus)$/;
+for(const[re,sp]of SPEC)for(const b of blds){if(!re.test(b.name)||WC_SKIP.test(b.name)||(!sp.portico&&window.__WC_SKIP?.has(b.name))||tris(BG)>TRI_B)continue;
   const G=gOf(BG,b.cx,b.cz),E=edgesOf(b.poly,b.poly),tp=topOf(b),R=tp.p===b.poly?E:edgesOf(tp.p,tp.p);for(const e of E)e.top=b.roof;
   if(sp.fins)finsF(G,E,C(sp.fins[0]),sp.fins[1],sp.fins[2],b.roof);
   if(sp.bal)balcF(G,E,C(sp.bal[0]),sp.bal[1],sp.bal[2],b.roof);
@@ -91,6 +130,7 @@ for(const[re,sp]of SPEC)for(const b of blds){if(!re.test(b.name)||tris(BG)>TRI_B
   if(sp.church)spireF(G,b,E,sp.church);
   if(sp.rose)roseF(G,b,E,sp.rose);
   if(sp.cren)crenF(G,E);
+  if(sp.morgan){const e=faceR(E.filter(face=>face.nx<-.9),true);if(e)morganPorch(G,e)}
   if(sp.portico){const e=faceR(E,true);if(e)porticoF(G,e,sp.portico[0],sp.portico[1],sp.portico[2])}}
 for(const g of BG.values()){const m=addG(g,mats.r)}
 
@@ -101,8 +141,10 @@ const used=[],lamps=window.__lamps||[],okSpot=(x,z,r,gap)=>{if(!inReg(x,z)||near
 /* street trees in stone planters, alternate sides, off the roadway */
 {const G=gOf(SG,0,0),GS=[C('#4f7f3f'),C('#5a8a45'),C('#476f38')];let nT=0,side=1;
  for(const w of ways){if(w.cls!=='r'||w.br||!NAMES.test(w.name))continue;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<12)continue;const tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L,nx=-tz,nz=tx;
-  for(let t=7;t<L-5&&nT<260;t+=15){side=-side;const d=w.w/2+1.9;const x=a[0]+tx*t+nx*d*side,z=a[1]+tz*t+nz*d*side;if(!okSpot(x,z,.9,13))continue;
-   used.push([x,z]);nT++;const y=Y(x,z),g=GS[nT%3];box(G,x,y,z,1.5,.5,1.5,C('#9c9487'));box(G,x,y+.45,z,1.2,.05,1.2,C('#4a3a2c'));cyl(G,x,y+.5,z,.11,.08,2.5,C('#5a4632'),5);cyl(G,x,y+2.4,z,.3,1.6,1.3,g,7);cyl(G,x,y+3.5,z,1.5,.2,1.4,g.clone().lerp(C('#7aa85a'),.25),7)}}}}
+  for(let t=7;t<L-5&&nT<260;t+=15){side=-side;const d=w.w/2+1.9;const x=a[0]+tx*t+nx*d*side,z=a[1]+tz*t+nz*d*side;
+   // Leave the documented entrance bays clear of generated planters.
+   if(Math.hypot(x+242,z-73)<4.6||Math.hypot(x+212,z+270)<4.6||!okSpot(x,z,.9,13))continue;
+   used.push([x,z]);nT++;const y=Y(x,z),g=GS[nT%3];box(G,x,y,z,1.5,.5,1.5,C('#9c9487'));box(G,x,y+.45,z,1.2,.05,1.2,C('#4a3a2c'));cyl(G,x,y+.5,z,.11,.08,2.5,C('#5a4632'),5);{const g2=g.clone().lerp(C('#7aa85a'),.2),s=.9+((nT*37)%10)/28;cyl(G,x,y+2.25,z,.35*s,1.2*s,.55,g,10);cyl(G,x,y+2.8,z,1.2*s,1.5*s,.6,g,10);cyl(G,x,y+3.4,z,1.5*s,1.35*s,.65,g2,10);cyl(G,x,y+4.05,z,1.35*s,.85*s,.6,g2,10);cyl(G,x,y+4.65,z,.85*s,.1,.4,g2,10)}}}}}
 /* storefront edges: cafe tables, sandwich boards, string lights */
 {const G=gOf(SG,-300,0),LB=gOf(LG,-300,0),chair=C('#33383c'),tops=['#e9e2d0','#cfa04a','#9ec4cf','#d77a5a'].map(C);let nTab=0,nBd=0,edgesDone=0;
  for(const b of blds){if(b.code||b.garage||b.house||tris(SG)>TRI_S)continue;if(b.cx<-720||b.cx>-130||b.cz<-690||b.cz>490)continue;const H=b.roof-b.base,A=Math.abs(areaOf(b.poly));if(H>20||A<120||A>1800)continue;
@@ -131,7 +173,7 @@ const MUR=[
  (g,w,h)=>{const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#f8d98a');s.addColorStop(1,'#f4a7a0');g.fillStyle=s;g.fillRect(0,0,w,h);g.fillStyle='#fff3cf';g.beginPath();g.arc(w*.25,h*.35,h*.15,0,TAU);g.fill();for(let r=0;r<4;r++){g.fillStyle=['#2f8f93','#37a3a0','#2a7a86','#1f6577'][r];g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=16)g.lineTo(x,h*(.62+r*.11)+Math.sin(x/38+r)*10);g.lineTo(w,h);g.fill()}g.fillStyle='#c9482f';g.beginPath();g.moveTo(w*.55,h*.66);g.lineTo(w*.8,h*.66);g.lineTo(w*.78,h*.7);g.lineTo(w*.57,h*.7);g.fill()},
  (g,w,h)=>{g.fillStyle='#2f4a5f';g.fillRect(0,0,w,h);g.fillStyle='#f0c24a';for(let i=0;i<14;i++){g.fillRect((i*89)%w,(i*37)%(h*.3),4,4)}g.fillStyle='#8a5a3a';g.fillRect(w*.1,h*.62,w*.8,h*.38);for(let i=0;i<8;i++){g.fillStyle=['#c9482f','#e0b43a','#3b7a5a','#5a7be0'][i%4];g.fillRect(w*.12+i*w*.095,h*.5+(i%3)*8,w*.08,h*.12-(i%3)*8)}g.fillStyle='#d9b87a';g.beginPath();g.ellipse(w*.5,h*.38,h*.17,h*.2,0,0,TAU);g.fill();g.fillStyle='#fff';for(const s of[-1,1]){g.beginPath();g.arc(w*.5+s*h*.07,h*.34,h*.06,0,TAU);g.fill()}g.fillStyle='#2f4a5f';for(const s of[-1,1]){g.beginPath();g.arc(w*.5+s*h*.07,h*.34,h*.025,0,TAU);g.fill()}g.fillStyle='#e0a040';g.beginPath();g.moveTo(w*.5-6,h*.4);g.lineTo(w*.5+6,h*.4);g.lineTo(w*.5,h*.47);g.fill()}
 ];
-{const cand=[];for(const b of blds){if(b.code||b.garage||b.house||SPEC.some(([re])=>re.test(b.name)))continue;const H=b.roof-b.base;if(H<6||H>28)continue;
+{const cand=[];for(const b of blds){if(b.code||b.garage||b.house||window.__WC_SKIP.has(b.name)||SPEC.some(([re])=>re.test(b.name)))continue;const H=b.roof-b.base;if(H<6||H>28)continue;
   for(const e of edgesOf(b.poly,b.poly)){if(e.L<14||!outside(e))continue;const p=P2(e,3,0);if(!inReg(p[0],p[1])||!roadClear(p[0],p[1],1)||!free(p[0],p[1]))continue;const r=roadNear(e.mx+e.nx*5,e.mz+e.nz*5,40,true);if(!r||!NAMES.test(r.w.name))continue;cand.push({b,e,d:r.d,s:r.d+(e.L>20?-4:0)+rnd0()*14})}}
  cand.sort((p,q)=>p.s-q.s);const picked=[];for(const c of cand){if(picked.length>=6)break;if(picked.some(q=>Math.hypot(q.e.mx-c.e.mx,q.e.mz-c.e.mz)<70))continue;picked.push(c)}
  picked.forEach((c,i)=>{const e=c.e,w=Math.min(11,e.L-3),h=w*.44,y=Y(...P2(e,1.5,0))+1.2,x=e.mx+e.nx*.07,z=e.mz+e.nz*.07;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({map:canvas(1024,Math.round(1024*.44),MUR[i%MUR.length])}));m.position.set(x,y+h/2,z);m.lookAt(x+e.nx*5,y+h/2,z+e.nz*5);scene.add(m)})}

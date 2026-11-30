@@ -90,16 +90,50 @@ const CH=[
  [/^University Christian Church$/,null,(G,b,E,F)=>{const R=rectFit(b.poly,Math.atan2(F.nz,F.nx));if(R)gable(G,R,b.roof,Math.min(4.2,R.hw*.5),'#8d9498','#d3cab1');
    if(fok(F,0,2.2)){const g=F.g;fb(G,F,0,.45,g,6.4,Math.min(11,wallH(b,F)),.9,'#ddd5bd');for(let k=-2;k<=2;k++)fb(G,F,k*.95,.95,g+1.2,.4,Math.min(8.4,wallH(b,F)-2.4),.12,'#bfb396');
      fq(G,F,-1.4,1.4,g,g+3.8,.93,WOOD);fb(G,F,0,1.6,g+4,4.4,.3,2.6,'#d9d4c8');frose(G,F,0,g+Math.min(9.4,wallH(b,F)-1.5),1.0,.93)}}],
- /* St. Austin Catholic, Guadalupe: original church stays in the 2020s redevelopment; 38b spire kept as its tower. Materials are a guess */
- [/^Saint Austin Catholic Church$/,[1,0],(G,b,E,F)=>{const R=rectFit(b.poly,Math.atan2(F.nz,F.nx));if(R)gable(G,R,b.roof,Math.min(6.5,R.hw*.7),'#6e6a62','#cdb48a');
-   if(fok(F,0,2.6)){const g=F.g;fb(G,F,0,.4,g-.2,6.2,.6,.8,'#e3d8bd');flan(G,F,0,g,4.6,6.4,.85,'#e3d8bd');flan(G,F,0,g,3.4,5.4,.88,WOOD);for(const s of[-5,5])flan(G,F,s,g+2.6,1.3,4.2,.07,GLASS);frose(G,F,0,g+Math.min(10.2,wallH(b,F)-2.2),1.7,.3);steps(G,F,5.6,.8)}
-   buttress(G,E,b.roof,2.5,'#cdb48a',6.5,F.e)}],
+ /* St. Austin Catholic, Guadalupe: original 1950s nave and limestone bell tower. */
+ [/^Saint Austin Catholic Church$/,[1,0],(G,b,E)=>{
+  const stone='#d7d0bd',joint='#b5ab97',roof='#a6a7a0',glass='#465458',cross='#3a3d3c';
+  for(const e of E){
+   const f=frame(e);
+   fq(G,f,-e.L/2,e.L/2,b.base,b.roof,0,stone);
+   for(let y=b.mid+.4;y<b.roof;y+=1.13)fb(G,f,0,.018,y,e.L,.031,.054,joint);
+  }
+  fillR(G,[b.poly],b.roof,C(roof),false);
+  const front=E.find(e=>e.nx>.92&&e.mz>332&&e.L>9);
+  if(front){
+   const f=frame(front);
+   const y=f.g;
+   fq(G,f,-1.7,1.7,y+.18,y+3.84,.066,'#85796a');
+   fq(G,f,-1.44,1.44,y+.25,y+3.56,.09,'#413c36');
+   fb(G,f,0,.093,y+.25,.055,3.32,.037,'#938979');
+   for(const u of[-3.2,3.2])fb(G,f,u,.095,y+1.7,.19,5.4,.078,cross);
+   frose(G,f,0,y+9.5,.74,.078,glass,stone);
+   fb(G,f,0,.13,y+7.55,.091,3.01,.046,cross);
+   fb(G,f,0,.13,y+9.49,1.47,.083,.046,cross);
+   fb(G,f,0,.47,y-.018,4.1,.11,1.08,stone);
+  }
+  const tower=b.tiers[0]?.s[0]?.[0];
+  if(tower){
+   for(const e of eds(tower)){
+    const f=frame(e);
+    fq(G,f,-e.L/2,e.L/2,b.base,b.top,0,stone);
+    if(e.nx>.85){
+     const y=b.top;
+     fb(G,f,0,.09,y-6.7,.106,7.1,.092,cross);
+     fb(G,f,0,.087,y-1.3,e.L*.94,.14,.089,cross);
+    }else if(e.nz<-.85){
+     const y=b.mid+4.5,ht=b.top-y-.68,width=e.L-.57;
+     fq(G,f,-width/2,width/2,y,y+ht,.04,'#726456');
+     for(let u=-width/2+.16;u<width/2;u+=.28)fb(G,f,u,.057,y,.055,ht,.09,'#504a41');
+    }
+   }
+   fillR(G,[tower],b.top,C('#b0aa98'),false);
+  }
+ }],
  /* All Saints' Episcopal: 1899-1900 Gothic Revival, native limestone with smooth-stone trim, steep gables, lancets, slate roofs on tower and nave */
  [/^All Saints' Episcopal Church$/,null,(G,b,E,F)=>{capTiers(G,b,6.8,'#4d5258');const R=rectFit(b.poly,longAxis(b.poly));if(R)gable(G,R,b.roof,R.hw*1.05,'#4d5258','#cbbe9e');
    if(fok(F,0,2.4)){const g=F.g;fb(G,F,0,.35,g-.2,4.6,.5,.7,'#e6dcc2');flan(G,F,0,g,3.6,5.2,.7,'#e6dcc2');flan(G,F,0,g,2.6,4.3,.73,WOOD);for(const s of[-1.7,0,1.7])flan(G,F,s,g+6,1,s?3.2:4.2,.07,GLASS);steps(G,F,4.2,.7)}
    buttress(G,E,b.roof,1.8,'#bdb08f',4.4,F.e)}],
- /* University Presbyterian, San Antonio: brick, red tile, painted wooden soffits on curved brackets; main section faces west (portfolio description) */
- [/^University Presbyterian Church$/,[-1,0],(G,b,E,F)=>{eaveBrackets(G,E,b.roof+.1,'#7a5a40',2.3);if(fok(F,0,3.4)){const g=F.g;fb(G,F,0,1.5,g-.2,9,.35,3,'#efe7d6');fb(G,F,0,1.5,g+4.6,9,.45,3.2,'#efe7d6');for(const s of[-3.6,-1.2,1.2,3.6]){const p=WP(F,s,2.9,g);cyl(G,p[0],g,p[2],.18,.18,4.6,C('#efe7d6'),8)}steps(G,F,9,2.7)}}],
  /* Congregational Church of Austin: 1923 Hugo Kuehne, older stained glass reused; Gothic details are a guess */
  [/^Congregational Church of Austin$/,null,(G,b,E,F)=>{capTiers(G,b,5,'#8a5a40');if(fok(F,0,2.2)){const g=F.g;fb(G,F,0,.35,g-.2,4,.5,.7,'#e0d3b4');flan(G,F,0,g,3,4.6,.7,'#e0d3b4');flan(G,F,0,g,2.2,3.8,.73,WOOD);steps(G,F,3.8,.7)}buttress(G,E,b.roof,1.4,'#c9b99a',5,F.e)}],
  /* Texas Hillel (Topfer Center): 2006 Alterstudio, brick and Lueders limestone, three steel-clad boxes on San Antonio St, inscribed limestone slabs */
@@ -120,17 +154,127 @@ const CH=[
  /* St. Martin's Evangelical Lutheran, 15th: brick Gothic with a front tower (form is a guess) */
  [/^St\. Martin's/,null,(G,b,E,F)=>{const R=rectFit(b.poly,Math.atan2(F.nz,F.nx));if(R)gable(G,R,b.roof,Math.min(6,R.hw*.7),'#5f5a56','#9d553b');tower(G,F,-Math.min(F.L/2-3.6,8),.3,5,b.roof+9,{col:'#9d553b',trim:'#d9cfba',roof:'#5f5a56',sp:8,low:1,poly:b.poly});
    if(fok(F,3,2)){const g=F.g;flan(G,F,3,g,3,5,.2,'#d9cfba');flan(G,F,3,g,2.2,4.3,.23,WOOD)}}],
- /* Kenney-Lomax House: two-storey Victorian facing West 22nd (Villas on Rio text) */
- [/^Kenney.Lomax House$/,null,(G,b,E,F)=>{const R=rectFit(b.poly,longAxis(b.poly));if(R)gable(G,R,b.roof,R.hw*.75,'#5d4b45','#e8dcc0');const L=Math.min(F.L-1.4,7.5),D=2.2;if(L>3&&fok(F,0,D+.5)&&fok(F,-L/2,D)&&fok(F,L/2,D)){const g=F.g;fb(G,F,0,D/2,g+.4,L,.18,D,'#d8cdb0');for(let k=0;k<=Math.round(L/1.7);k++){const s=(k/Math.round(L/1.7)-.5)*(L-.4);const p=WP(F,s,D-.2,g+.5);cyl(G,p[0],g+.5,p[2],.08,.08,2.5,C('#f4efe2'),6)}fb(G,F,0,D/2,g+3.05,L+.5,.2,D+.5,'#5d4b45');fb(G,F,0,D-.2,g+1.4,L,.08,.08,'#f4efe2');
-     ft(G,F,[[-1.8,b.roof],[1.8,b.roof],[0,b.roof+1.9]],.1,'#efe3c5')}}],
  /* Neill-Cochran House Museum: 1855 Abner Cook, Greek Revival; front piers and low roof are a guess */
  [/^Neill.Cochran/,null,(G,b,E,F)=>{const R=rectFit(b.poly,longAxis(b.poly));if(R)gable(G,R,b.roof,R.hw*.28,'#6a5f58','#e8dcc0');portico(G,F,{w:7,H:6.2,n:4,sq:1,col:'#f1ead8',d:2.8})}]
 ];
+function saintAustinSchool(b){
+ const G=gO(b.cx,b.cz),cream='#d4c7ae',trim='#a9a396',glass='#536f70',dark='#555c5d';
+ const renderLevel=(rings,y0,y1,color,glazing)=>{
+  for(const e of eds(rings[0])){
+   const f=frame(e),half=e.L/2;
+   fq(G,f,-half,half,y0,y1,0,color);
+   if(e.L<5)continue;
+   const count=Math.max(1,Math.round(e.L/3.05)),bay=e.L/count;
+   const width=Math.min(bay*.64,1.75),height=(y1-y0)*.66;
+   for(let bayIndex=0;bayIndex<count;bayIndex++){
+    const offset=-half+bay*(bayIndex+.5),corner=e.nx>.9&&e.mz<284&&bayIndex===0;
+    const bottom=y0+(y1-y0)*.19;
+    if(corner){
+     fq(G,f,offset-bay*.49,offset+bay*.49,y0+.035,y1-.035,.045,'#445557');
+     fq(G,f,offset-bay*.43,offset+bay*.43,y0+.13,y1-.12,.052,glazing);
+     fb(G,f,offset,.056,y0+.06,.059,y1-y0-.12,.029,dark);
+     continue;
+    }
+    fq(G,f,offset-width*.58,offset+width*.58,bottom-.075,bottom+height+.075,.035,'#8f8070');
+    fq(G,f,offset-width/2,offset+width/2,bottom,bottom+height,.053,glazing);
+    fb(G,f,offset,.058,bottom,.046,height,.023,dark);
+   }
+   fb(G,f,0,.085,y1-.12,e.L+.05,.11,.17,trim);
+  }
+ };
+ const levels=3;
+ for(let i=0;i<levels;i++){
+  const y0=b.mid+(b.roof-b.mid)*i/levels,y1=b.mid+(b.roof-b.mid)*(i+1)/levels;
+  renderLevel([b.poly,...b.holes],y0,y1,cream,i===0?'#476061':glass);
+ }
+ for(const e of eds(b.poly)){
+  const f=frame(e);
+  fq(G,f,-e.L/2,e.L/2,b.base,b.mid,0,'#b1a893');
+ }
+ fillR(G,[b.poly,...b.holes],b.roof,C('#acac9f'),false);
+ for(const [i,tier] of b.tiers.entries())for(const rings of tier.s){
+  renderLevel(rings,tier.y0,tier.y1,i===0?cream:'#666c68',glass);
+  fillR(G,rings,tier.y1,C(i===0?'#a6a39a':'#747b78'),false);
+ }
+ const court=(cx,cz,y,w,l,screen)=>{
+  const angle=.083,c=Math.cos(angle),s=Math.sin(angle);
+  const part=(u,d,h,width,height,depth,color)=>box(G,cx+u*c+d*s,y+h,cz-u*s+d*c,
+   width,height,depth,C(color),-angle);
+  part(0,0,.015,w,.042,l,screen?'#6e7a75':'#8c9a75');
+  const ink=screen?'#a05a47':'#c2bca1';
+  for(const u of[-w/2+.56,w/2-.56])part(u,0,.059,.083,.012,l-1.12,ink);
+  for(const d of[-l/2+.56,0,l/2-.56])part(0,d,.059,w-1.06,.012,.083,ink);
+  if(screen){
+   const iron='#424b4a';
+   for(const u of[-w/2,w/2]){
+    for(const d of[-l/2,-l/4,0,l/4,l/2])part(u,d,.04,.16,3.48,.16,iron);
+    for(const h of[1.13,3.37])part(u,0,h,.102,.13,l+.12,iron);
+   }
+   for(const d of[-l/2,l/2]){
+    part(0,d,1.13,w+.12,.13,.102,iron);
+    part(0,d,3.37,w+.12,.13,.102,iron);
+    part(0,d,.04,.15,3.49,.15,iron);
+   }
+  }else{
+   for(const [u,d,col] of [[-2.2,-2.4,'#c68d4f'],[2.3,-2.4,'#9a584c'],[2.3,2.2,'#bc8353']])
+    part(u,d,.065,4.21,.021,4.24,col);
+  }
+ };
+ court(-273.4,280.9,b.top,12.2,20.8,true);
+ court(-273.2,303.9,b.roof,13.2,14.5,false);
+ const face=eds(b.poly).find(e=>e.nx>.9&&e.L>26&&e.mz<283);
+ if(face){
+  const f=frame(face,-7.5);
+  sgn(f,b.tiers[0].y1-1.15,'ST. AUSTIN CHURCH & SCHOOL','#d4c7ae','#695744',11.25);
+ }
+}
+
 const REL=[];
+const saintAustin=blds.find(b=>b.name==='Saint Austin Catholic School'&&b.tiers.length===2);
+if(saintAustin){saintAustinSchool(saintAustin);REL.push(saintAustin.name);}
 for(const[re,pref,fn]of CH)for(const b of blds){if(!re.test(b.name||'')||trisN()>BUDGET)continue;try{const E=eds(b.poly),e=pickFront(E,pref);if(!e)continue;const F=frame(e),G=gO(b.cx,b.cz);F.e=e;fn(G,b,E,F);REL.push(b.name)}catch(err){console.warn('38c',b.name,err)}}
 
+/* Parker House, 2404 Rio Grande. The 2018 survey shows a three-arch
+   brick porch below the upper gallery, with a red tile dormer above. */
+{
+ const b=blds.find(b=>b.name==='Parker House');
+ const e=b&&pickFront(eds(b.poly),[1,0]);
+ if(e&&e.nx>.7){
+  const F=frame(e),G=gO(b.cx,b.cz),width=Math.min(11.9,e.L-.24),depth=2.15,bay=width/3;
+  const floor=F.g+.51,deck=floor+3.35,eave=b.tiles[0]?.e||b.roof;
+  const brick='#c2a177',cap='#d4c09a',cream='#e1d6b8';
+  fb(G,F,0,depth/2,floor-.26,width+.16,.26,depth,cap);
+  fb(G,F,0,depth/2,deck-.18,width+.22,.26,depth+.24,cap);
+  fb(G,F,0,depth/2,eave-.48,width+.36,.26,depth+.4,cream);
+  for(const u of[-1.5,-.5,.5,1.5])fb(G,F,u*bay,depth,floor,.55,deck-floor,.52,brick);
+  for(const u of[-bay,0,bay]){
+   const radius=(bay-.54)/2,spring=deck-radius-.29;
+   const h=x=>spring+Math.sqrt(Math.max(0,radius*radius-x*x));
+   for(let i=0;i<18;i++){
+    const x0=-radius+2*radius*i/18,x1=-radius+2*radius*(i+1)/18;
+    quadH(G,WP(F,u+x0,depth+.25,h(x0)),WP(F,u+x0,depth+.25,deck),
+      WP(F,u+x1,depth+.25,deck),WP(F,u+x1,depth+.25,h(x1)),C(brick),F.nx,0,F.nz);
+   }
+   if(u!==0){
+    fb(G,F,u,depth,floor+.82,bay-.55,.08,.12,cream);
+    for(let s=-bay/2+.48;s<bay/2-.38;s+=.27)fb(G,F,u+s,depth,floor,.061,.85,.07,cream);
+   }
+  }
+  for(const u of[-1.5,-.5,.5,1.5])fb(G,F,u*bay,depth-.08,deck,.21,eave-deck-.39,.22,cap);
+  fb(G,F,0,depth-.08,deck+.96,width,.095,.12,cream);
+  for(let u=-width/2+.23;u<width/2-.15;u+=.24)fb(G,F,u,depth-.08,deck,.064,.98,.074,cream);
+  for(let i=0;i<3;i++)fb(G,F,0,depth+.27+i*.3,floor-.16*(i+1),1.95,.16,.44,cap);
+  const dormerY=eave+.7;
+  fb(G,F,0,-2.43,dormerY,2.83,1.62,1.52,brick);
+  for(const u of[-.57,.57])fq(G,F,u-.39,u+.39,dormerY+.29,dormerY+1.31,-1.63,GLASS);
+  const D={cx:F.x-F.nx*2.4,cz:F.z-F.nz*2.4,hl:1.63,hw:1.1,th:F.rot};
+  gable(G,D,dormerY+1.48,.56,'#944e40',cap);
+  REL.push(b.name);
+ }
+}
+
 /* ---- chapter houses: roof and porch by the facade style 30-world gave them (styles are guesses; see the evidence file) ---- */
-for(const b of blds){if(!b.house||trisN()>BUDGET)continue;if(b.tiles&&b.tiles.length)continue;const A=polyArea(b.poly);if(A<150||A>2200)continue;try{const E=eds(b.poly),e=pickFront(E,null);if(!e)continue;const F=frame(e),G=gO(b.cx,b.cz),y=b.roof,R=rectFit(b.poly,longAxis(b.poly));const st=b.st;
+for(const b of blds){if(!b.house||(b.gname&&GREEK_NEW.has(b.gname))||trisN()>BUDGET)continue;if(b.tiles&&b.tiles.length)continue;const A=polyArea(b.poly);if(A<150||A>2200)continue;try{const E=eds(b.poly),e=pickFront(E,null);if(!e)continue;const F=frame(e),G=gO(b.cx,b.cz),y=b.roof,R=rectFit(b.poly,longAxis(b.poly));const st=b.st;
   if(st==='greek'||st==='greekW'){if(R)gable(G,R,y,Math.max(1.6,R.hw*.38),'#4e4a47',st==='greekW'?'#f6f3ec':'#a35a44');const H=Math.min(6.4,Math.max(3.4,y-F.g-1.2));portico(G,F,{w:Math.min(11,F.L-1.5),H,n:4,col:'#f7f4ec',ped:1.4,d:2.8});if(R&&R.hl>4&&insideP(b.poly,R.cx+1.5,R.cz))box(G,R.cx+Math.cos(R.th)*R.hl*.5,y+R.hw*.2,R.cz+Math.sin(R.th)*R.hl*.5,1.1,2.6,1.1,C('#8a5b43'),R.th)}
   else if(st==='tudor'){if(R)gable(G,R,y,R.hw*.95,'#4a3b32','#efe5cd');const w=Math.min(6,F.L-2);ft(G,F,[[-w/2,y],[w/2,y],[0,y+w*.55]],.1,'#efe5cd');ft(G,F,[[-w/2+.2,y+.1],[w/2-.2,y+.1],[0,y+w*.5]],.14,'#4a3426');ft(G,F,[[-w/2+.7,y+.25],[w/2-.7,y+.25],[0,y+w*.44]],.18,'#efe5cd');if(R&&insideP(b.poly,R.cx,R.cz))box(G,R.cx,y+R.hw*.4,R.cz,1.3,4,1.3,C('#8a5b43'),R.th)}
   else if(st==='med'){skirt(G,b.poly,y,Math.min(2.4,Math.sqrt(A)*.12),1.9,'#b0563f');if(fok(F,0,.4)){const g=F.g;farc(G,F,0,g,3,4.2,.1,'#f3ead6');farc(G,F,0,g,2.3,3.8,.14,WOOD)}}
@@ -138,8 +282,8 @@ for(const b of blds){if(!b.house||trisN()>BUDGET)continue;if(b.tiles&&b.tiles.le
   REL.push(b.name)}catch(err){console.warn('38c house',b.name,err)}}
 
 /* ---- newer towers: crowns and plain lettering on the ones 38b skipped ---- */
-const TW=[[/^21 Rio$/,'#8c9498','#6b7378','21 RIO','#3a4046','#ffffff'],[/^The Quarters (Sterling|Grayson) House$/,'#e8e1d2',null,'THE QUARTERS','#7a3b2c','#f2e8d4'],[/^Torre Student Living$/,'#c9a27a',null,'TORRE','#8a4a32','#f4ebdb'],[/^Nueces House$/,'#d6c7ae',null,'NUECES HOUSE','#6a4a34','#f4ebdb'],[/^Signature 1909$/,'#bda78f',null,'SIGNATURE 1909','#6a4a34','#f4ebdb'],[/^Union on San Antonio$/,'#3b4a56','#6b7378','UNION ON SAN ANTONIO','#2f4650','#ffffff']];
-for(const[re,cc,mech,txt,bg,fg]of TW)for(const b of blds){if(!re.test(b.name||'')||trisN()>BUDGET)continue;try{const t=topOf(b),G=gO(b.cx,b.cz);crown(G,t.p,t.y,cc);if(mech&&polyArea(t.p)>400){let mx=0,mz=0;for(const p of t.p){mx+=p[0];mz+=p[1]}mx/=t.p.length;mz/=t.p.length;if([[3,2],[-3,2],[3,-2],[-3,-2]].every(([a,d])=>insideP(t.p,mx+a,mz+d)))box(G,mx,t.y,mz,6,2.4,4,C(mech))}
+const TW=[[/^21 Rio$/,'#8c9498','#6b7378','21 RIO','#3a4046','#ffffff'],[/^The Quarters (Sterling|Grayson) House$/,'#e8e1d2',null,'THE QUARTERS','#7a3b2c','#f2e8d4'],[/^Torre Student Living$/,'#c9a27a',null,'TORRE','#8a4a32','#f4ebdb'],[/^Signature 1909$/,'#bda78f',null,'SIGNATURE 1909','#6a4a34','#f4ebdb'],[/^Union on San Antonio$/,'#3b4a56','#6b7378','UNION ON SAN ANTONIO','#2f4650','#ffffff']];
+for(const[re,cc,mech,txt,bg,fg]of TW)for(const b of blds){if(!re.test(b.name||'')||window.__WC_SKIP.has(b.name)||trisN()>BUDGET)continue;try{const t=topOf(b),G=gO(b.cx,b.cz);crown(G,t.p,t.y,cc);if(mech&&polyArea(t.p)>400){let mx=0,mz=0;for(const p of t.p){mx+=p[0];mz+=p[1]}mx/=t.p.length;mz/=t.p.length;if([[3,2],[-3,2],[3,-2],[-3,-2]].every(([a,d])=>insideP(t.p,mx+a,mz+d)))box(G,mx,t.y,mz,6,2.4,4,C(mech))}
   const E=eds(b.poly),e=pickFront(E,null);if(e){const F=frame(e);sgn(F,Math.min(t.y-2.4,F.g+9),txt,bg,fg,13)}}catch(err){console.warn('38c tower',b.name,err)}}
 
 for(const g of GM.values())addG(g,mats.r);

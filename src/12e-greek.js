@@ -1,0 +1,2 @@
+/* houses rebuilt from photographs in 38k1 (sororities) and 38k2 (fraternities); 38k-greek.js leaves these alone */
+const GREEK_NEW=new Set(['Alpha Chi Omega','Alpha Delta Pi','Alpha Epsilon Phi','Alpha Phi','Alpha Xi Delta','Delta Delta Delta','Delta Gamma','Kappa Alpha Theta','Kappa Delta','Kappa Kappa Gamma','Pi Beta Phi','Sigma Alpha Mu','Beta Upsilon Chi','Delta Tau Delta','Kappa Alpha Order','Kappa Sigma','Phi Gamma Delta','Phi Kappa Psi','Sigma Phi Epsilon','Theta Chi','Delta Sigma Phi','Delta Upsilon','Phi Kappa Sigma','Pi Kappa Alpha']);

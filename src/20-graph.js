@@ -31,16 +31,19 @@ const targets={},PLACES=[];
 {const gc=new Map();for(const n of good){const k=Math.floor(n.x/60)+'|'+Math.floor(n.z/60);(gc.get(k)||gc.set(k,[]).get(k)).push(n)}
 for(const b of blds){const key=b.code||b.name;if(!key||targets[key]||/^(Cooling|Chilling|UTM|LS1|CPB)/.test(b.name))continue;let best=null,m=45;const i=Math.floor(b.cx/60),j=Math.floor(b.cz/60);
  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
- for(const [x,z] of b.poly){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
+ if(b.entrance){x0=x1=b.entrance[0];z0=z1=b.entrance[1]}
+ else for(const [x,z] of b.poly){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
  const left=Math.max(i-3,Math.floor((x0-m)/60)),right=Math.min(i+3,Math.floor((x1+m)/60));
  const top=Math.max(j-3,Math.floor((z0-m)/60)),bottom=Math.min(j+3,Math.floor((z1+m)/60));
  for(let u=left;u<=right;u++)for(let w=top;w<=bottom;w++)for(const n of gc.get(u+'|'+w)||[]){
-   if(n.x<x0-m||n.x>x1+m||n.z<z0-m||n.z>z1+m)continue;
-   const d=polyDist(b,n.x,n.z);
-   if(d<m){m=d;best=n}
+  if(n.x<x0-m||n.x>x1+m||n.z<z0-m||n.z>z1+m)continue;
+  const d=b.entrance?Math.hypot(n.x-b.entrance[0],n.z-b.entrance[1]):polyDist(b,n.x,n.z);
+  if(d<m){m=d;best=n}
  }
  if(best){targets[key]={b,n:best,key};PLACES.push({key,label:b.code?b.code+', '+b.name:b.name,code:!!b.code})}}
 PLACES.sort((a,b)=>(b.code-a.code)||a.label.localeCompare(b.label))}
+// Existing schedules can still identify Tradition on Rio by its former name.
+if(targets['Tradition on Rio'])Object.defineProperty(targets,'Pointe on Rio',{value:targets['Tradition on Rio']});
 /* ---------- renderer ---------- */
 let ren;try{ren=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){const message='Turn on browser hardware acceleration to load the 3D campus.';$('start').textContent=message;loading?.fail(message);return}
 ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.4:1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;

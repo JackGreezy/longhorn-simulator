@@ -1,25 +1,34 @@
 /* Storefront corrections as of 2026-11-29. Evidence: data-prep/shopfronts.md and data-prep/shops-2026-11-29.md. Mutates pois in place; campus.json untouched.
    Exports (shared scope): SHOP_SKIP (names 36-street.js must not draw generic fronts for, 36e-shops.js draws them), SHOP_LABELS ([name,x,z,kind] for the mini-map,
    36e-shops.js moves each entry onto its real door), plus LN pools shop/food/bar. */
-const SHOP_SKIP=new Set(),SHOP_LABELS=[];
+/* SHOP_HERO: hand-built by the 38n/38o/38p files; 36e-shops.js does not draw them, and 36-street.js must not either */
+const SHOP_SKIP=new Set(),SHOP_LABELS=[],SHOP_HERO=new Set(['JuiceLand','Exploded Records','Poke Bowl','1 Hour Film Lab','28th Street Food Court',"Jo's Coffee",'Daydreamer Coffee',"Cain & Abel's",'Orange Market','Pluckers Wing Bar',"Ken's Donuts",'Kerbey Lane Cafe',"Fricano's Deli",'The Diner at Victory Lap','Hole in the Wall','University Co-op','Burger Bar',"Conan's Pizza",'Via 313','Spider House Cafe','Spider House','Crown & Anchor Pub','Crown & Anchor','Scholz Garten','Texas Chili Parlor']);
 {
  if(typeof pois!=='undefined'&&Array.isArray(pois)){
   const near=(q,x,z,r)=>Array.isArray(q)&&q[0]==='po'&&Math.hypot(q[1]-x,q[2]-z)<r;
-  /* closed: 1972 Women's Sports Pub, 2530 Guadalupe St, last day 2026-08-30 (light-rail acquisition) */
-  const REMOVE=[[/^1972 Pub$/,-213.9,-421.3,40]];
+  /* Closed storefronts. Match each label only at the affected location. */
+  const REMOVE=[[/^1972 Pub$/,-213.9,-421.3,40],[/^Ken's Donuts$/,-329,-972,35],[/^Trudy's Texas Star$/,-149.5,-1076.6,30],[/^Torchy's Tacos$/,-227,-842.9,20]];
   for(const[re,x,z,r]of REMOVE)for(let i=pois.length-1;i>=0;i--){const q=pois[i];if(near(q,x,z,r)&&re.test(String(q[3])))pois.splice(i,1)}
   /* renamed or respelled (OSM typo) */
-  const RENAME=[[/^Centro Coffe$/,-242.2,-143.2,20,'Centro Coffee','cafe']];
+  const RENAME=[[/^Centro Coffe$/,-242.2,-143.2,20,'Centro Coffee','cafe'],
+   [/^No\. 19 Venture$/,-242.7,-137.4,8,'venture19'],
+   [/^Mo Bamba Cards & Collectables$/,-241.7,-149,8,'Mo Bamba Cards & Collectibles']];
   for(const[re,x,z,r,nn,kind]of RENAME)for(const q of pois)if(near(q,x,z,r)&&re.test(String(q[3]))){q[3]=nn;if(kind)q[4]=kind}
+  /* At Varsity Corner, the pharmacy uses the theater entrance north of the bank. */
+  const pharmacy=pois.find(q=>near(q,-240.5,-197,3)&&q[3]==='CVS Pharmacy');
+  if(pharmacy){pharmacy[1]=-227;pharmacy[2]=-210.2}
   /* opened / missing from the map.
      Jo's Coffee, 701 W 24th St (ground floor of Union on 24th), opened Nov 2025.
-     Madam Mam's, 510 W 26th St, still open 2026-11-29, closes 2026-12-18 (position approximate, 36e-shops.js snaps it to the nearest 26th St face).
+     Madam Mam's, 510 W 26th St, still open 2026-11-29, closes 2026-12-18 (GrandMarc frontage on W 26th).
      Orange Market (910 W 25th at San Gabriel) and Orange Market 2 (2401 San Gabriel at W 24th), open 24/7 since 2010 and 2020 (O-Mart on the map).
      Fricano's Deli, 2405 Nueces St (24th), low-confidence position. */
-  const ADD=[[-538,-197,"Jo's Coffee",'cafe'],[-224,-498,"Madam Mam's",'restaurant'],[-759,-348,'Orange Market','convenience'],[-789,-203,'Orange Market','convenience'],[-392,-214,"Fricano's Deli",'restaurant']];
+  const ADD=[[-530.2,-196.6,"Jo's Coffee",'cafe'],[-294,-495,"Madam Mam's",'restaurant'],[-199.3,-603.9,'Mockingbird Saloon','pub'],[-776,-381.7,'Orange Market','convenience'],[-792,-241,'Orange Market','convenience'],[-227.4,-192.1,'Wells Fargo','bank'],[-536.7,-231.4,"Foodie's Corner",'convenience']];
+  ADD.push([-293.7,-226,'Rossmann Repair Group','electronics']);
+  if(Z0<-960)ADD.push([-271.4,-973,'Chevron','fuel']);
   for(const[x,z,n,k]of ADD)if(!pois.some(q=>Array.isArray(q)&&q[3]===n&&Math.hypot(q[1]-x,q[2]-z)<(n==='Orange Market'?30:80)))pois.push(['po',x,z,n,k]);
   /* names handled by 36e-shops.js; 36-street.js skips them (Victory Lap and its Diner belong to 36f-vlap.js) */
   for(const q of pois){if(!Array.isArray(q)||q[0]!=='po')continue;const[,x,z,n,k]=q;if(/Victory Lap/.test(n))continue;if(/place_of_worship|student_accommodation|apartments|dormitory|fraternity|sorority|university/.test(k))continue;SHOP_SKIP.add(n);SHOP_LABELS.push([n,x,z,k])}
+  for(const n of SHOP_HERO)SHOP_SKIP.add(n);
  }
 }
 /* ---------- lines for passers-by at shops. Arrays; .split() returns the array itself so '|' consumers also work. ---------- */

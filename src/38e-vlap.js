@@ -20,8 +20,9 @@ for(const[a0,b0]of seg){const a=ins2(a0),b=ins2(b0),L=Math.hypot(b[0]-a[0],b[1]-
 /* front deck, railing, orange steps */
 {const s0=.4,s1=23.6;for(let s=s0;s<s1-.01;s+=1.16){const e=-2.3;Q(G,P(e,s,dk),P(e,s+1.16,dk),P(2.1,s+1.16,dk),P(2.1,s,dk),UP,C((Math.round(s/1.16)&1)?'#a9a294':'#b1aa9c'));Q(G,P(e,s,yA(e,s)-.3),P(e,s,dk),P(e,s+1.16,dk),P(e,s+1.16,yA(e,s)-.3),nv(-1,0),C('#8f8a7e'))}
  Q(G,P(-2.3,s1,dk-1.2),P(-2.3,s1,dk),P(2.1,s1,dk),P(2.1,s1,dk-1.2),nv(0,1),C('#8f8a7e'));
+ for(let e=2.1;e<18.2;e+=1.34){const e1=Math.min(e+1.34,18.2);Q(G,P(e,23.2,dk),P(e,25.1,dk),P(e1,25.1,dk),P(e1,23.2,dk),UP,C('#b1aa9c'));Q(G,P(e,25.1,yA(e,25.1)-.4),P(e,25.1,dk),P(e1,25.1,dk),P(e1,25.1,yA(e1,25.1)-.4),nv(0,1),C('#8f8a7e'))}
  const rail=(e0,s00,e1,s11)=>{const L=Math.hypot(e1-e0,s11-s00),n=nv((s11-s00)/L,-(e1-e0)/L);Q(R1,P(e0,s00,dk),P(e0,s00,dk+1.05),P(e1,s11,dk+1.05),P(e1,s11,dk),n,C('#ffffff'),[0,L/1.2,0,1])};
- rail(-2.25,s0,-2.25,10.4);rail(-2.25,14.2,-2.25,s1);rail(-2.25,s1,2.1,s1);
+ rail(-2.25,s0,-2.25,10.4);rail(-2.25,14.2,-2.25,s1);rail(-2.25,s1,2.1,s1);rail(2.1,25.05,18.2,25.05);
  for(let i=0;i<3;i++)bxl(-2.5-i*.36,12.3,dk-.14*(i+1)-.02-.14,.4,.15,3.7,'#d97b3a');
  for(let i=0;i<6;i++){const s=2.2+i*3.8;if(Math.abs(s-12.3)<2)continue;bxl(-.9,s,dk+.72,.9,.07,1.7,'#efece4');bxl(-.9,s,dk,.1,.72,1.2,'#d9d5cb');for(const d of[-.85,.85])bxl(-.9+d*.9,s,dk+.42,.3,.06,1.7,'#efece4')}}
 /* gallery TVs and fans */
@@ -32,7 +33,9 @@ const T1=C('#3c8f35'),T2=C('#358631'),YG=C('#c9a22e');
 for(let e=-21.5;e<-2.31;e+=.8)for(let s=-1.2;s<24.2;s+=.8){const e1=Math.min(e+.8,-2.3),y=(a,b)=>yA(a,b)+.1,lane=s>15.1&&s<16.8;Q(Tf,P(e,s,y(e,s)),P(e,s+.8,y(e,s+.8)),P(e1,s+.8,y(e1,s+.8)),P(e1,s,y(e1,s)),UP,lane?YG:(Math.floor(e*1.7)+Math.floor(s*1.3))&1?T1:T2)}
 /* fence with the gate pylon at the southwest corner */
 const fence=(e0,s0,e1,s1)=>{const L=Math.hypot(e1-e0,s1-s0),n=Math.max(1,Math.round(L/2.4)),nn=nv((s1-s0)/L,-(e1-e0)/L);for(let i=0;i<n;i++){const a=[lerp(e0,e1,i/n),lerp(s0,s1,i/n)],b=[lerp(e0,e1,(i+1)/n),lerp(s0,s1,(i+1)/n)];Q(R1,P(...a,yA(...a)),P(...a,yA(...a)+1.25),P(...b,yA(...b)+1.25),P(...b,yA(...b)),nn,C('#ffffff'),[0,2,0,1]);const p=F.at(...a);box(G,p[0],Y(p[0],p[1])-.1,p[1],.09,1.5,.09,C(IR),rot)}};
-fence(-21.6,-1.2,-21.6,18.4);fence(-21.6,21.4,-21.6,24.4);fence(-21.6,24.4,-18,24.4);fence(-10,24.4,-2.3,24.4);fence(-21.6,-1.3,-4,-1.3);
+fence(-21.6,-1.2,-21.6,18.4);fence(-21.6,21.4,-21.6,24.4);fence(-21.6,24.4,-18,24.4);fence(-10,24.4,-2.3,24.4);
+// Leave the opening where the venue plan connects the turf and the diner deck.
+fence(-21.6,-1.3,-14,-1.3);fence(-6.2,-1.3,-4,-1.3);
 {const e=-21.6,s=17.2,y=yA(e,s);for(const d of[-.95,.95]){const p=F.at(e,s+d);for(const a of[-.12,.12])for(const b of[-.12,.12])box(G,p[0]+a,y-.1,p[1]+b,.06,4.6,.06,C('#1d1d1f'),rot);for(let i=0;i<8;i++)box(G,p[0],y+i*.56,p[1],.3,.05,.3,C('#1d1d1f'),rot)}}
 /* the screen: two stacked burnt orange containers and a wood stage */
 const ce=-14,cs=22.6,cy=yA(ce,cs)-.05,CO='#b4521f';for(let k=0;k<2;k++){bxl(ce,cs,cy+k*2.6,6.1,2.55,2.44,CO);for(let i=0;i<=20;i++){bxl(ce-3+i*.3,cs-1.25,cy+k*2.6+.15,.14,2.25,.07,i&1?'#a64a1b':'#bd5a25');bxl(ce-3+i*.3,cs+1.25,cy+k*2.6+.15,.14,2.25,.07,'#a64a1b')}for(const d of[-.9,-.3,.3,.9]){const p=F.at(ce+3.09,cs+d);box(G,p[0],cy+k*2.6+.1,p[1],.05,2.35,.05,C('#8d7f74'),rot)}bxl(ce+3.08,cs,cy+k*2.6+.1,.04,2.35,.04,'#7a3615')}
@@ -54,11 +57,62 @@ const am=t=>new T.MeshLambertMaterial({map:t,side:T.DoubleSide,alphaTest:.45,tra
 {const im=new T.InstancedMesh(new T.SphereGeometry(.075,6,5),new T.MeshBasicMaterial({color:'#ffe6ae'}),bulbs.length);bulbs.forEach((b,i)=>im.setMatrixAt(i,M(b[0],b[1],b[2])));im.frustumCulled=false;scene.add(im)}
 /* lettering */
 const face=(tex,w,h,e,s,y,ne,ns,basic)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new (basic?T.MeshBasicMaterial:T.MeshLambertMaterial)({map:tex}));const p=F.at(e,s),n=nv(ne,ns);m.position.set(p[0],y,p[1]);m.rotation.y=Math.atan2(n[0],n[2]);scene.add(m);return m};
+const diner=blds.find(b=>b.name==='The Diner at Victory Lap');
+if(diner){
+ const shell=new Geo(),tint=C('#a95233'),light=C('#c4c09f'),trim=C('#dfd9c9'),roof=C('#525054');
+ const bottom=diner.base,top=diner.roof-.52;
+ for(let i=0;i<diner.poly.length;i++){
+  const [x,z]=diner.poly[i],[xx,zz]=diner.poly[(i+1)%diner.poly.length];
+  const len=Math.hypot(xx-x,zz-z),ux=(xx-x)/len,uz=(zz-z)/len;
+  const at=(u,y,d)=>[x+ux*u+uz*d,y,z+uz*u-ux*d];
+  const surface=Math.min(x,xx)<-337.4?light:tint;
+  const part=(u,y,d,w,h,depth,color)=>box(shell,...at(u,y,d),w,h,depth,color,Math.atan2(uz,ux));
+  Q(shell,at(0,bottom,0),at(0,top,0),at(len,top,0),at(len,bottom,0),[uz,0,-ux],surface);
+  part(len/2,top,.02,len+.07,.26,.18,trim);
+  if(-ux>.85&&len>8&&z>-230&&zz>-230){
+   for(let y=bottom+.18;y<top;y+=.21)part(len/2,y,.015,len,.022,.031,C('#86432e'));
+   for(const f of [.18,.5,.82]){
+    const u=len*f;
+    part(u,top-2.20,.11,1.86,1.68,.08,trim);
+    part(u,top-2.12,.156,1.68,1.52,.05,C('#516267'));
+    for(const d of [-.29,.29])part(u+d,top-2.12,.192,.043,1.52,.019,trim);
+   }
+   const [entryX,,entryZ]=at(len*.5,0,1),ground=Y(entryX,entryZ);
+   part(len*.5,ground+.19,.17,1.3,2.34,.23,C('#3d3026'));
+   part(len*.5,ground+.45,.305,1.02,1.96,.023,C('#566b6b'));
+   part(len*.5,ground+2.67,.62,len+.10,.17,1.34,C('#ae572f'));
+   part(len*.5,ground+2.9,.15,3.72,.52,.19,C('#e7dac6'));
+   const sign=canvas(384,72,(g,w,h)=>{
+    g.fillStyle='#e7dac6';g.fillRect(0,0,w,h);
+    g.fillStyle='#823a24';g.textAlign='center';g.textBaseline='middle';
+    g.font='900 41px Georgia,serif';g.fillText('THE DINER',w/2,h/2+2);
+   });
+   const [sx,sy,sz]=at(len*.5,ground+3.15,.255);
+   const label=new T.Mesh(new T.PlaneGeometry(3.61,.47),new T.MeshLambertMaterial({map:sign}));
+   label.position.set(sx,sy,sz);label.rotation.y=Math.atan2(uz,-ux);scene.add(label);
+   for(let i=0;i<3;i++)part(len*.5,ground-i*.025,.38+i*.22,1.72,.16-i*.035,.32,C('#a29a8d'));
+  }
+ }
+ fillR(shell,[diner.poly],top+.22,roof,false);
+ const gable=[[-340.42,-234.6],[-336.94,-230.35],[-332.55,-233.9],[-336.02,-238.08]];
+ const [a,b,c,d]=gable.map(([x,z])=>[x,top+.14,z]);
+ const p=[(a[0]+b[0])/2,top+1.23,(a[2]+b[2])/2],q=[(c[0]+d[0])/2,top+1.23,(c[2]+d[2])/2];
+ Q(shell,a,p,q,d,UP,roof);Q(shell,b,c,q,p,UP,roof);
+ shell.tri(a,b,p,[-.77,0,.63],light);shell.tri(c,d,q,[.77,0,-.63],light);
+ add(shell,vm);
+
+ // The venue plan shows a wood deck between the diner and the turf.
+ const deck=new Geo();
+ for(let z=-226.5;z<=-220.1;z+=.22){
+  const x=-330.5-(z+226.5)*.088,y=Y(x,z)+.028;
+  box(deck,x,y,z,8.0,.047,.213,C(Math.round(z/.22)%2?'#a98e72':'#b69a7c'),rot);
+ }
+ add(deck,vm,false);
+}
 const signT=canvas(640,128,(g,w,h)=>{g.fillStyle='#f5efdf';g.fillRect(0,0,w,h);g.strokeStyle='#c8571b';g.lineWidth=5;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#c8571b';g.textAlign='center';g.textBaseline='middle';g.font='900 74px "Public Sans",Arial Narrow,Arial,sans-serif';g.fillText('VICTORY LAP',w/2,h/2+4,w-190);g.font='800 18px "Public Sans",Arial,sans-serif';for(const[x,a,b]of[[58,'COLD','BEER'],[w-58,'GOOD','TIMES']]){g.fillText(a,x,h/2-12);g.fillText(b,x,h/2+12)}});
 bxl(-.36,12.3,g2-.55,.1,1,4.7,'#e9e3d2');face(signT,4.6,.92,-.43,12.3,g2-.05,-1,0);{const b=F.at(10,F.D+.3);face(signT,3.6,.72,10.2,F.D+.12,g2-.14,0,1)}
-const pyl=canvas(256,512,(g,w,h)=>{const r=[['VICTORY LAP','#c8571b','#fff'],['UNION 24','#f3f1ea','#26282b'],['LEASING OFFICE','#f3f1ea','#26282b'],['STARBUCKS COFFEE','#f3f1ea','#26282b'],['LAGO VISTA FILM LAB','#f3f1ea','#26282b'],['VICTORY LAP','#c8571b','#fff']];r.forEach(([t,b,f],i)=>{g.fillStyle='#1d1d1f';g.fillRect(0,i*h/6,w,h/6);g.fillStyle=b;g.fillRect(6,i*h/6+4,w-12,h/6-8);g.fillStyle=f;g.font='800 30px "Public Sans",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,(i+.5)*h/6+2,w-28)})});
+const pyl=canvas(256,512,(g,w,h)=>{const r=[['VICTORY LAP','#c8571b','#fff'],['UNION 24','#f3f1ea','#26282b'],['LEASING OFFICE','#f3f1ea','#26282b'],['STARBUCKS COFFEE','#f3f1ea','#26282b'],['THE DINER','#f3f1ea','#26282b'],['VICTORY LAP','#c8571b','#fff']];r.forEach(([t,b,f],i)=>{g.fillStyle='#1d1d1f';g.fillRect(0,i*h/6,w,h/6);g.fillStyle=b;g.fillRect(6,i*h/6+4,w-12,h/6-8);g.fillStyle=f;g.font='800 30px "Public Sans",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,(i+.5)*h/6+2,w-28)})});
 {const y=yA(-21.6,17.2);for(const k of[-1,1])face(pyl,1.55,3.1,-21.6+k*.04,17.2,y+2.75,k,0)}
-{const b=blds.find(q=>q.name==='Lago Vista Film Lab');if(b)face(canvas(512,64,(g,w,h)=>{g.fillStyle='#1b1c1e';g.fillRect(0,0,w,h);g.fillStyle='#efece4';g.font='700 34px "Public Sans",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('LAGO VISTA FILM LAB',w/2,h/2+2,w-30)}),3.4,.42,1.4,-6,b.mid+3.1,-1,0)}
 /* the big screen plays its own slides while you are near */
 const sc=document.createElement('canvas');sc.width=640;sc.height=360;const sg=sc.getContext('2d'),stx=new T.CanvasTexture(sc);stx.colorSpace=T.SRGBColorSpace;let sn=0;
 const slide=()=>{const w=640,h=360,k=sn%5;sg.fillStyle=k&1?'#bf5700':'#17324d';sg.fillRect(0,0,w,h);sg.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<7;i++){sg.beginPath();sg.moveTo(i*130-60+(sn*17)%60,0);sg.lineTo(i*130+(sn*17)%60,0);sg.lineTo(i*130-160,h);sg.lineTo(i*130-220,h);sg.fill()}sg.fillStyle='#fff';sg.textAlign='center';sg.textBaseline='middle';const t=(s,y,z,c='#fff')=>{sg.fillStyle=c;sg.font=`900 ${z}px "Public Sans",Arial,sans-serif`;sg.fillText(s,w/2,y,w-50)};

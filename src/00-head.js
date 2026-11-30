@@ -1,11 +1,11 @@
 (async()=>{'use strict';
 const $=id=>document.getElementById(id),T=THREE,TAU=Math.PI*2;
-const loading=window.campusLoading;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const C=h=>new T.Color(h);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(pointer: coarse)').matches;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('pp.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pp.'+k,JSON.stringify(v))}catch{}}};
-const X0=-1190,X1=1250,Z0=-690,Z1=1580;
+const loading=window.campusLoading;
+const X0=-1270,X1=1250,Z0=-1400,Z1=1580;
 
 /* ---------- title form ---------- */
 const YEARS={Freshman:'Route painted on the ground. Generous clock.',Junior:'Class marked on the map. Fair clock.',Senior:'Building code only. Tight clock.'};

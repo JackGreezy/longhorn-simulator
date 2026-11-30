@@ -3,61 +3,10 @@
  if(G.p.length){const m=new T.Mesh(G.build(),mats.r);m.castShadow=m.receiveShadow=true;scene.add(m)}}
 
 /* ---------- roads near a point ---------- */
-const streetCell=64,roadSegments=new Map(),crossingSegments=new Map();
-let streetSegmentOrder=0;
-for(const w of ways){
-  if(w.cls!=='r'&&w.cls!=='x')continue;
-  const grid=w.cls==='r'?roadSegments:crossingSegments;
-  for(let i=0;i+1<w.p.length;i++){
-    const [ax,az]=w.p[i],[bx,bz]=w.p[i+1];
-    const left=Math.min(ax,bx),right=Math.max(ax,bx),top=Math.min(az,bz),bottom=Math.max(az,bz);
-    const segment={w,points:[ax,az,bx,bz],left,right,top,bottom,order:streetSegmentOrder++};
-    for(let col=Math.floor(left/streetCell);col<=Math.floor(right/streetCell);col++){
-      for(let row=Math.floor(top/streetCell);row<=Math.floor(bottom/streetCell);row++){
-        const key=col+'|'+row;
-        if(!grid.has(key))grid.set(key,[]);
-        grid.get(key).push(segment);
-      }
-    }
-  }
-}
-function* streetSegmentsNear(grid,x,z,radius){
-  const seen=new Set();
-  const right=Math.floor((x+radius)/streetCell),bottom=Math.floor((z+radius)/streetCell);
-  for(let col=Math.floor((x-radius)/streetCell);col<=right;col++){
-    for(let row=Math.floor((z-radius)/streetCell);row<=bottom;row++){
-      for(const s of grid.get(col+'|'+row)||[]){
-        if(seen.has(s)||x+radius<s.left||x-radius>s.right||z+radius<s.top||z-radius>s.bottom)continue;
-        seen.add(s);
-        yield s;
-      }
-    }
-  }
-}
-function roadNear(x,z,max=40,main=false){
-  let best=null,distance=max,order=Infinity;
-  for(const s of streetSegmentsNear(roadSegments,x,z,max)){
-    const {w,points}=s;
-    if(main&&(!w.name||w.w<8))continue;
-    const [d,ex,ez]=segDist(x,z,points);
-    if(!(d<distance||(best&&d===distance&&s.order<order)))continue;
-    const dx=points[2]-points[0],dz=points[3]-points[1],length=Math.hypot(dx,dz)||1;
-    best={w,d,ex,ez,tx:dx/length,tz:dz/length};
-    distance=d;
-    order=s.order;
-  }
-  return best;
-}
-function hasMappedCrossing(x,z){
-  for(const s of streetSegmentsNear(crossingSegments,x,z,4)){
-    if(segDist(x,z,s.points)[0]<4)return true;
-  }
-  return false;
-}
-
+const roadNear=(x,z,max=40,main=false)=>{let b=null,m=max;for(const w of ways)if(w.cls==='r'&&(!main||(w.name&&w.w>=8)))for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1];if(Math.min(a[0],c[0])-m>x||Math.max(a[0],c[0])+m<x||Math.min(a[1],c[1])-m>z||Math.max(a[1],c[1])+m<z)continue;const[d,ex,ez]=segDist(x,z,[a[0],a[1],c[0],c[1]]);if(d<m){m=d;const L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;b={w,d,ex,ez,tx:(c[0]-a[0])/L,tz:(c[1]-a[1])/L}}}return b};
 
 /* ---------- crosswalks at every mapped crossing that has no drawn crossing path ---------- */
-{const G=new Geo(),done=[];for(const q of xnodes){const x=q[1],z=q[2];if(done.some(p=>Math.hypot(p[0]-x,p[1]-z)<7))continue;if(hasMappedCrossing(x,z))continue;const r=roadNear(x,z,9);if(!r||r.w.w<6)continue;done.push([x,z]);const px=-r.tz,pz=r.tx,cx=x-r.ex,cz=z-r.ez,h=r.w.w/2;ribbon(G,[[cx-px*h,cz-pz*h],[cx+px*h,cz+pz*h]],3.2,WH,.16,1.3)}
+{const X=ways.filter(w=>w.cls==='x'),G=new Geo(),done=[];for(const q of xnodes){const x=q[1],z=q[2];if(done.some(p=>Math.hypot(p[0]-x,p[1]-z)<7))continue;if(X.some(w=>w.p.some((a,i)=>i+1<w.p.length&&segDist(x,z,[a[0],a[1],w.p[i+1][0],w.p[i+1][1]])[0]<4)))continue;const r=roadNear(x,z,9);if(!r||r.w.w<6)continue;done.push([x,z]);const px=-r.tz,pz=r.tx,cx=x-r.ex,cz=z-r.ez,h=r.w.w/2;ribbon(G,[[cx-px*h,cz-pz*h],[cx+px*h,cz+pz*h]],3.2,WH,.16,1.3)}
  if(G.p.length){const m=new T.Mesh(G.build(),gmat(rep(canvas(64,64,(g,w,h)=>{g.fillStyle='#83868a';g.fillRect(0,0,w,h);g.fillStyle='#f3f1ea';g.fillRect(0,0,w,h*.5)})),9));m.receiveShadow=true;scene.add(m)}}
 
 /* ---------- bus stops and signals ---------- */
@@ -82,7 +31,7 @@ const SIGH=[];
 const BRAND={'Chipotle':'#5b2a1c','CAVA':'#e08a2c','7-Eleven':'#17663a','In-N-Out Burger':'#c8102e',"Raising Cane's":'#c8102e',"Wendy's":'#c8102e','Starbucks':'#1e5b45',"McDonald's":'#b5121b','Chase':'#16549c','CVS Pharmacy':'#b5121b','Potbelly':'#3a6b45','Sweetgreen':'#1f4a30','University Co-op':'#bf5700','Urban Outfitters':'#20201f','Wingstop':'#0d5b3c',"Domino's":'#1b6297','Insomnia Cookies':'#5a2d82','Chick-fil-A':'#c8102e','Rally House':'#bf5700','University Federal Credit Union':'#bf5700','Einstein Bros. Bagels':'#3b3a32','Medici Roasting':'#2b2723','Hole in the Wall':'#25211f','Church of Scientology of Austin':'#57677a',"P. Terry's":'#2f8a4e','Jimmy John\'s':'#1d1d1b','Noodles & More':'#7a2b22','Shoe Palace':'#20201f','Twin Liquors':'#7a1f2b'};
 const signTex=(txt,bg,fg='#ffffff')=>canvas(512,96,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='800 54px "Public Sans",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';const k=Math.min(1,(w-30)/g.measureText(txt).width);g.save();g.translate(w/2,h/2+3);g.scale(k,1);g.fillText(txt,0,0);g.restore()});
 {const G=new Geo(),AW=['#2f5d50','#7a3b2c','#2d4a6b','#8a6d2f','#3b3a3a','#6b2f45'],used=[];let n=0;
- for(const q of pois){const[,x,z,name,kind]=q;if(/Victory Lap/.test(name)||name==='Starbucks'&&Math.hypot(x+307,z+205)<20)continue;if(/place_of_worship|student_accommodation|apartments|dormitory|fraternity|sorority|university/.test(kind))continue;let best=null,bd=16;for(const b of blds){if(Math.abs(b.cx-x)>90||Math.abs(b.cz-z)>90||b.code==='DKR')continue;b.poly.forEach((a,i)=>{const c=b.poly[(i+1)%b.poly.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<4.5)return;const[d,ex,ez]=segDist(x,z,[a[0],a[1],c[0],c[1]]);if(d>30)return;const nx=(c[1]-a[1])/L,nz=-(c[0]-a[0])/L,px=x-ex,pz=z-ez,r=roadNear(px+nx*9,pz+nz*9,24,true),sp=ways.some(w=>isSp(w)&&w.p.some(p=>Math.hypot(p[0]-px,p[1]-pz)<40)),sc=d*.5+(r?r.d*.5-(r.w.w>=12?6:0):sp?4:34);if(!free(px+nx*3.2,pz+nz*3.2))return;if(!best||sc<best.sc)best={sc,b,a,c,L,nx,nz,px,pz,d}})}
+ for(const q of pois){const[,x,z,name,kind]=q;if(SHOP_SKIP.has(name)||/Victory Lap/.test(name)||name==='Starbucks'&&Math.hypot(x+307,z+205)<20)continue;if(/place_of_worship|student_accommodation|apartments|dormitory|fraternity|sorority|university/.test(kind))continue;let best=null,bd=16;for(const b of blds){if(Math.abs(b.cx-x)>90||Math.abs(b.cz-z)>90||b.code==='DKR')continue;b.poly.forEach((a,i)=>{const c=b.poly[(i+1)%b.poly.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<4.5)return;const[d,ex,ez]=segDist(x,z,[a[0],a[1],c[0],c[1]]);if(d>30)return;const nx=(c[1]-a[1])/L,nz=-(c[0]-a[0])/L,px=x-ex,pz=z-ez,r=roadNear(px+nx*9,pz+nz*9,24,true),sp=ways.some(w=>isSp(w)&&w.p.some(p=>Math.hypot(p[0]-px,p[1]-pz)<40)),sc=d*.5+(r?r.d*.5-(r.w.w>=12?6:0):sp?4:34);if(!free(px+nx*3.2,pz+nz*3.2))return;if(!best||sc<best.sc)best={sc,b,a,c,L,nx,nz,px,pz,d}})}
   if(!best||best.d>30)continue;let{a,c,L,nx,nz,px,pz,b}=best;const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,W=Math.min(8,L-.6);let t=clamp((px-a[0])*ux+(pz-a[1])*uz,W/2+.2,L-W/2-.2);const key=b;let tries=0;while(used.some(o=>o.k===key&&o.a===a&&Math.abs(o.t-t)<(o.W+W)/2)&&tries++<6)t=clamp(t+(tries%2?1:-1)*tries*W*.6,W/2,L-W/2);if(used.some(o=>o.k===key&&o.a===a&&Math.abs(o.t-t)<(o.W+W)*.35))continue;used.push({k:key,a,t,W});
   const cx=a[0]+ux*t,cz=a[1]+uz*t,y=Y(cx+nx*1.5,cz+nz*1.5),rot=Math.atan2(uz,ux),col=BRAND[name]||AW[(name.length*7+name.charCodeAt(0))%AW.length],P=(d,u=0)=>[cx+nx*d+ux*u,cz+nz*d+uz*u];
   let q0=P(.18);box(G,q0[0],y-.6,q0[1],W,4.6,.3,C('#3a3a38'),rot);q0=P(.36);box(G,q0[0],y+.45,q0[1],W-.5,2.5,.06,C('#7f9dab'),rot);for(let k=-1;k<=1;k++){const m=P(.42,k*W/3.2);box(G,m[0],y,m[1],.12,3,.08,C('#2b2b29'),rot)}q0=P(.42,W*.22);box(G,q0[0],y,q0[1],1.2,2.4,.08,C('#a9c1c9'),rot);q0=P(.95);box(G,q0[0],y+3,q0[1],W,.14,1.3,C(col),rot);
@@ -92,7 +41,7 @@ const signTex=(txt,bg,fg='#ffffff')=>canvas(512,96,(g,w,h)=>{g.fillStyle=bg;g.fi
 /* ---------- apartment names and chapter houses: columned porticoes with Greek letters ---------- */
 {const GL={Alpha:'Α',Beta:'Β',Gamma:'Γ',Delta:'Δ',Epsilon:'Ε',Zeta:'Ζ',Eta:'Η',Theta:'Θ',Iota:'Ι',Kappa:'Κ',Lambda:'Λ',Mu:'Μ',Nu:'Ν',Xi:'Ξ',Omicron:'Ο',Pi:'Π',Rho:'Ρ',Sigma:'Σ',Tau:'Τ',Upsilon:'Υ',Phi:'Φ',Chi:'Χ',Psi:'Ψ',Omega:'Ω'},G=new Geo();
  const faceOf=b=>{let best=null;b.poly.forEach((a,i)=>{const c=b.poly[(i+1)%b.poly.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<6)return;const nx=(c[1]-a[1])/L,nz=-(c[0]-a[0])/L,mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2,r=roadNear(mx+nx*6,mz+nz*6,45,true);if(!free(mx+nx*3,mz+nz*3))return;const sc=(r?r.d:60)-Math.min(L,24)*.6;if(!best||sc<best.sc)best={sc,a,c,L,nx,nz,mx,mz}});return best};
- for(const b of blds){const greek=GREEK.test(b.name),apt=APT[b.name]||(/Apartments|Residence|Villas|Yugo|Quarters|Block on|Nine at|Rambler|Castilian|Dobie|Standard|Castle|Kinsolving|Duren|Jester|San Jacinto Hall|Moore-Hill|Dormitory|Cooperative|Hilton|Hotel|Moxy/.test(b.name)&&b.name);if(!greek&&!apt)continue;const f=faceOf(b);if(!f)continue;const rot=Math.atan2(f.c[1]-f.a[1],f.c[0]-f.a[0]),y=Y(f.mx+f.nx*2,f.mz+f.nz*2),ux=Math.cos(rot),uz=Math.sin(rot);
+ for(const b of blds){const greek=GREEK.test(b.name),apt=APT[b.name]||(/Apartments|Residence|Villas|Yugo|Quarters|Block on|Nine at|Rambler|Castilian|Dobie|Standard|Castle|Kinsolving|Duren|Jester|San Jacinto Hall|Moore-Hill|Dormitory|Cooperative|Hilton|Hotel|Moxy/.test(b.name)&&b.name);if(!greek&&!apt||(b.gname&&GREEK_NEW.has(b.gname))||WC_REBUILT(b))continue;const f=faceOf(b);if(!f)continue;const rot=Math.atan2(f.c[1]-f.a[1],f.c[0]-f.a[0]),y=Y(f.mx+f.nx*2,f.mz+f.nz*2),ux=Math.cos(rot),uz=Math.sin(rot);
   if(greek){const W=Math.min(13,f.L-1),H=Math.min(7.5,Math.max(5,b.top-y-1)),D=2.8,wh=C('#f7f4ec');for(let k=0;k<5;k++){const u=(k/4-.5)*(W-.8),x=f.mx+f.nx*D+ux*u,z=f.mz+f.nz*D+uz*u;cyl(G,x,y-.6,z,.34,.28,H+.6,wh,10);box(G,x,y-.2,z,.9,.35,.9,wh,rot)}box(G,f.mx+f.nx*D/2,y+H,f.mz+f.nz*D/2,W+.6,.8,D+1,wh,rot);box(G,f.mx+f.nx*D/2,y-.7,f.mz+f.nz*D/2,W+.8,.85,D+1.2,C('#c9b7a2'),rot);box(G,f.mx+f.nx*.2,y,f.mz+f.nz*.2,1.7,2.9,.3,C('#2f4438'),rot);
    const words=b.name.replace(/^Texas /,'').split(/\s+/).filter(w=>GL[w]).map(w=>GL[w]).join(' ');if(words){const m=new T.Mesh(new T.PlaneGeometry(Math.min(W*.6,5),1.5),new T.MeshLambertMaterial({map:canvas(512,150,(g,w,h)=>{g.fillStyle='#f7f4ec';g.fillRect(0,0,w,h);g.fillStyle='#8a6a1f';g.font='700 120px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(words,w/2,h/2+6)})}));const x=f.mx+f.nx*(D+.6),z=f.mz+f.nz*(D+.6);m.position.set(x,y+H+.85,z);m.lookAt(x+f.nx*5,y+H+.85,z+f.nz*5);scene.add(m)}}
   else{const x=f.mx+f.nx*.35,z=f.mz+f.nz*.35;box(G,f.mx+f.nx*1.2,y+3.5,f.mz+f.nz*1.2,Math.min(9,f.L),.3,2.4,C('#43474b'),rot);box(G,f.mx+f.nx*.15,y,f.mz+f.nz*.15,Math.min(7,f.L-1),3.4,.2,C('#88a3b1'),rot);const m=new T.Mesh(new T.PlaneGeometry(Math.min(7.5,f.L-.5),1.1),new T.MeshLambertMaterial({map:signTex(b.name.replace(' Dormitory',' Residence Hall'),'#2d3136')}));m.position.set(x,y+4.5,z);m.lookAt(x+f.nx*5,y+4.5,z+f.nz*5);scene.add(m)}}

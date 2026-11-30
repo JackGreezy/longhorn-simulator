@@ -37,7 +37,6 @@ for(const[k,t]of plates){const b=bf(k);if(!b)continue;const e=entE(b);if(!e)cont
 /* shop and pub signs on the mapped wall nearest a point of interest */
 const plateAt=(x,z,t,o)=>{let best=null,m=14;for(const b of blds){if(Math.abs(b.cx-x)>120||Math.abs(b.cz-z)>120)continue;for(const e of edgesOf(b)){const d=segDist(x,z,[e.a[0],e.a[1],e.c[0],e.c[1]])[0];if(d<m&&e.L>=5){m=d;best={e,b}}}}if(!best)return;const{e,b}=best,u=clamp((x-e.mx)*e.ux+(z-e.mz)*e.uz,-e.L/2+2,e.L/2-2),gy=Y(e.mx,e.mz);if(b.roof-gy<5)return;plate(e,u,Math.min(gy+3.2,b.roof-2.6),t,{h:.8,maxW:e.L*.7,...o})};
 plateAt(-185.3,-3.4,'CACTUS CAFE',{bg:'#2d3a2f',fg:'#f0e1b5',slab:cc('#4b4b47')});
-plateAt(452.4,-584.5,'POSSE EAST',{bg:'#3a2a20',fg:'#f0e1b5',slab:cc('#4b4b47')});
 
 /* ================= the Tower: belfry louvres with carillon bells, deck rail, shields, alphabet bands ================= */
 try{const G=cg(TX,TZ),y=h=>TG+h,cs=Math.cos(TR),sn=Math.sin(TR),at=(u,v)=>[TX+u*cs-v*sn,TZ+u*sn+v*cs];
@@ -117,6 +116,19 @@ try{let b=null,m=1e9;for(const q of blds){const d=Math.hypot(q.cx+248,q.cz+53);i
  const G=new Geo(),c=wp(e,0,.14),ux=e.ux*W/2,uz=e.uz*W/2;G.quad([c[0]-ux,gy+.5,c[1]-uz],[c[0]-ux,gy+.5+H,c[1]-uz],[c[0]+ux,gy+.5+H,c[1]+uz],[c[0]+ux,gy+.5,c[1]+uz],[e.nx,0,e.nz],WH,1,0,0,1);
  const mm=new T.Mesh(G.build(),new T.MeshLambertMaterial({map:tex,vertexColors:true,side:T.DoubleSide}));scene.add(mm);
  pin(c[0]+e.nx*4,c[1]+e.nz*4,'Austintatious mural');info(c[0]+e.nx*5,c[1]+e.nz*5,'Austintatious','Austin\'s first big mural, painted in 1974 by Kerry Awn, Tom Bauman and Rick Turner beside the Renaissance Market at 23rd and Guadalupe. This is an original sketch of its idea: a busy town under blue sky around Stephen F. Austin holding armadillos.')}}}catch(e){console.warn("39d",e)}
+/* West 23rd is a pedestrian way here. Keep the central aisle empty. */
+try{
+ const G=cg(-251,-40);
+ for(const [x,z,cloth] of [[-249,-46.6,'#824133'],[-256,-47.2,'#d9c7a8'],[-264,-47.7,'#46545b']]){
+  if(!okAt(x,z))continue;
+  const y=Y(x,z);
+  box(G,x,y+.74,z,1.9,.07,.8,WHT,0);
+  box(G,x,y+.60,z,1.87,.15,.82,cc(cloth),0);
+  for(const dx of[-.79,.79])for(const dz of[-.28,.28])box(G,x+dx,y,z+dz,.045,.74,.045,DKS,0);
+  for(let i=0;i<6;i++)box(G,x-.69+i*.26,y+.82,z,.14,.05,.30,cc(['#92613d','#c29a57','#487570'][i%3]),0);
+ }
+ info(-253,-40,'23rd Street Renaissance Market','The pedestrian block west of Guadalupe hosted the Renaissance Market, where artists and craftspeople sold their work alongside the murals.');
+}catch(e){console.warn('Renaissance Market',e)}
 /* ================= kiosks (campus map boards) and painted utility boxes along Guadalupe ================= */
 try{const gw=ways.filter(w=>w.name==='Guadalupe Street'&&w.cls==='r'),at=zq=>{for(const w of gw)for(let i=0;i+1<w.p.length;i++){const a=w.p[i],b=w.p[i+1];if(a[1]!==b[1]&&(a[1]-zq)*(b[1]-zq)<=0){const t=(zq-a[1])/(b[1]-a[1]),L=Math.hypot(b[0]-a[0],b[1]-a[1]);return{x:lerp(a[0],b[0],t),z:zq,ux:(b[0]-a[0])/L,uz:(b[1]-a[1])/L,w:w.w}}}return null};
  for(const zq of[188,-96,424,-248]){const r=at(zq);if(!r)continue;let px=null;for(let off=r.w/2+3;off<r.w/2+14&&!px;off+=1)if(okAt(r.x+off,zq,.8)&&okAt(r.x+off+1.6,zq,.5))px=r.x+off;if(!px)continue;const y=Y(px,zq),G=cg(px,zq);
@@ -152,8 +164,8 @@ try{const m=bf('MAI');
  const wn=bf('WIN');if(wn)info(wn.cx-24,wn.cz,'Winship Drama Building','Home of the Department of Theatre and Dance.');
  const dfa=bf('DFA');if(dfa)info(dfa.cx,dfa.cz+36,'Fine Arts Library','The Fine Arts Library is housed in the Doty Fine Arts Building.');
  const ec=bf('Etter-Harbin');if(ec)pin(ec.cx,ec.cz,'Alumni Center');
- const bl=bf('BMA');if(bl)info(bl.cx-35,bl.cz,'Blanton Museum','Opened in 2006 and designed by Herzog & de Meuron. The Moody Patio petals mark its west side.');
- pin(-185.3,-3.4,'Cactus Cafe');pin(452.4,-584.5,'Posse East')}catch(e){console.warn("39d",e)}
+ const bl=bf('BMA');if(bl)info(bl.cx-35,bl.cz,'Blanton Museum','Opened in 2006. The Moody Patio petals mark its west side.');
+ pin(-185.3,-3.4,'Cactus Cafe');pin(-253,-41,'23rd Street Renaissance Market')}catch(e){console.warn("39d",e)}
 
 /* ---- assemble: merge into per-250 m meshes; build the atlas last so every row is known ---- */
 for(const G of CH.values())addG(G,mats.r);
