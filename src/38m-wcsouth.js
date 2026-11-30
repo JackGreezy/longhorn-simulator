@@ -38,6 +38,13 @@ slot('upperNuecesWall',[(g,R)=>{
  for(let y=0;y<TH;y+=5)for(let x=-9+(y%2)*4;x<TW;x+=9)
   fr(g,bricks[Math.floor(R()*bricks.length)],x,y+.65,8.3,4.3);
 }]);
+slot('cliffCypress',[(g,R)=>{
+ fr(g,'#ffffff',0,0,TW,TH);
+ for(let x=1;x<TW;x+=4){
+  fr(g,'rgba(40,34,28,.19)',x,0,.75,TH);
+  for(let y=0;y<TH;y+=12)fr(g,'rgba(80,64,47,.10)',x+.9,y+R()*8,.38,7);
+ }
+}]);
 slot('saladoLaps',[(g)=>{
  fr(g,'#ffffff',0,0,TW,TH);
  for(let y=0;y<TH;y+=3.45)fr(g,'#c7c7c7',0,y,TW,.64);
@@ -867,9 +874,20 @@ const SAN_GABRIEL_RESIDENCES=[
  ['Hurt House',{wall:'#adb3b2',trim:'#e3e0d0',door:'#6b5a4e',roof:'hip',stories:2,porch:.61,bays:[.14,.35,.68,.87],offset:.54,doublePorch:true,victorianBay:true,facing:[1,0]}],
 ];
 
+const LONGVIEW_SURVEY_FRONTAGES=[
+ ['2200 Longview Street',{wall:'#d9dad1',trim:'#e8e2d0',door:'#63594e',roof:'cross',porch:.51,posts:3,piers:'#918071',bays:[.19,.76,.89],offset:.55,entryGable:true,facing:[0,1]}],
+ ['2202 Longview Street',{wall:'#9e9893',trim:'#c4bba7',door:'#696356',roof:'side',porch:.42,posts:2,bays:[.18,.78],offset:.50,entryGable:true,facing:[1,0]}],
+ ['2306 Longview Street',{wall:'#8e8f86',trim:'#c5c1b0',door:'#68574b',roof:'side',porch:.35,posts:2,bays:[.20,.76],offset:.49,entryGable:true,facing:[1,0]}],
+ ['2308 Longview Street',{wall:'#bfb5a0',trim:'#e7dfc8',door:'#8d4d44',roof:'side',porch:.38,posts:2,bays:[.19,.78],offset:.52,entryGable:true,chimney:true,facing:[1,0]}],
+ ['2311 Longview Street',{wall:'#d0c5ad',trim:'#e0d8c4',door:'#444a42',roof:'side',porch:.53,posts:4,bays:[.17,.78],offset:.53,flatPorch:true,facing:[-1,0]}],
+ ['Patterson House',{wall:'#deded2',trim:'#e5e3d2',door:'#62645b',roof:'gambrel',stories:2,porch:.53,posts:3,bays:[.23,.73],offset:.52,flatPorch:true,shutters:'#465354',fence:'#637773',facing:[1,0]}],
+];
+
 const SP=[
- ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
+ ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
   residence:{...facade,facing:facade.facing??[0,Number(name.split(' ')[0])%2?-1:1]}})),
+ {k:'cranfillHouse',re:/^Cranfill House$/},
+ {k:'cliff1911',re:/^1911 Cliff Street$/},
  {k:'sanGabriel1907',re:/^1907 San Gabriel Street$/},
  {k:'sanGabriel2101',re:/^2101 San Gabriel Street$/},
  {k:'sanGabrielEnvoy',re:/^Envoy Apartments West Campus$/},
@@ -7276,7 +7294,61 @@ function southSanGabrielApartments(b,s){
  return true;
 }
 
+function cliffModernHouses(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const cranfill=s.k==='cranfillHouse',roof=b.roof,base=b.mid-.10;
+ const wall=cranfill?'#786458':'#a59074',wood=cranfill?'#58473a':'#79534a';
+ const metal=cranfill?'#575b5c':'#c8c4b8',glass='#53645f';
+ const eave=roof-(cranfill?.89:.12);
+ for(const e of edges){
+  const bottom=Math.min(yMinAlong(e)-.23,base-.68);
+  strip(G,e,bottom,base+.08,1,'casaWhiteBrick',cranfill?'#a19b88':'#a69f87',null,null,0);
+  strip(G,e,base+.06,eave,1,'cliffCypress',wall,null,null,0);
+  midrisePart(G,e,e.L/2,eave-.12,0,e.L+.26,.18,cranfill?.62:.43,metal);
+  if(e.L<3.55)continue;
+  const gallery=cranfill?(e.nz<-.91&&e.mx>-1183||e.nx>.94&&e.mz>154)
+   :e.nz>.93||e.nx<-.91&&e.mz>98;
+  const count=Math.max(1,Math.round(e.L/(gallery?2.84:3.81))),w=e.L/count;
+  for(let i=0;i<count;i++){
+   const u=(i+.5)*w;
+   if(cranfill){
+    if(gallery)historicSash(G,e,u,base+.32,.036,w*.87,eave-base-.66,2,1,wood,glass);
+    else if(i%2===0)historicSash(G,e,u,eave-.88,.036,w*.62,.53,3,1,wood,glass);
+   }else if(gallery){
+    const balcony=base+.85;
+    historicSash(G,e,u,balcony+.13,.036,w*.68,eave-balcony-.61,2,1,wood,glass);
+    midrisePart(G,e,u,balcony-.17,.57,w+.05,.21,1.15,wood);
+    midrisePart(G,e,u,balcony,1.12,w+.035,.78,.13,wood);
+    midrisePart(G,e,u-w/2+.055,bottom,1.05,.12,balcony-bottom,.12,'#aea392');
+   }else{
+    historicSash(G,e,u,base-.48,.036,w*.52,1.17,2,2,'#a99d85',glass);
+    if(i%2===0)historicSash(G,e,u,eave-1.43,.036,w*.55,.82,2,1,wood,glass);
+   }
+  }
+ }
+ if(!cranfill){
+  fillUp(G,[b.poly],eave-.04,CO(metal));
+  return true;
+ }
+ const axis=edges.filter(e=>Math.abs(e.nz)>.94).sort((a,b)=>b.L-a.L)[0];
+ if(axis)surveyedRoof(G,b.poly,axis,eave,roof,'hip',metal);
+ else fillUp(G,[b.poly],eave,CO(metal));
+
+ // The recessed courtyard occupies the notch beside the garage.
+ const court=[[-1182.1,147.5],[-1177.5,147.8],[-1177.4,152.7],[-1182.5,152.4]];
+ const ground=Y(-1179.8,150.2)+.10;
+ fillUp(G,[court],ground,CO('#a59b84'));
+ for(const [x,z] of [[-1181.1,149.5],[-1178.8,150.6]])
+  box(G,x,ground+.02,z,.54,.09,.64,CO('#c1b7a1'),.07);
+ // Aerial outline of the existing pool sits east of the house footprint.
+ const px=-1158.9,pz=154.8,py=Y(px,pz)+.20;
+ box(G,px,py,pz,5.19,.19,7.29,CO('#b4a58d'),.075);
+ box(G,px,py+.191,pz,3.84,.022,6.02,CO('#407c83'),.075);
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='cranfillHouse'||s.k==='cliff1911')return cliffModernHouses(b,s);
  if(s.k.startsWith('sanGabriel'))return southSanGabrielApartments(b,s);
  if(s.k==='grahamCondos'||s.k==='sabinalCondos')return grahamCondos(b,s);
  if(s.icc)return iccResidence(b,s);

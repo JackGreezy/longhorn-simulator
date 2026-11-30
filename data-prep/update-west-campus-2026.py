@@ -1930,6 +1930,75 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_longview_and_cliff(records):
+    sites = [
+        ("2200 Longview Street", (-1146.0, 30.0), [-1145.3, 38.55], "west22-walk"),
+        ("2202 Longview Street", (-1142.0, 11.0), [-1136.1, 12.7], "longview-south"),
+        ("2306 Longview Street", (-1110.0, -137.0), [-1099.0, -136.8], "longview-north"),
+        ("2308 Longview Street", (-1090.0, -155.3), [-1082.4, -156.9], "longview-north"),
+        ("2311 Longview Street", (-1046.0, -163.0), [-1055.8, -162.5], "longview-road"),
+        ("Patterson House", (-1211.0, 105.0), [-1203.2, 108.4], "cliff"),
+        ("1911 Cliff Street", (-1143.0, 105.0), [-1148.0, 93.5], "cliff"),
+        ("Cranfill House", (-1178.0, 155.0), [-1185.2, 145.8], "cliff"),
+    ]
+    for name, point, entry, _ in sites:
+        building, = [r for r in records if r[0] == "b"
+                     and survey.building_polygon(r).covers(Point(point))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[14] = entry
+
+    # Cliff Street follows the paved bend visible in the city's 2025 aerial.
+    cross = [-1197.9, 40.99]
+    road = ["r", "r", 7, cross + [-1196.7, 62, -1196.2, 92.8, -1195.2, 111,
+            -1197.1, 125.7, -1195.7, 131, -1191.6, 135.6, -1188.6, 139.5], "Cliff Street"]
+    for way in (
+        road,
+        ["r", "f", 1.75, [-1196.2, 92.8, -1184, 93.5, -1162, 92.5, -1148, 93.5], ""],
+        ["r", "f", 1.55, [-1195.2, 111, -1203.2, 108.4], ""],
+        ["r", "f", 1.65, [-1188.6, 139.5, -1185.2, 145.8], ""],
+    ):
+        if way not in records:
+            records.append(way)
+
+    west22, = [r for r in records if r[:3] == ["r", "r", 8] and r[4] == "West 22nd Street"
+               and r[3][:2] == [-1158.1, 44.6] and r[3][-2:] == [-1252.7, 36.0]]
+    if west22[3][2:4] != cross:
+        west22[3][2:2] = cross
+
+    edges = {
+        "west22-walk": (["r", "f", 2.6], "", [-1137.6, 38.0], [-1214.5, 30.9]),
+        "longview-south": (["r", "f", 2.6], "", [-1130.2, -52.5], [-1135.3, 38.2]),
+        "longview-north": (["r", "f", 2.6], "", [-1126.1, -64.2], [-1069.2, -244.3]),
+        "longview-road": (["r", "r", 8], "Longview Street", [-1121.9, -56.6], [-1061.4, -249.7]),
+    }
+    for _, _, entry, key in sites[:5]:
+        match, label, first, last = edges[key]
+        row, = [r for r in records if r[:3] == match and r[4] == label
+                and r[3][:2] == first and r[3][-2:] == last]
+        coords = row[3]
+        points = list(zip(coords[::2], coords[1::2]))
+        nearest_dist = float("inf")
+        for i, ((ax, az), (bx, bz)) in enumerate(zip(points, points[1:])):
+            dx, dz = bx-ax, bz-az
+            if not (dx or dz):
+                continue
+            f = max(0, min(1, ((entry[0]-ax)*dx+(entry[1]-az)*dz)/(dx*dx+dz*dz)))
+            candidate = [round(ax+f*dx, 2), round(az+f*dz, 2)]
+            dist = Point(candidate).distance(Point(entry))
+            if dist < nearest_dist:
+                nearest_dist, index, junction = dist, i, candidate
+        # Reuse the already inserted point when regenerating the map.
+        existing = next((p for p in points if Point(p).distance(Point(junction)) < .03), None)
+        if existing is None:
+            coords[2*index+2:2*index+2] = junction
+        else:
+            junction = list(existing)
+        path = ["r", "f", 1.55, junction + entry, ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_san_gabriel_south(records):
     sites = [
         ("1906 San Gabriel Street", (-871.0, 205.0), [-862.9, 205.3], "south-west"),
@@ -3575,6 +3644,7 @@ def main():
     detail_icc_cooperatives(records)
     detail_graham_place(records)
     detail_san_gabriel_south(records)
+    detail_longview_and_cliff(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)
