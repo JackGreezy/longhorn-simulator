@@ -1428,13 +1428,13 @@ def correct_mockingbird_saloon(records):
     center = Point(-205, -604)
     saloon, = [row for row in records if row[0] == "b"
                and survey.building_polygon(row).covers(center)]
-    # City footprint 526874 preserves the stepped outline around the rear patio.
+    # Footprint 526874 includes the open patio canopy. The walkable canopy is
+    # rendered separately so that only the enclosed building blocks movement.
     outline = [
         (-187.95, -609.87), (-209.49, -611.41), (-209.81, -606.89),
         (-213.33, -607.14), (-213.06, -610.96), (-223.81, -611.69),
         (-223.88, -609.89), (-220.3, -609.65), (-220.47, -606.7),
-        (-213.51, -606.24), (-213.74, -602.94), (-226.83, -603.88),
-        (-227.18, -599.06), (-214.08, -598.13), (-213.97, -599.7),
+        (-213.51, -606.24), (-213.97, -599.7),
         (-210.63, -599.47), (-210.73, -598.04), (-188.9, -596.48),
     ]
     footprint = orient(Polygon(outline), sign=1)

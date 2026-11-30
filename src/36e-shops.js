@@ -605,6 +605,8 @@ function mockingbirdFront(c){
  c.b(window,.474,.95,ww-.13,1.55,.027,'#534e40',GG);
  c.b(window,.49,.83,ww+.25,.12,.20,'#7b6651');
  c.b(window,.50,2.14,ww,.34,.032,'#282823');
+ c.b(window,.495,.33,ww+.11,.51,.13,'#574637');
+ for(let y=.37;y<.82;y+=.12)c.b(window,.565,y,ww+.10,.014,.018,'#806b51');
  c.sign((g,w,h)=>{
   g.fillStyle='#d7cfbb';g.fillRect(0,0,w,h);
   g.strokeStyle=g.fillStyle=dark;g.lineWidth=h*.033;
@@ -617,7 +619,7 @@ function mockingbirdFront(c){
  },window,.549,2.17,ww*.46,.27);
  for(const u of [window-ww*.23,window+ww*.23])c.b(u,.55,2.14,.034,.34,.029,'#cec5b4');
  for(const u of [window-ww*.33,window+ww*.33])c.b(u,.49,.91,.053,1.60,.05,timber);
- c.sign(drawSign('PARKING IN BACK',{bg:timber,fg:'#f2ece0',font:'cond',ar:5.1}),window,.477,.48,ww-.35,.31);
+ c.sign(drawSign('PARKING IN BACK',{bg:timber,fg:'#f2ece0',font:'cond',ar:5.1}),window,.58,.48,ww-.35,.31);
  c.b(sideDoor,.363,.04,.86,2.43,.07,dark);
  const planter=entry-W*.08;
  c.cy(planter,1.16,0,.44,.51,.39,'#747e7b',16);
@@ -1302,6 +1304,28 @@ function mockingbirdSite(){
  const D=deck.map(([x,z])=>[x,height,z]),wood=C('#75634d');
  G.tri(D[0],D[2],D[1],UP,wood);G.tri(D[0],D[3],D[2],UP,wood);
  for(const [u,d] of [[-5.9,-3.0],[-3.0,-3.05],[-5.9,.45],[-3.0,.45]])pPicnic(yard,u,d,'#8e795f',d<0);
+
+ // The aerial shows a narrow metal canopy over the south edge of the patio.
+ const canopy={cx:-220.48,cz:-601.46,rot:.071,P:(d,u=0)=>[
+  -220.48+u*Math.cos(.071)-d*Math.sin(.071),-601.46+u*Math.sin(.071)+d*Math.cos(.071)
+ ]};
+ const high=side.b.roof-.18,low=high-.58;
+ const corner=(u,d,y)=>{const[x,z]=canopy.P(d,u);return [x,y,z]};
+ const top=[corner(-6.65,-2.45,high),corner(-6.65,2.45,low),
+  corner(6.65,2.45,low),corner(6.65,-2.45,high)];
+ G.quad(...top,[0,.993,.118],C('#858783'));
+ G.quad(top[3],top[2],top[1],top[0],[0,-.993,-.118],C('#4b4840'));
+ for(let u=-6.55;u<6.6;u+=.26){
+  G.quad(corner(u,-2.45,high+.028),corner(u,2.45,low+.028),
+   corner(u+.036,2.45,low+.028),corner(u+.036,-2.45,high+.028),UP,C('#a09f97'));
+ }
+ const [gutterX,gutterZ]=canopy.P(2.43);
+ box(G,gutterX,low-.13,gutterZ,13.35,.16,.14,C('#62615a'),canopy.rot);
+ for(const d of [-2.28,2.28])for(const u of [-6.2,-.15,6.25]){
+  const [x,z]=canopy.P(d,u),floor=Y(x,z);
+  box(G,x,floor,z,.11,(d<0?high:low)-floor,.11,C('#463d33'),canopy.rot);
+ }
+ for(const u of [-4.5,-1.4,1.65,4.7])pPicnic(canopy,u,0,'#8e795f',false);
 
  // Low timber privacy fence with a gap toward the parking area.
  const fence=(a,b)=>{
