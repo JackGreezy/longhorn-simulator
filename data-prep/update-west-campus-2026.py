@@ -1934,14 +1934,16 @@ def detail_salado_frontages(records):
     addresses = {
         2607: (-548.93,-585.55), 2609: (-546.70,-600.95),
         2623: (-533.28,-715.75), 2704: (-579.77,-726.0),
+        2708: (-569.1,-788.5),
         2800: (-580.10,-839.20), 2802: (-572.62,-855.50),
         2811: (-523.53,-929.65), 2813: (-521.03,-944.70),
         2815: (-519.39,-962.25), 2817: (-522.50,-984.80),
-        2819: (-520.53,-1002.50), 2822: (-564.80,-1016.65),
+        2818: (-567.0,-984.1), 2819: (-520.53,-1002.50),
+        2820: (-564.7,-999.5), 2822: (-564.80,-1016.65), 2823: (-516.0,-1056.6),
         2825: (-514.96,-1073.60), 2826: (-561.22,-1029.95),
         2827: (-512.58,-1086.30), 2828: (-561.45,-1058.65),
         2829: (-517.45,-1101.65), 2830: (-558.69,-1074.60),
-        2832: (-559.61,-1088.15), 2834: (-554.08,-1103.35),
+        2832: (-559.61,-1088.15), 2834: (-554.08,-1103.35), 2836: (-558.4,-1118.8),
     }
     for address, anchor in addresses.items():
         row, = [row for row in records if row[0] == "b"
@@ -1996,6 +1998,27 @@ def detail_salado_frontages(records):
             nodes[i+1:j] = sorted(nodes[i+1:j]+additions,key=lambda point:point[1],
                                   reverse=nodes[i][1]>nodes[j][1])
         way[3] = [coordinate for node in nodes for coordinate in node]
+
+
+    for address, approach in [
+        (2708, [-557,-781.9,-560.8,-780.3]),
+        (2818, [-553.8,-978.6,-553.4,-983.90,-555.4,-984.75]),
+        (2820, [-553.8,-978.6,-552.1,-998.65,-553.8,-998.65]),
+        (2823, [-534.4,-1046.1,-533.58,-1056.7,-527.8,-1056.65]),
+        (2836, [-543.21,-1103.35,-541.92,-1119.45,-547.8,-1118.25]),
+    ]:
+        home = next(row for row in records if row[:2] == ["b", f"{address} Salado Street"])
+        home.extend([None] * (15-len(home)))
+        if address == 2708:
+            home[5] = min(home[5], round(home[4]+7.6, 1))
+        home[14] = approach[-2:]
+        path = ["r", "f", 1.50, approach, ""]
+        if path not in records:
+            records.append(path)
+
+    carport, = [row for row in records if row[0] == "b"
+                and survey.building_polygon(row).covers(Point(-573.5,-1123.2))]
+    carport[1] = "2836 Salado Carport"
 
 
 def add_icon_tower(records):

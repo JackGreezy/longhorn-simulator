@@ -279,7 +279,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 714158,-698.7,-59.1,304.9,2212 PEARL ST,2212 Pearl Street,lidar,0.866,#504244,West Campus,street-photo,2212 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1135 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 530248,-725.7,-203.1,302.6,901 W 24TH ST,Arab Cowboy,austin-2025-ortho,0.999,#514e55,West Campus,storefront-photo,"Arab Cowboy, 901 W 24th St",https://www.arabcowboy.com/ | https://www.mapquest.com/us/texas/arab-cowboy-304704258 | https://valdodge.com/tag/austin/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 714713,-754.2,-477.8,302.5,2511 SAN GABRIEL ST,,lidar,0.902,#5b5659,West Campus,unreviewed,,
-656627,-569.1,-788.5,301.1,2708 SALADO ST | 801 W 28TH ST,,austin-2023,0.995,#746e6f,West Campus,unreviewed,,
+656627,-569.1,-788.5,301.1,2708 SALADO ST | 801 W 28TH ST,2708 Salado Street,austin-2023,0.995,#746e6f,West Campus,street-photo,2708 Salado Street,https://urbanchoice.appfolio.com/listings/detail/13e4eea3-8eb9-4b79-9a5d-8cfb0be7e813 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 551120,-461.1,170.9,300.6,2104 NUECES ST,,lidar,0.918,,West Campus,unreviewed,,
 697767,-228.0,-751.1,299.4,2716 1/2 GUADALUPE ST | 2716 GUADALUPE ST | 2718 GUADALUPE ST,2716 Guadalupe,austin-2023,0.997,#72716f,West Campus,partial-photo,2716 Guadalupe and 28th Street Food Court,https://www.loopnet.com/Listing/2716-Guadalupe-St-Austin-TX/21469709/ | https://kartaview.org/details/1310825/87 | https://order.toasttab.com/online/mile-high-mos-guadalupe-2716-1-2-guadalupe-street | https://services.austintexas.gov/water/weirs/index.cfm?fuseaction=report.publicIUPermittee | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 470072,-877.7,189.2,298.3,1908 SAN GABRIEL ST,,lidar,0.944,#5a575b,West Campus,unreviewed,,
@@ -392,7 +392,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 464233,-761.1,-1179.4,204.1,2840 SAN GABRIEL ST,2840 San Gabriel Street,austin-2023,0.998,#8a8a8e,West Campus,partial-photo,2840 San Gabriel,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1342 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 466848,-520.4,-1003.4,204.1,2819 SALADO ST,2819 Salado Street,austin-2023,0.997,#4e4a4c,West Campus,street-photo,2819 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1284 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 717778,-422.4,-921.4,203.3,,Ely Properties,austin-2023,0.996,#cac7c6,West Campus,street-photo,"Ely Properties, 2813 Rio Grande",https://elyproperties.com/ | https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1216 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-735168,-516.0,-1056.6,203.1,2823 SALADO ST,,austin-2023,0.995,#5a5051,West Campus,unreviewed,,
+735168,-516.0,-1056.6,203.1,2823 SALADO ST,2823 Salado Street,austin-2023,0.995,#5a5051,West Campus,street-photo,2823 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1288 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 698017,-704.5,-1189.2,202.6,2845 SAN GABRIEL ST,2845 San Gabriel Street,austin-2023,0.998,#494b55,West Campus,partial-photo,2845 San Gabriel,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1346 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 653338,-699.1,-1172.4,202.4,2841 SAN GABRIEL ST,2841 San Gabriel Street,austin-2023,0.995,#6c717a,West Campus,street-photo,2841 San Gabriel,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1343 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 504822,-659.7,-1111.1,200.7,2832 PEARL ST,2832 Pearl Street,austin-2023,0.996,#797a7e,West Campus,street-photo,2832 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1148 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -430,7 +430,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 327555,-1058.0,-27.4,187.3,1109 W 22ND HALF ST,,lidar,0.884,#433f43,West Campus,unreviewed,,
 463567,-921.6,219.5,186.9,,,lidar,0.873,#5a5860,West Campus,unreviewed,,
 321569,-1096.1,155.2,185.9,1904 DAVID ST,1904 David Street,lidar,0.888,#605756,West Campus,partial-photo,1904 David Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=445 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-504302,-558.4,-1118.8,185.1,2836 SALADO ST,,austin-2023,0.996,#625c60,West Campus,unreviewed,,
+504302,-558.4,-1118.8,185.1,2836 SALADO ST,2836 Salado Street,austin-2023,0.996,#625c60,West Campus,street-photo,2836 Salado Street and detached carport,https://urbanchoice.appfolio.com/listings/detail/2422452c-411d-44b9-b2f1-efea28c56be2 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 587253,-999.7,77.0,185.1,1103 W 22ND ST,,lidar,0.886,#47484c,West Campus,unreviewed,,
 697001,-801.2,-1152.9,182.9,2835 SHOAL CREST AVE,2835 Shoal Crest Avenue,austin-2023,0.998,#434144,West Campus,street-photo,2835 Shoal Crest,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1379 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 320440,-1045.0,100.1,181.4,1915 DAVID ST,,lidar,0.899,#5f5857,West Campus,unreviewed,,
@@ -462,7 +462,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 525959,-708.0,-1145.2,172.2,2837 SAN GABRIEL ST,2837 San Gabriel Street,austin-2023,0.999,#524b4e,West Campus,partial-photo,2837 San Gabriel,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1339 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 527912,-665.9,-1198.4,172.2,905 W 29TH ST,905 West 29th Street,austin-2023,0.994,#554742,West Campus,street-photo,905 West 29th,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=126 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 484123,-579.6,-841.2,172.0,2800 SALADO ST,2800 Salado Street,austin-2023,0.996,#555053,West Campus,street-photo,2800 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1276 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-484671,-564.7,-999.5,171.2,2820 SALADO ST,,austin-2023,0.998,#545254,West Campus,unreviewed,,
+484671,-564.7,-999.5,171.2,2820 SALADO ST,2820 Salado Street,austin-2023,0.998,#545254,West Campus,street-photo,2820 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1285 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 593502,-966.1,-364.9,170.6,1103 W 25TH ST | 2410 LEON ST,,lidar,0.865,#645e5e,West Campus,unreviewed,,
 633414,-984.4,-366.6,170.6,1103 W 25TH ST | 1105 W 25TH ST,,lidar,0.874,#6b6466,West Campus,unreviewed,,
 1329138,-1002.7,-368.0,170.6,1107 W 25TH ST,,lidar,0.869,#6a6465,West Campus,unreviewed,,
@@ -471,7 +471,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 551391,-490.1,49.3,168.1,2205 RIO GRANDE ST,,lidar,0.976,#4e4444,West Campus,unreviewed,,
 655198,-665.3,-1021.8,167.2,2814 PEARL ST,2814 Pearl Street,austin-2023,0.997,#6b686b,West Campus,street-photo,2814 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1142 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 425308,-1173.5,-130.7,167.1,,,lidar,0.919,,West Campus,unreviewed,,
-528325,-567.0,-984.1,167.1,2818 SALADO ST,,austin-2023,0.997,#4d4748,West Campus,unreviewed,,
+528325,-567.0,-984.1,167.1,2818 SALADO ST,2818 Salado Street,austin-2023,0.997,#4d4748,West Campus,street-photo,2818 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1283 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 415913,-1177.3,121.8,167.0,,,lidar,0.867,#97979f,West Campus,unreviewed,,
 484729,-495.2,-83.5,167.0,2301 RIO GRANDE ST | 610 W 23RD ST | 612 W 23RD ST,,lidar,0.891,#5a5756,West Campus,unreviewed,,
 528478,-776.1,-50.3,166.9,910 W 22ND HALF ST,,lidar,0.836,#5d595a,West Campus,unreviewed,,
@@ -691,7 +691,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 548218,-694.8,-1068.3,53.9,,,austin-2023,0.996,#403e44,West Campus,unreviewed,,
 624226,-581.7,252.8,53.1,,,lidar,0.737,#3f3e3d,West Campus,unreviewed,,
 589372,-695.4,-1086.6,51.7,,,austin-2023,0.994,#443f3d,West Campus,unreviewed,,
-677100,-573.5,-1123.2,51.0,,,austin-2023,0.994,#4a4448,West Campus,unreviewed,,
+677100,-573.5,-1123.2,51.0,,2836 Salado Carport,austin-2023,0.994,#4a4448,West Campus,street-photo,2836 Salado Street and detached carport,https://urbanchoice.appfolio.com/listings/detail/2422452c-411d-44b9-b2f1-efea28c56be2 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 186698,-1196.3,-192.3,50.4,,,austin-2023,0.995,#75767c,West Campus,unreviewed,,
 424038,-1026.5,66.5,50.4,,,lidar,0.787,#6e6b6b,West Campus,unreviewed,,
 273611,-1027.4,-156.8,49.5,,,lidar,0.785,#4c4649,West Campus,unreviewed,,

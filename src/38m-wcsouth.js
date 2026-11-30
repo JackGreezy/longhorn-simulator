@@ -705,8 +705,11 @@ const SALADO_FRONTAGES={
  2813:{wall:'#b3a382',trim:'#8c6253',door:'#3f4e56',roof:'hip',porch:.09,posts:0,arch:true,finish:'flat',fence:'#768083',bays:[.19,.37],offset:.69,highGable:true},
  2815:{wall:'#b3ac9c',trim:'#ded8c9',door:'#686557',roof:'cross',porch:.32,posts:2,fence:'#7e8887',corrugated:true,bays:[.18,.69,.87]},
  2817:{wall:'#a8a597',trim:'#d8d4c4',door:'#8d4537',roof:'cross',porch:.55,posts:3,piers:'#9b5d47',bays:[.20,.81],offset:.59},
+ 2818:{wall:'#b8a781',trim:'#e6decb',door:'#909184',roof:'cross',porch:.22,posts:3,balustrade:true,bays:[.20,.73,.87],offset:.47,entryGable:true},
  2819:{wall:'#899179',trim:'#e0dbbd',door:'#745541',roof:'cross',porch:.66,posts:2,piers:'#97614f',bays:[.16,.73,.88],offset:.43},
+ 2820:{wall:'#aca99a',trim:'#c9c5b2',door:'#788079',roof:'front',porch:.28,posts:0,bays:[.17,.73],offset:.42,chimney:true,paintedSteps:'#9b5141'},
  2822:{wall:'#b7afa2',trim:'#e2ded0',door:'#7a6b5f',roof:'cross',porch:.26,posts:2,piers:'#b18d7a',bays:[.21,.69,.85]},
+ 2823:{wall:'#aba9a0',trim:'#c9c9bb',door:'#645f54',roof:'clipped',porch:.21,posts:2,bays:[.18,.83],offset:.48,entryGable:true,smallAwnings:true,finish:'flat'},
  2825:{wall:'#b0a16d',trim:'#e0d5ad',door:'#764b3a',roof:'front',porch:.53,posts:2,bays:[.19,.79]},
  2826:{wall:'#b7a78c',trim:'#e8e1cc',door:'#655b4d',roof:'cross',porch:.62,posts:3,piers:'#9d624e',bays:[.15,.31,.81],offset:.64},
  2827:{wall:'#d1d6d3',trim:'#e7e6e0',door:'#704c3f',roof:'cross',porch:.72,posts:0,arch:true,finish:'shingles',highGable:true,bays:[.22,.80]},
@@ -715,6 +718,7 @@ const SALADO_FRONTAGES={
  2830:{wall:'#a99d8f',trim:'#ded2b9',door:'#8a543a',roof:'side',porch:.34,posts:2,entryGable:true,bays:[.19,.80]},
  2832:{wall:'#9b9e96',trim:'#d1d3c9',door:'#91613f',roof:'side',porch:.26,posts:2,dormers:true,bays:[.19,.78]},
  2834:{wall:'#70816d',trim:'#a68b62',door:'#3e6182',roof:'cross',porch:.55,posts:3,fence:'#89795e',bays:[.18,.69,.86]},
+ 2836:{wall:'#94a3a0',trim:'#efeae0',door:'#754b31',roof:'front',porch:.18,posts:4,stories:2,balustrade:true,flatPorch:true,pairedGable:true,bays:[.25,.77],sashCols:3},
 };
 
 // Pearl Street photo sheets 1131–1156 in the Austin North Central survey.
@@ -820,6 +824,8 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'saladoCornerDuplex',re:/^2708 Salado Street$/,sign:{t:'2708',c:'#393c3c'}},
+ {k:'saladoDetachedCarport',re:/^2836 Salado Carport$/},
  {k:'casaSalado',re:/^Casa de Salado$/,facing:[1,0]},
  {k:'bigSalado',re:/^Big Salado Apartments$/,facing:[1,0]},
  {k:'littleSalado',re:/^Little Salado Apartments$/,facing:[-1,0]},
@@ -3064,6 +3070,27 @@ function surveyedFrontage(b,s){
    historicSash(G,front,v,y+floor*2.62,.049,width,1.45,s.sashCols??2,2,s.trim,glass);
   if(s.shutters)for(const shift of [-.69,.69])for(let floor=0;floor<stories;floor++)
    part(v+shift,y+floor*2.62,.071,.26,1.51,.07,s.shutters);
+ }
+ if(s.smallAwnings)for(const k of s.bays){
+  const center=k*L,w=Math.min(1.50,L*.19),y=deck+2.24;
+  qf(G,PT(front,center-w/2,y,.082),PT(front,center+w/2,y,.082),
+   PT(front,center+w/2,y-.26,.48),PT(front,center-w/2,y-.26,.48),UP,CO('#a7a59a'));
+ }
+ if(s.pairedGable){
+  // The smaller, shingled street gable sits beside and forward of the main ridge.
+  const left=L*.49,right=L*.94,face=.43,base=deck+2.75;
+  for(let i=0;i<14;i++){
+   const w=lerp(left,right,(i+.5)/14);
+   part(w,base,.22,(right-left)/14+.026,eave-base,.38,i%2?'#a3afaa':'#9eaaa5');
+  }
+  historicSash(G,front,L*.77,deck+3.42,.433,Math.min(1.52,.20*L),1.44,3,2,s.trim,glass);
+  historicRoof(G,front,left-.13,right+.13,face,-3.7,eave-.14,crest-.19,0,[roofColor,roofColor,s.wall]);
+  for(const [v,y] of [[(left+right)/2,crest-.19],[L*.50,crest]]){
+   part(v,y-.63,face+.037,.61,.24,.056,s.trim);
+   part(v,y-.58,face+.078,.041,.55,.032,s.trim);
+  }
+  for(const v of [u-.72,u+.72])
+   historicSash(G,front,v,deck+.20,.16,.28,1.89,1,1,s.trim,glass);
  }
  if(s.curvedCanopy){
   const fascia=Math.min(eave-.1,deck+2.53),normal=[front.nx,0,front.nz];
@@ -5787,7 +5814,68 @@ function saladoApartmentBlock(b,s){
  return true;
 }
 
+function saladoCornerDuplex(b,s){
+ const G=gOf(GA,b.cx,b.cz),poly=b.poly,edges=edgesOf(poly,(x,z)=>insideP(poly,x,z));
+ const [x,z]=b.entrance,grade=Y(x,z);
+ const distance=e=>segDist(x,z,[e.ax,e.az,e.ax+e.ux*e.L,e.az+e.uz*e.L])[0];
+ const front=edges.filter(e=>e.nx>.85&&e.L>6.5).sort((a,c)=>distance(a)-distance(c))[0];
+ if(!front)return false;
+ const eave=grade+5.68,roof=Math.min(Math.max(eave+.55,b.roof),grade+7.53),trim='#e2ded0';
+ const part=(e,u,y,d,w,h,dd,c)=>midrisePart(G,e,u,y,d,w,h,dd,c);
+ for(const e of edges){
+  const bottom=yMinAlong(e)-.24,band=grade+2.52;
+  strip(G,e,bottom,band,1,'casaWhiteBrick','#817f72',0,()=>0,0);
+  strip(G,e,band,eave,1,'flat','#989285',0,()=>0,0);
+  part(e,e.L/2,eave-.19,.37,e.L+.35,.16,.91,'#3e4442');
+  part(e,e.L/2,eave-.28,.23,e.L+.21,.135,.67,trim);
+  const boards=Math.max(1,Math.round(e.L/.28));
+  for(let i=1;i<boards;i++)part(e,e.L*i/boards,band,.066,.030,eave-band-.04,.017,'#6d6b60');
+  if(e.L<4.9)continue;
+  for(const t of [.29,.62]){
+   const u=e.L*t;
+   historicSash(G,e,u,grade+.99,.088,1.48,1.06,2,1,trim,'#454d50');
+   historicSash(G,e,u,grade+3.60,.088,1.56,1.30,2,1,trim,'#454d50');
+   if(e===front){
+    part(e,u,grade+3.45,.18,1.82,.139,.39,trim);
+    for(const j of [-1,0,1])part(e,u+j*.51,grade+3.28,.15,.11,.18,.27,trim);
+   }
+  }
+ }
+ surveyedRoof(G,poly,front,eave,roof,'hip','#65615e');
+ const L=front.L,u=L*.84,railEdge=L-1.06,landing=grade+2.65;
+ part(front,u,grade+.06,.11,1.12,2.24,.18,trim);
+ part(front,u-.76,grade+1.73,.21,.10,.25,.145,'#4c4940');
+ part(front,u-.76,grade+1.78,.30,.082,.14,.031,'#c89453');
+ part(front,railEdge,landing,.92,2.13,.22,1.46,'#414547');
+ part(front,railEdge+.66,grade,.96,.39,2.67,.44,'#b7aa8e');
+ for(let f=0;f<10;f++)part(front,railEdge-.97+f*.176,grade+.18+f*.237,.84,.26,.12,.85,'#4b5050');
+ midriseRail(G,front,railEdge-1,railEdge+1,landing+.20,1.62,'#373b3b');
+ part(front,L*.49,grade-.15,1.77,L+.24,.50,.34,'#b2a78f');
+ s._sign=sign(front,u,grade+3.46,.22,s.sign.i,s.sign.c,.23);
+ return true;
+}
+
+function saladoDetachedCarport(b){
+ const G=gOf(GA,b.cx,b.cz),poly=b.poly,edges=edgesOf(poly,(x,z)=>insideP(poly,x,z));
+ const front=edges.find(e=>e.nx<-.82&&e.L>4);
+ if(!front)return false;
+ const grade=Y(b.cx,b.cz),eave=grade+3.20,wall='#9daaa5',trim='#e3e0d5';
+ const depth=Math.max(...poly.map(([x,z])=>-((x-front.ax)*front.nx+(z-front.az)*front.nz)));
+ historicRoof(G,front,-.22,front.L+.22,.28,-depth-.28,eave,eave+1.60,0,['#646263','#646263',wall]);
+ fillUp(G,[poly],grade+.04,CO('#a39e91'));
+ for(const u of [.30,front.L-.30])for(const d of [-.24,-depth+.24]){
+  const [x,,z]=PT(front,u,0,d),y=Y(x,z);
+  midrisePart(G,front,u,y,d,.42,eave-y,.43,wall);
+  midrisePart(G,front,u,eave-.28,d,.49,.25,.50,trim);
+ }
+ for(const d of [-.20,-depth+.20])
+  midrisePart(G,front,front.L*.5,eave-.31,d,front.L,.31,.35,trim);
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='saladoCornerDuplex')return saladoCornerDuplex(b,s);
+ if(s.k==='saladoDetachedCarport')return saladoDetachedCarport(b);
  if(s.k==='casaSalado'||s.k==='bigSalado'||s.k==='littleSalado'||s.k==='saladoPlace')return saladoApartmentBlock(b,s);
  if(s.k==='piazzaNavona')return piazzaNavona(b,s);
  if(s.k==='ubcSanctuary'||s.k==='ubcEducation')return universityBaptist(b,s);
