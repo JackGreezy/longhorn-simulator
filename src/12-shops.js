@@ -7,7 +7,8 @@ const SHOP_SKIP=new Set(),SHOP_LABELS=[],SHOP_HERO=new Set(['JuiceLand','Explode
  if(typeof pois!=='undefined'&&Array.isArray(pois)){
   const near=(q,x,z,r)=>Array.isArray(q)&&q[0]==='po'&&Math.hypot(q[1]-x,q[2]-z)<r;
   /* Closed storefronts. Match each label only at the affected location. */
-  const REMOVE=[[/^1972 Pub$/,-213.9,-421.3,40],[/^Ken's Donuts$/,-329,-972,35],[/^Trudy's Texas Star$/,-149.5,-1076.6,30],[/^Torchy's Tacos$/,-227,-842.9,20]];
+  // UT University Unions lists the mobile 512 Brew Bus at San Jacinto and Deloss Dodds Way.
+  const REMOVE=[[/^512 Brew Bus$/,284.3,-270.6,10],[/^1972 Pub$/,-213.9,-421.3,40],[/^Ken's Donuts$/,-329,-972,35],[/^Trudy's Texas Star$/,-149.5,-1076.6,30],[/^Torchy's Tacos$/,-227,-842.9,20]];
   for(const[re,x,z,r]of REMOVE)for(let i=pois.length-1;i>=0;i--){const q=pois[i];if(near(q,x,z,r)&&re.test(String(q[3])))pois.splice(i,1)}
   /* renamed or respelled (OSM typo) */
   const RENAME=[[/^Centro Coffe$/,-242.2,-143.2,20,'Centro Coffee','cafe'],

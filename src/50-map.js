@@ -8,6 +8,7 @@ function campusMap(){
  const g=mapc.getContext('2d'),P=p=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo']((q[0]-X0)*MS,(q[1]-Z0)*MS))};
  g.fillStyle='#d9dcb4';g.fillRect(0,0,mapc.width,mapc.height);
  for(const q of ground){P(q.p);g.fillStyle={g:'#b3cb8b',p:'#93bd78',k:'#d08a6c',a:'#efe4cc',w:'#6fb4c8'}[q.k];g.fill()}
+ for(const [loops,color] of [[PMA_LAWNS,'#b3cb8b'],[[PMA_COURT],'#d8cdb9'],[[PMA_PARKING],'#a9abac']]){g.fillStyle=color;for(const loop of loops){P(loop);g.fill()}}
  g.lineCap=g.lineJoin='round';for(const w of ways){P(w.p);g.strokeStyle=w.cls==='r'?'#a9abac':w.cls==='p'?'#dba27e':'#f4ecda';g.lineWidth=Math.max(1.2,w.w*MS*.8);g.stroke()}
  g.fillStyle='rgba(80,120,60,.45)';for(const t of inTrees){g.beginPath();g.arc((t[0]-X0)*MS,(t[1]-Z0)*MS,2.4,0,TAU);g.fill()}
  for(const[n,sd,f]of OLOTS){P(pts(f));g.closePath();g.fillStyle='#c4c6c8';g.fill();g.strokeStyle='#8d9296';g.lineWidth=.6;g.stroke()}
