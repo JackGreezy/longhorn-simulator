@@ -259,6 +259,15 @@ const westCampusPaving = [
     cars: [[-267.7,-712.3,1.43],[-268.3,-706.4,1.43],[-269.1,-700.7,1.43],
            [-270.0,-694.9,1.43],[-270.8,-689.4,1.43],[-271.1,-683.9,1.43]],
   },
+  // Boardwalk at Robbins, garage apron and driveway to 1903.
+  { material: 'asphalt',
+    outline: [
+      [-965.5,195.0], [-956.7,192.8], [-951.7,194.0], [-953.6,215.8],
+      [-942.7,217.3], [-936.2,217.4], [-932.9,216.1], [-929.2,215.5],
+      [-929.2,219.3], [-934.5,220.1], [-935.4,222.4], [-943.0,221.4],
+      [-950.3,219.5], [-957.6,217.8], [-964.7,215.4]
+    ],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -270,7 +279,8 @@ function westCampusPavedAt(x,z) {
   const west21 = x >= -741 && x <= -689 && z >= 105 && z <= 126;
   const coop21 = x >= -612 && x <= -581 && z >= 270 && z <= 280;
   const west27 = x >= -275 && x <= -263 && z >= -716 && z <= -675;
-  if (!north && !westMlk && !west21 && !coop21 && !west27) return false;
+  const robbins = x >= -966 && x <= -929 && z >= 192 && z <= 223;
+  if (!north && !westMlk && !west21 && !coop21 && !west27 && !robbins) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }
