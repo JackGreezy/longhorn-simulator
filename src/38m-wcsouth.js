@@ -834,6 +834,19 @@ const WEST_22_SURVEY_FRONTAGES=[
  ['1107 West 22nd Half Street',{wall:'#bbb2a4',trim:'#e6dfcc',door:'#785d4c',roof:'cross',porch:.51,posts:4,bays:[.18,.74,.86],offset:.51,entryGable:true}],
  ['1201 West 22nd Half Street',{wall:'#a18a73',trim:'#e8e2d4',door:'#746151',finish:'brick',roof:'hip',porch:.21,posts:0,bays:[.17,.33,.72,.85],offset:.54}],
  ['1203 West 22nd Half Street',{wall:'#8a9595',trim:'#e0dfd5',door:'#526268',roof:'front',porch:.44,posts:3,bays:[.17,.77],balustrade:true,fence:'#e7e5d9'}],
+ ['910 West 22nd Half Street',{wall:'#b29170',finish:'brick',trim:'#b6a38c',door:'#53534b',roof:'hip',stories:2,porch:.36,posts:0,bays:[.23,.75],frontDormer:true,fence:'#3d4341'}],
+ ['1101 West 22nd Half Street',{wall:'#b5987e',trim:'#d9d3c1',door:'#d4d6ca',roof:'hip',finish:'brick',porch:.41,posts:0,bays:[.18,.31,.82],offset:.66,entryGable:true}],
+ ['1104 West 22nd Half Street',{wall:'#b9b8ae',trim:'#dedacf',door:'#ba8562',roof:'side',stories:2,porch:.26,posts:0,bays:[.18,.81],shutters:'#87877e',bracketAwning:true}],
+ ['1105 West 22nd Half Street',{wall:'#abb9af',trim:'#dfded3',door:'#6d493e',roof:'side',porch:.46,posts:2,bays:[.21,.76],entryGable:true,arch:true}],
+ ['1109 West 22nd Half Street',{wall:'#83939d',trim:'#dddcd2',door:'#555f62',roof:'cross',porch:.45,posts:2,bays:[.19,.73,.87],offset:.36,balustrade:true,entryGable:true,chimney:true,paintedSteps:'#795854'}],
+ ['1111 West 22nd Half Street',{wall:'#a3adb0',trim:'#e0dfd3',door:'#657680',roof:'side',porch:.36,posts:0,bays:[.21,.78],dormers:true,entryGable:true}],
+ ['1114 West 22nd Half Street',{wall:'#8c9995',trim:'#dbcdb8',door:'#67685c',roof:'cross',porch:.38,posts:3,bays:[.18,.81],fence:'#796f5d',entryGable:true}],
+ ['1115 West 22nd Half Street',{wall:'#8e6f60',finish:'masonry',trim:'#b6a38e',door:'#755c49',roof:'cross',porch:.20,posts:0,bays:[.22,.77],chimney:true,bracketAwning:true}],
+ ['1200 West 22nd Half Street',{wall:'#a7b0ae',trim:'#e3dfd0',door:'#706250',roof:'hip',stories:2,porch:.49,posts:5,flatPorch:true,balustrade:true,bays:[.16,.33,.67,.84],shutters:'#505a56'}],
+ ['1202 West 22nd Half Street',{wall:'#d7d8d2',trim:'#e9e7db',door:'#895b48',roof:'side',porch:.29,posts:2,bays:[.18,.34,.71,.84],shutters:'#4d6658',entryGable:true,chimney:true}],
+ ['1204 West 22nd Half Street',{wall:'#d5c8b8',trim:'#dfd9cd',door:'#963e34',roof:'side',porch:.29,posts:2,bays:[.21,.78],entryGable:true,shutters:'#746d66'}],
+ ['1206 West 22nd Half Street',{wall:'#b9b181',trim:'#e3dac2',door:'#5e644f',roof:'cross',porch:.17,posts:2,bays:[.16,.37,.79],offset:.39}],
+ ['1211 West 22nd Half Street',{wall:'#c3c8c5',trim:'#e1e0d6',door:'#5b6258',roof:'cross',porch:.32,posts:2,bays:[.20,.72,.86],offset:.37,shutters:'#52615e'}],
 ];
 
 const SP=[
@@ -2997,7 +3010,7 @@ function surveyedFrontage(b,s){
  const eave=s.roof==='flat'?crest:s.apartments?Math.min(crest,grade+9.98):Math.min(crest-.64,deck+2.73*stories+(s.dormers?1.15:.09));
  const roofColor=b.roofColor||'#565452';
  const glass='#596763';
- const texture=s.finish==='brick'?'kirbyBrick':s.finish==='shingles'?'saladoShingles':s.finish==='flat'?'flat':'saladoLaps';
+ const texture=s.finish==='brick'?'kirbyBrick':s.finish==='masonry'?'wedgewoodBrick':s.finish==='shingles'?'saladoShingles':s.finish==='flat'?'flat':'saladoLaps';
  for(const e of edges){
   const y=yMinAlong(e)-.21;
   if(s.claddingAbove){
