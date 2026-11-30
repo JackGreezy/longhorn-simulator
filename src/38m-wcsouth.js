@@ -962,6 +962,7 @@ const SP=[
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
  {k:'sigmaChiHouse',re:/^Sigma Chi$/,sign:{t:'ΣΧ',c:'#39362e'}},
  {k:'longviewTerrace',re:/^Longview Terrace$/,sign:{t:'LONGVIEW TERRACE',c:'#e5e7df'}},
+ {k:'westMlkGarage',re:/^1230 West MLK Parking Garage$/},
  {k:'lamar1901',re:/^1901 North Lamar Boulevard$/},
  {k:'caswellClubhouse',re:/^Caswell Tennis Center$/},
  {k:'caswellCanopy',re:/^Caswell Tennis Center Canopy$/},
@@ -8125,6 +8126,64 @@ function longviewTerrace(b,s){
  return true;
 }
 
+function westMlkGarage(b){
+ const G=gOf(GA,b.cx,b.cz),roof=b.roof;
+ const solid=(x,z)=>insideP(b.poly,x,z),edges=edgesOf(b.poly,solid);
+ const ramp=[[-1157.01,221.83],[-1156.25,219.74],[-1153.40,218.41],
+  [-1148.28,217.85],[-1145.24,217.85],[-1143.91,218.79],[-1144.10,220.50],
+  [-1146.76,221.64],[-1153.59,222.59]];
+ const terrace=[[-1166.54,230.65],[-1130.94,226.76],[-1130.15,231.41],[-1165.78,235.68]];
+ const stair=[[-1144.67,222.59],[-1139.92,222.02],[-1139.54,225.81],[-1144.10,226.19]];
+ const levels=[roof-11.22,roof-7.54,roof-3.84,roof];
+ for(const [i,level] of levels.entries()){
+  fillUp(G,i===3?[b.poly,ramp]:[b.poly],level,CO(i===3?'#a39b8c':'#575653'));
+  for(const e of edges){
+   const grade=yMinAlong(e);
+   if(level<grade-.45)continue;
+   midrisePart(G,e,e.L/2,level-.45,0,e.L+.16,.55,.36,'#aba89e');
+   midrisePart(G,e,e.L/2,level+.10,.01,e.L+.15,i===3?.64:.43,.27,'#a19c91');
+   if(i===3||level<grade+.5)continue;
+   const bays=Math.max(1,Math.round(e.L/4.5)),spacing=e.L/bays;
+   for(let j=0;j<=bays;j++){
+    const u=Math.min(e.L-.14,Math.max(.14,j*spacing));
+    const [x,,z]=PT(e,u,0,-.13);
+    const columnBase=Math.max(level,Y(x,z)-.20);
+    if(levels[i+1]-.36>columnBase)
+     midrisePart(G,e,u,columnBase,-.13,.43,levels[i+1]-.36-columnBase,.54,'#b1aba0');
+   }
+  }
+ }
+ // The aerial fixes the outline of the deck opening. Its lower slope is inferred.
+ const rampHeight=x=>roof-1.27+(x+1157.01)*.065;
+ const floorRing=ramp.map(([x,z])=>[x,rampHeight(x),z]);
+ const center=cenOf(ramp);
+ for(let i=0;i<ramp.length;i++){
+  const j=(i+1)%ramp.length,a=ramp[i],c=ramp[j];
+  tf(G,[...floorRing[i]],[center[0],rampHeight(center[0]),center[1]],floorRing[j],UP,CO('#575653'));
+  const dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);
+  qf(G,floorRing[i],floorRing[j],[c[0],roof+.18,c[1]],[a[0],roof+.18,a[1]],
+   [-dz/L,0,dx/L],CO('#625f58'));
+  box(G,(a[0]+c[0])/2,roof+.09,(a[1]+c[1])/2,L+.03,.19,.21,CO('#b7ad9d'),Math.atan2(dz,dx));
+ }
+ fillUp(G,[terrace],roof+.12,CO('#6d704a'));
+ for(const e of edgesOf(terrace,(x,z)=>insideP(terrace,x,z)))
+  midrisePart(G,e,e.L/2,roof+.02,0,e.L,.18,.22,'#a39b8b');
+ fillUp(G,[stair],roof+.58,CO('#bcb7ab'));
+ for(const e of edgesOf(stair,(x,z)=>insideP(stair,x,z)))
+  midrisePart(G,e,e.L/2,roof,0,e.L,.58,.23,'#8a857b');
+
+ // The marked rows run along the long north edge and the west return.
+ const lines=edges.filter(e=>(e.nz<-.8&&e.L>8)||(e.nx<-.85&&e.L>13));
+ for(const e of lines){
+  for(let u=1.85;u<e.L-1.55;u+=2.68){
+   const ends=[PT(e,u,0,-.60),PT(e,u,0,-4.65)];
+   if(ends.every(([x,,z])=>solid(x,z)&&!insideP(terrace,x,z)))
+    midrisePart(G,e,u,roof+.014,-2.625,.099,.016,4.05,'#c9c3b3');
+  }
+ }
+ return true;
+}
+
 function lamar1901(b){
  const G=gOf(GA,b.cx,b.cz),inside=(x,z)=>insideP(b.poly,x,z),edges=edgesOf(b.poly,inside);
  const facade=edges.filter(e=>e.nz>.5&&e.L>6).sort((a,c)=>c.L-a.L)[0];
@@ -8807,6 +8866,7 @@ function build(b,s){
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.k==='sigmaChiHouse')return sigmaChiHouse(b,s);
  if(s.k==='longviewTerrace')return longviewTerrace(b,s);
+ if(s.k==='westMlkGarage')return westMlkGarage(b);
  if(s.k==='lamar1901')return lamar1901(b);
  if(s.k==='caswellClubhouse'||s.k==='caswellCanopy')return caswellTennisClubhouse(b,s.k==='caswellCanopy');
  if(s.k==='rio2826Main'||s.k==='rio2826Rear')return rioGrandeCorner2826(b,s);

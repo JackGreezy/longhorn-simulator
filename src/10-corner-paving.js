@@ -204,13 +204,22 @@ const westCampusPaving = [
       [-580.84,-813.66,0], [-574.49,-812.9,0], [-569.16,-812.64,0], [-565.85,-812.13,0]
     ],
   },
+  // West MLK garage driveway beside 1901 North Lamar
+  { material: 'asphalt',
+    outline: [
+      [-1182.25,240.61], [-1176.37,239.28], [-1174.66,233.97], [-1169.72,232.26],
+      [-1168.77,235.49], [-1168.20,239.85], [-1173.33,243.08], [-1180.16,244.22]
+    ],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
 });
 
 function westCampusPavedAt(x,z) {
-  if (x < -611 || x > -219 || z < -1110 || z > -806) return false;
+  const north = x >= -611 && x <= -219 && z >= -1110 && z <= -806;
+  const westMlk = x >= -1183 && x <= -1168 && z >= 232 && z <= 245;
+  if (!north && !westMlk) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }
