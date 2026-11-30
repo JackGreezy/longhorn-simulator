@@ -2268,6 +2268,7 @@ def rebuild_west_22nd_survey_houses(records):
         ]),
         ((-1115.4,-50.2), (-1041.1,-43.55), [
             ("1115 West 22nd Half Street", (-1106.1,-28.6), "#464957", -1106.1),
+            ("1113 West 22nd Half Street", (-1089.8,-30.8), "#494a50", -1090.0),
             ("1111 West 22nd Half Street", (-1074.1,-29.9), "#725951", -1074.1),
             ("1109 West 22nd Half Street", (-1058.0,-27.4), "#585855", -1058.0),
         ]),
@@ -2313,6 +2314,22 @@ def rebuild_west_22nd_survey_houses(records):
             break
         else:
             raise ValueError(f"Missing survey-house sidewalk at {start} to {end}")
+
+
+
+    # The cottage is a separate City footprint with access from the rear alley.
+    rear, = [row for row in records if row[0] == "b"
+             and survey.building_polygon(row).covers(Point(-1093, -17))]
+    rear[1] = "1113 West 22nd Half Street Cottage"
+    rear.extend([None] * (15-len(rear)))
+    rear[13], rear[14] = "#5a5555", [-1093.4, -3.37]
+    lane, = [r for r in records if r[:3] == ["r", "r", 4.5]
+             and r[3][:2] == [-913.6, 267.8] and r[3][-2:] == [-1253.1, -17.8]]
+    points = list(zip(lane[3][::2], lane[3][1::2]))
+    node = tuple(rear[14])
+    if node not in points:
+        points.insert(points.index((-981.9, 6.7))+1, node)
+        lane[3] = [coordinate for point in points for coordinate in point]
 
 
 def detail_david_and_west_22nd(records):

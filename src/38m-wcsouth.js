@@ -840,6 +840,8 @@ const WEST_22_SURVEY_FRONTAGES=[
  ['1105 West 22nd Half Street',{wall:'#abb9af',trim:'#dfded3',door:'#6d493e',roof:'side',porch:.46,posts:2,bays:[.21,.76],entryGable:true,arch:true}],
  ['1109 West 22nd Half Street',{wall:'#83939d',trim:'#dddcd2',door:'#555f62',roof:'cross',porch:.45,posts:2,bays:[.19,.73,.87],offset:.36,balustrade:true,entryGable:true,chimney:true,paintedSteps:'#795854'}],
  ['1111 West 22nd Half Street',{wall:'#a3adb0',trim:'#e0dfd3',door:'#657680',roof:'side',porch:.36,posts:0,bays:[.21,.78],dormers:true,entryGable:true}],
+ ['1113 West 22nd Half Street',{wall:'#e5e3d9',trim:'#f0ede4',finish:'brick',roof:'side',porch:.20,remodeledPorch:true}],
+ ['1113 West 22nd Half Street Cottage',{wall:'#e4e1d8',trim:'#efede6',door:'#4e615e',roof:'hip',stories:2,porch:.12,posts:1,bays:[.21,.76],offset:.57,facing:[0,1]}],
  ['1114 West 22nd Half Street',{wall:'#8c9995',trim:'#dbcdb8',door:'#67685c',roof:'cross',porch:.38,posts:3,bays:[.18,.81],fence:'#796f5d',entryGable:true}],
  ['1115 West 22nd Half Street',{wall:'#8e6f60',finish:'masonry',trim:'#b6a38e',door:'#755c49',roof:'cross',porch:.20,posts:0,bays:[.22,.77],chimney:true,bracketAwning:true}],
  ['1200 West 22nd Half Street',{wall:'#a7b0ae',trim:'#e3dfd0',door:'#706250',roof:'hip',stories:2,porch:.49,posts:5,flatPorch:true,balustrade:true,bays:[.16,.33,.67,.84],shutters:'#505a56'}],
@@ -851,7 +853,7 @@ const WEST_22_SURVEY_FRONTAGES=[
 
 const SP=[
  ...WEST_22_SURVEY_FRONTAGES.map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
-  residence:{...facade,facing:[0,Number(name.split(' ')[0])%2?-1:1]}})),
+  residence:{...facade,facing:facade.facing??[0,Number(name.split(' ')[0])%2?-1:1]}})),
  {k:'ruth22',re:/^Ruth Schulze Co-op$/},
  {k:'avon22',re:/^Avon at 22nd$/},
  {k:'savannah22',re:/^Savannah Condominiums$/},
@@ -2995,6 +2997,67 @@ function west22Porches(b){
  return true;
 }
 
+// The photographed brick arches stand forward of the entry wall. The openings
+// stay clear so the inset window and porch floor are visible from the street.
+function remodeled1113Porch(G,e,deck,eave,crest,wall,trim,roofColor){
+ const u=e.L,normal=[e.nx,0,e.nz],depth=1.04;
+ const part=(x,y,d,w,h,t,c)=>midrisePart(G,e,x,y,d,w,h,t,c);
+ const point=(x,y,d=depth)=>PT(e,x,y,d);
+ const porchLeft=u*.49,porchRight=u-.04,porchCenter=(porchLeft+porchRight)/2;
+ const brick=CO(wall),inside=CO('#b7b0a0'),fascia=eave-.07;
+ part(porchCenter,deck-.18,.55,porchRight-porchLeft+.12,.18,1.34,'#888783');
+ historicRoof(G,e,porchLeft-.13,porchRight+.13,depth+.13,-.96,
+  fascia,Math.min(crest-.15,fascia+1.65),0,[roofColor,roofColor,wall]);
+ const openings=[[u*.66,.68,deck+1.77],[u*.91,.31,deck+1.38]];
+ let left=porchLeft;
+ for(const [center,r,spring] of openings){
+  const right=center-r;
+  part((left+right)/2,deck,depth-.12,right-left+.02,fascia-deck,.24,wall);
+  const steps=18;
+  for(let i=0;i<steps;i++){
+   const a=Math.PI-i*Math.PI/steps,b=Math.PI-(i+1)*Math.PI/steps;
+   const x=center+Math.cos(a)*r,z=center+Math.cos(b)*r,y=spring+Math.sin(a)*r,h=spring+Math.sin(b)*r;
+   qf(G,point(x,y),point(z,h),point(z,fascia),point(x,fascia),normal,brick);
+   const inward=-Math.cos((a+b)/2);
+   qf(G,point(x,y),point(x,y,depth-.24),point(z,h,depth-.24),point(z,h),
+    [e.ux*inward,-Math.sin((a+b)/2),e.uz*inward],inside);
+  }
+  left=center+r;
+ }
+ part((left+porchRight)/2,deck,depth-.12,porchRight-left+.02,fascia-deck,.24,wall);
+ historicSash(G,e,u*.68,deck+.49,.061,1.48,1.43,2,2,trim,'#56625d');
+ part(u*.86,deck,.05,.64,2.16,.12,'#777465');
+ for(const center of [u*.53,u*.83]){
+  part(center,deck+1.63,depth+.05,.15,.31,.123,'#373932');
+  part(center,deck+1.68,depth+.123,.085,.21,.035,'#ddc28a');
+ }
+
+ // Low west gable, tapered exterior chimney and the eyebrow above the roofline.
+ historicRoof(G,e,-.14,u*.48,.28,-3.48,fascia,fascia+1.47,0,[roofColor,roofColor,wall]);
+ for(const x of [u*.09,u*.43])historicSash(G,e,x,deck+.52,.073,.74,1.67,1,2,trim,'#596660');
+ const chimney=u*.253;
+ for(let i=0;i<12;i++){
+  const t=i/11,w=lerp(1.46,.61,Math.min(1,t*t*3.2));
+  part(chimney,deck+i*.52,.36,w,.54,.76,i%3?'#a39e94':'#ada69a');
+ }
+ part(chimney,deck+6.22,.36,.75,.09,.88,'#51534f');
+ const brow=u*.53,browBase=crest-1.27,browWidth=1.88,browFront=-4.0,browBack=-6.8;
+ part(brow,browBase-1.25,browFront-.21,browWidth,2.15,.42,wall);
+ historicSash(G,e,brow,browBase,browFront+.035,1.29,.79,3,1,trim,'#59707c');
+ for(let i=0;i<16;i++){
+  const a=i/8-1,b=(i+1)/8-1,height=t=>browBase+.91+.31*(1-t*t);
+  const x=brow+a*browWidth/2,z=brow+b*browWidth/2;
+  qf(G,point(x,height(a),browFront),point(z,height(b),browFront),
+   point(z,height(b),browBack),point(x,height(a),browBack),UP,CO(roofColor));
+  qf(G,point(x,height(a)-.11,browFront+.02),point(z,height(b)-.11,browFront+.02),
+   point(z,height(b),browFront+.02),point(x,height(a),browFront+.02),normal,CO(trim));
+ }
+ for(let i=0;i<6;i++){
+  const d=1.67+i*.74,[x,,z]=point(porchCenter,0,d);
+  if(free(x,z)&&!onRoadAt(x,z,.35))part(porchCenter,Y(x,z)-.05,d,1.57,.098,.59,'#b8b0a2');
+ }
+}
+
 function surveyedFrontage(b,s){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const east=b.entrance?Math.sign(b.entrance[0]-b.cx):Number(b.name.slice(0,4))%2?-1:1;
@@ -3066,6 +3129,10 @@ function surveyedFrontage(b,s){
  }
  if(s.roof==='flat')fillUp(G,[b.poly,...b.holes],crest,CO(roofColor));
  else surveyedRoof(G,b.poly,front,eave,crest,s.roof,roofColor);
+ if(s.remodeledPorch){
+  remodeled1113Porch(G,front,deck,eave,crest,s.wall,s.trim,roofColor);
+  return true;
+ }
  const L=front.L,u=L*(s.offset??.50),part=(x,y,d,w,h,deep,c)=>midrisePart(G,front,x,y,d,w,h,deep,c);
  if(s.wallAccent)part(L*.16,grade,.047,L*.22,eave-grade,.08,s.wallAccent);
  if(s.carport){

@@ -546,7 +546,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 570904,-837.5,-1238.9,138.3,2848 SHOAL CREST AVE,2848 Shoal Crest Avenue,austin-2023,0.995,,West Campus,street-photo,2848 Shoal Crest,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1390 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 32913,-1171.2,-38.6,138.2,1205 W 22ND HALF ST,,lidar,0.83,#424046,West Campus,unreviewed,,
 123345,-1066.4,-72.6,136.3,,,lidar,0.872,#3a3f4a,West Campus,unreviewed,,
-123966,-1089.8,-30.8,136.3,1113 W 22ND HALF ST,,lidar,0.866,#585457,West Campus,unreviewed,,
+123966,-1089.8,-30.8,136.3,1113 W 22ND HALF ST,1113 West 22nd Half Street,lidar,0.866,#494a50,West Campus,street-photo,1113 West 22nd Half Street,https://www.stoneacorn.com/gallery/w%2022nd-1/2 | https://services.austintexas.gov/edims/document.cfm?id=349250 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 550519,-517.8,-1101.6,135.7,2829 SALADO ST,2829 Salado Street,austin-2023,0.997,#555151,West Campus,street-photo,2829 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1293 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 1329670,-1013.9,213.0,135.4,1104 W MARTIN LUTHER KING JR BLVD,,lidar,0.842,,West Campus,unreviewed,,
 446268,-1145.3,29.7,134.4,2200 LONGVIEW ST,,lidar,0.864,#78747a,West Campus,unreviewed,,
@@ -623,7 +623,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 327861,-1038.9,-10.5,88.9,,,lidar,0.835,#5d585c,West Campus,unreviewed,,
 593257,-547.0,-602.1,87.8,2609 SALADO ST,2609 Salado Street,lidar,0.81,#444045,West Campus,street-photo,2609 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1270 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 634316,-464.0,-38.5,87.7,,,lidar,0.86,#585455,West Campus,unreviewed,,
-429900,-1093.0,-17.0,87.5,,,austin-2023,0.993,#6e6867,West Campus,unreviewed,,
+429900,-1093.0,-17.0,87.5,,1113 West 22nd Half Street Cottage,austin-2023,0.993,#5a5555,West Campus,permit-elevation,1113 West 22nd Half Street Cottage,https://services.austintexas.gov/edims/document.cfm?id=349250 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 506138,-665.1,-991.1,87.0,2810 PEARL ST,2810 Pearl Street,austin-2023,0.996,,West Campus,street-photo,2810 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1140 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 322225,-1026.8,195.9,86.7,,,lidar,0.836,#626167,West Campus,unreviewed,,
 486331,-932.5,17.0,86.6,,,lidar,0.826,#656467,West Campus,unreviewed,,
