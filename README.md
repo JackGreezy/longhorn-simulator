@@ -2,7 +2,7 @@
 
 Walk the Forty Acres in a browser-based 3D campus, then rehearse the route from your next class to a club meeting, practice, or study spot.
 
-[Play Longhorn Simulator](https://longhornsimulator.com/) · [Play on GitHub Pages](https://jackgreezy.github.io/longhorn-simulator/)
+[Play Longhorn Simulator](https://longhornsimulator.com/)
 
 ![Longhorn Simulator and an in-game walk along Guadalupe Street](brand/og.jpg)
 
@@ -34,10 +34,6 @@ Open [localhost:8931](http://localhost:8931/). The local server binds to loopbac
 The application uses vanilla JavaScript and Three.js 0.160.0, served locally under its [MIT license](vendor/three-LICENSE.txt). The build combines the numbered `src/` files into the browser bundle and copies the public assets to `dist/`.
 
 ## Deploy
-
-GitHub Pages builds from `main` with `node prepare-github-pages.mjs`. The mirror packages public campus-sync snapshots at build time. File imports, local schedules, free exploration, and route rehearsals run in the browser. [The primary site](https://longhornsimulator.com/) serves the live campus-sync endpoints.
-
-### Cloudflare Pages
 
 ```sh
 stage_dir=$(mktemp -d)

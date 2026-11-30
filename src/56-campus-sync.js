@@ -1,8 +1,5 @@
 /* ---------- read-only campus schedule updates ---------- */
 const SYNC_INTERVAL=5*60_000;
-const campusEndpoint=kind=>window.LONGHORN_STATIC_PAGES
-  ?'campus-sync/'+kind+'.json'
-  :'/api/campus-sync/'+kind;
 const hostKey=name=>name.trim().replace(/\s+/g,' ').toLowerCase();
 const clubKey=item=>item.sourceUrl?.replace(/\/$/,'');
 const followedClubs=()=>plan.followedClubs??[];
@@ -42,7 +39,7 @@ function clubSyncPanel(){
   const refreshed=clubData.at?new Intl.DateTimeFormat('en-US',{
     timeZone:CAMPUS_TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'
   }).format(clubData.at)+' Austin time':'';
-  const status=clubStatus==='Connected'?(window.LONGHORN_STATIC_PAGES?'Snapshot from ':'Updated ')+refreshed:clubStatus+(refreshed?' · last updated '+refreshed:'');
+  const status=clubStatus==='Connected'?'Updated '+refreshed:clubStatus+(refreshed?' · last updated '+refreshed:'');
   return `<section class="plan-import"><h3>HornsLink sync</h3>
     <p>Follow a club to add its public events to Routes as HornsLink publishes them.</p>
     <p id="club-sync-status" role="status">${esc(status)}</p>
@@ -78,11 +75,11 @@ async function refreshCampus(force=false){
     const rooms=loadRooms(force);
     try{
       if(location.protocol==='file:')throw Error('static');
-      const response=await fetch(campusEndpoint('clubs'),{signal:AbortSignal.timeout(12000)});
+      const response=await fetch('/api/campus-sync/clubs',{signal:AbortSignal.timeout(12000)});
       if(!response.ok)throw Error(response.status===404?'static':'offline');
       const {ics,at}=await response.json();
-      if(typeof ics!=='string'||!Number.isFinite(at))throw Error('offline');
       const {items}=readClubCalendar(ics);
+      if(!Number.isFinite(at))throw Error('offline');
       clubData={at,items:items.filter(item=>item.sourceUrl).map(item=>({...item,id:'hornslink-'+item.sourceUrl.match(/\d+\/?$/)[0],source:'hornslink'}))};
       store.set('clubFeed',clubData);
       updateImportedClubEvents();
