@@ -1930,6 +1930,55 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_san_gabriel_south(records):
+    sites = [
+        ("1906 San Gabriel Street", (-871.0, 205.0), [-862.9, 205.3], "south-west"),
+        ("1907 San Gabriel Street", (-813.0, 217.0), [-833.5, 212.5], "south-east"),
+        ("1908 San Gabriel Street", (-875.0, 190.3), [-859.8, 192.0], "south-west"),
+        ("1909 San Gabriel Street", (-822.0, 196.0), [-828.4, 195.9], "south-east"),
+        ("2101 San Gabriel Street", (-808.0, 119.0), [-814.8, 130.7], "west-21st"),
+        ("Envoy Apartments West Campus", (-866.0, 103.1), [-852.8, 103.3], "south-west"),
+        ("2200 San Gabriel Street", (-851.0, 37.0), [-858.2, 53.2], "north-west"),
+        ("2200 San Gabriel West Building", (-867.2, 36.0), [-863.0, 53.1], "north-west"),
+        ("Hurt House", (-851.0, -30.0), [-841.0, -30.9], "north-west"),
+    ]
+    alignments = {
+        "south-west": (["r", "f", 2.6], "", [-860.7, 276.4], [-844.5, 76.0], 1),
+        "south-east": (["r", "f", 2.6], "", [-846.8, 279.5], [-836.9, 164.5], 1),
+        "north-west": (["r", "f", 2.6], "", [-827.5, -116.9], [-843.5, 66.0], 1),
+        "west-21st": (["r", "r", 8], "West 21st Street", [-788.0, 142.6], [-842.0, 137.8], 0),
+    }
+    segments = {}
+    for key, (match, label, first, last, axis) in alignments.items():
+        record, = [r for r in records if r[:3] == match and r[4] == label
+                   and r[3][:2] == first and r[3][-2:] == last]
+        segments[key] = (record[3], axis)
+    for name, center, entry, street in sites:
+        building, = [r for r in records if r[0] == "b"
+                     and survey.building_polygon(r).covers(Point(center))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[14] = entry
+        coords, axis = segments[street]
+        vertices = list(zip(coords[::2], coords[1::2]))
+        for i, (a, b) in enumerate(zip(vertices, vertices[1:])):
+            if min(a[axis], b[axis]) <= entry[axis] <= max(a[axis], b[axis]):
+                frac = (entry[axis]-a[axis])/(b[axis]-a[axis])
+                junction = [round(u+frac*(v-u), 2) for u,v in zip(a,b)]
+                if tuple(junction) not in vertices:
+                    coords[2*i+2:2*i+2] = junction
+                break
+        else:
+            raise ValueError(f"No pedestrian approach for {name}")
+        approaches = [entry]
+        if name.startswith("2200 San Gabriel"):
+            common = [-846.5, 54.6]
+            approaches.insert(0, common)
+        path = ["r", "f", 1.6, junction + [v for pt in approaches for v in pt], ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_graham_place(records):
     # Named surveyed buildings on both sides of the block between Pearl and Rio Grande.
     sites = [
@@ -3344,6 +3393,8 @@ def correct_addressed_footprints(records):
 
 # Audit ID: (former building, status, interior point, measured model area).
 REMOVED_FOOTPRINTS = {
+    503673: ("Former apartments at 1900 San Gabriel", "demolished", (-886.2, 246.1), 1207.12),
+    485079: ("Former apartments at 1904 San Gabriel", "demolished", (-883.3, 219.9), 294.95),
     551764: ("Former residence at 506 West 22nd, now Icon", "redeveloped", (-373.4,92), 163.79),
     696982: ("Former residence at 2816 San Pedro", "redeveloped", (-631.0, -960.3), 257.23),
     1329639: ("Former office at 1103 W 24th", "demolished", (-996.7, -203.6), 1259),
@@ -3523,6 +3574,7 @@ def main():
     detail_rio_grande_at_26th(records)
     detail_icc_cooperatives(records)
     detail_graham_place(records)
+    detail_san_gabriel_south(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)

@@ -56,6 +56,37 @@
   box(G,cx,y+H+1.1,cz,.6,5,.6,YEL);box(G,cx+Math.cos(cr)*30,y+H-6,cz+Math.sin(cr)*30,.08,6,.08,GRY);box(G,cx+Math.cos(cr)*30,y+H-7,cz+Math.sin(cr)*30,.9,.5,.9,C('#333'));
   const m=new T.Mesh(G.build(),mats.r);m.castShadow=true;m.frustumCulled=false;scene.add(m);
  };
+ // Ayn Rand Center, August 2026 site photographs, before above-grade construction.
+ {
+  const lot=[[-912.0,212.5],[-861.4,216.8],[-865.8,273.0],[-916.4,268.7]];
+  const earth=C('#99816b'),posts=C('#8d8b84'),wire=C('#7a7970'),G=new Geo();
+  const at=(u,v,h)=>{
+   const x=lerp(lerp(lot[0][0],lot[1][0],u),lerp(lot[3][0],lot[2][0],u),v);
+   const z=lerp(lerp(lot[0][1],lot[1][1],u),lerp(lot[3][1],lot[2][1],u),v);
+   return [x,Y(x,z)+h,z];
+  };
+  for(let i=0;i<20;i++)for(let j=0;j<22;j++){
+   const u=i/20,v=j/22,a=(i+1)/20,b=(j+1)/22;
+   G.quad(at(u,v,.12),at(u,b,.12),at(a,b,.12),at(a,v,.12),UP,earth);
+  }
+  for(let i=0;i<lot.length;i++){
+   const a=lot[i],b=lot[(i+1)%lot.length],angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+   const count=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.6);
+   const p=(j,h)=>{const x=lerp(a[0],b[0],j/count),z=lerp(a[1],b[1],j/count);return [x,Y(x,z)+h,z]};
+   for(let j=0;j<count;j++){
+    box(G,...p(j,0),.086,1.88,.086,posts,angle);
+    for(const h of [.16,1.72]){
+     const n=[Math.sin(angle),0,-Math.cos(angle)];
+     const end=(k,offset)=>{const q=p(k,h);return [q[0],q[1]+offset,q[2]]};
+     G.quad(end(j,0),end(j,.044),end(j+1,.044),end(j+1,0),n,wire);
+     G.quad(end(j+1,0),end(j+1,.044),end(j,.044),end(j,0),n.map(v=>-v),wire);
+    }
+    for(let k=0;k<5;k++)box(G,...p(j+(k+.5)/5,.19),.018,1.52,.019,wire,angle);
+   }
+  }
+  const mesh=new T.Mesh(G.build(),mats.r);
+  scene.add(mesh);
+ }
  /* UT Whitis Court Residence Hall (CP1003754), Whitis Ave, work 2024-06-12 to 2027-06-01 */
  site([[-164,-571],[-77,-563],[-83,-484],[-172,-493]],[-122,-528],-.4,1);
  /* UT Law residence hall, NW corner of E Dean Keeton St and Medical Arts St, groundbreaking Mar 2026, opens Aug 2028 */
