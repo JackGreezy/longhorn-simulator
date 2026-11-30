@@ -143,6 +143,7 @@ A('shops','Target','p:Target','Guadalupe St (Drag)','Small-format Target near ca
 A('shops','CVS Pharmacy','p:CVS Pharmacy','Near campus','Pharmacy and convenience items.','https://www.cvs.com/',{u:1,t:'pharmacy drugstore'});
 A('shops','Quarters Market','p:Quarters Market','West Campus','Convenience market in West Campus.','',{u:1,t:'groceries convenience'});
 A('shops','Rio Mart','p:Rio Mart','West Campus','Convenience store in West Campus.','',{u:1,t:'groceries convenience'});
+A('shops','23rd Street Artists’ Renaissance Market',null,'West 23rd Street at Guadalupe','Open-air venue for local artists and craftspeople on the pedestrian block between Guadalupe and San Antonio Streets.','https://www.austintexas.gov/dougherty/get-involved-dougherty-arts-center',{xz:[-253,-41],t:'renaissance market artists crafts open air'});
 A('shops','Clown Dog Bikes','p:Clown Dog Bikes','North of campus','Bicycle shop for repairs and sales.','',{u:1,t:'bike repair bicycle'});
 A('arts','Gerhard-Schoch House','Gerhard-Schoch House','2212 Nueces St','Austin historic landmark with a two-story porch and a projecting front gable. View the house from Nueces Street.','https://services.austintexas.gov/edims/document.cfm?id=339118',{t:'historic landmark architecture'});
 /* ---- Faith ---- */

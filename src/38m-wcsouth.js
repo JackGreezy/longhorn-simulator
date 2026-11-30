@@ -884,6 +884,8 @@ const LONGVIEW_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'lowerDragRetail',re:/^(Möge Tee|K-Bop|2004 Guadalupe Street)$/},
+ {k:'west23Congregational',re:/^Congregational Church of Austin$/},
  ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
   residence:{...facade,facing:facade.facing??[0,Number(name.split(' ')[0])%2?-1:1]}})),
  {k:'cranfillHouse',re:/^Cranfill House$/},
@@ -7347,7 +7349,78 @@ function cliffModernHouses(b,s){
  return true;
 }
 
+function lowerDragRetail(b){
+ const tiles=gOf(GA,b.cx,b.cz),solid=gOf(GA,b.cx,b.cz);
+ const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const corner=b.name==='Möge Tee',twoStory=b.name==='2004 Guadalupe Street';
+ const roof=b.roof;
+ fillUp(solid,[b.poly],roof-.17,CO(b.roofColor));
+ for(const e of edges){
+  const street=e.nx>.96;
+  const pale=corner&&e.nz>.85;
+  const finish=twoStory?'wedgewoodBrick':pale?'casaWhiteBrick':'flat';
+  const tint=twoStory?'#e0c9a2':pale?'#ffffff':street?'#e2dfd1':corner?'#6893a0':'#b8b4a6';
+  strip(tiles,e,b.base,roof,2,finish,tint,0,()=>0,.031);
+  midrisePart(solid,e,e.L/2,roof-.15,.025,e.L,.20,.20,twoStory?'#746050':'#b6b4a8');
+  if(twoStory)midrisePart(solid,e,e.L/2,b.mid-.18,.05,e.L,.36,.14,'#343638');
+ }
+ return true;
+}
+
+function west23Congregational(b){
+ const solid=gOf(GA,b.cx,b.cz),walls=gOf(GA,b.cx,b.cz);
+ const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const south=edges.filter(e=>e.nz>.95&&e.L>9).sort((a,c)=>c.mx-a.mx);
+ const [entry,wing]=south;
+ if(!entry||!wing)return false;
+ const stone='#c9ba9e',trim='#d7c8ad',tile='#a26247',deck=b.mid+.30,eave=44.45;
+ for(const e of edges)
+  strip(walls,e,yMinAlong(e)-.24,eave,2,'dosRiosStone',e===wing?'#dfd6c3':'#e7d1ad',0,()=>0,0);
+ fillUp(solid,[b.poly],eave-.03,CO(tile));
+ historicRoof(solid,entry,.08,entry.L-.08,.23,-18.85,eave,50.6,0,[tile,'#87533d',stone]);
+ historicRoof(solid,wing,.12,wing.L-.12,.21,-10.83,eave,46.55,.70,[tile,'#8f563e',stone]);
+ const landing=(u,y,d,w,h,depth,color)=>midrisePart(solid,entry,u,y,d,w,h,depth,color);
+ const ridge=(a,c,n)=>tf(solid,a,c,n,[entry.nx,0,entry.nz],CO(trim));
+ for(const u of [entry.L*.31,entry.L*.71]){
+  const w=2.82,bottom=deck+.10,spring=bottom+2.28,peak=spring+1.12,d=1.02;
+  const left=PT(entry,u-w/2,spring,d),right=PT(entry,u+w/2,spring,d),top=PT(entry,u,peak,d);
+  const recess='#463c33',wall='#a9977c';
+  landing(u,bottom,.14,w-.54,spring-bottom,.12,recess);
+  tf(solid,PT(entry,u-w*.39,spring,.22),PT(entry,u+w*.39,spring,.22),
+   PT(entry,u,peak-.25,.22),[entry.nx,0,entry.nz],CO(recess));
+  for(const side of [-1,1]){
+   landing(u+side*(w/2-.11),bottom,.64,.29,spring-bottom,.90,wall);
+   const innerBase=PT(entry,u+side*(w/2-.25),spring-.08,d+.01);
+   const innerPeak=PT(entry,u,peak-.31,d+.01);
+   const outerBase=side<0?left:right;
+   ridge(outerBase,top,innerPeak);
+   ridge(outerBase,innerPeak,innerBase);
+  }
+ }
+ const y=Y(entry.mx+entry.nx*2.7,entry.mz+entry.nz*2.7);
+ landing(entry.L*.52,y-.18,1.65,entry.L*.95,Math.max(.44,deck-y+.18),2.57,'#c7bba3');
+ landing(entry.L*.52,deck-.05,1.67,entry.L*.95,.13,2.62,'#beae94');
+ historicSash(solid,entry,entry.L*.73,y+.15,3.02,1.35,clamp(deck-y-.06,.35,1.25),3,2,'#e2ddd1','#737972');
+ midriseRail(solid,entry,.28,entry.L*.36,deck+.06,2.93,'#504d43');
+ for(let i=0;i<8;i++){
+  const step=.19*(i+1);
+  landing(entry.L*.53,deck-1.52,3.10+i*.25,1.42,1.52-step+.19,.27,'#b3a186');
+ }
+ for(const frac of [.22,.53,.81]){
+  const u=wing.L*frac, sill=deck+.20;
+  historicSash(solid,wing,u,sill,.105,1.20,2.04,2,3,'#b9aa90','#435451');
+  const glass=['#66746a','#827653','#4c6563'];
+  for(let i=0;i<3;i++)midrisePart(solid,wing,u,sill+.14+i*.58,.177,.42,.28,.022,glass[i]);
+ }
+ const wy=yMinAlong(wing)-.12;
+ midrisePart(solid,wing,wing.L/2,wy,2.05,wing.L,Math.max(.46,deck-wy),.34,'#e0dad0');
+ midriseRail(solid,wing,.25,wing.L-.25,deck,2.09,'#55554d');
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='lowerDragRetail')return lowerDragRetail(b);
+ if(s.k==='west23Congregational')return west23Congregational(b);
  if(s.k==='cranfillHouse'||s.k==='cliff1911')return cliffModernHouses(b,s);
  if(s.k.startsWith('sanGabriel'))return southSanGabrielApartments(b,s);
  if(s.k==='grahamCondos'||s.k==='sabinalCondos')return grahamCondos(b,s);

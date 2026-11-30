@@ -144,6 +144,8 @@ const DIR_PLACE_LINKS={
 
 /* Operator pages and published addresses take priority over community map tags. */
 const DIR_OFFICIAL={
+  'möge tee':['https://www.mogeteeusa.com/store-locations-1/tx','2000 Guadalupe St','Bubble tea shop at the corner of Guadalupe Street and West Martin Luther King Jr. Boulevard.'],
+  'k-bop':['https://www.kbopaustin.com/','2002 Guadalupe St, Suite B','Korean restaurant on the Drag serving kimbap, rice bowls, stews and tea.'],
   'moontower':['https://moontoweratx.com/','2204 San Antonio St'],
   'inspire on 22nd':['https://inspire22nd.com/','2200 Nueces St'],
   '21 rio':['https://www.21rio.com/','2101 Rio Grande St'],

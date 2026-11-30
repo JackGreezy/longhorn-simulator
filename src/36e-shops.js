@@ -934,6 +934,55 @@ function palaceFront(c,o){
  label(side,side.W*.22,10.7);
 }
 
+/* 2000–2004 Guadalupe: the city survey shows three different street fronts. */
+function dragGlass(c,u,d,y,w,h,bays,frame,glass,transom=.73){
+ c.b(u,d,y,w,h,.12,frame);
+ const pane=w/bays;
+ for(let i=0;i<bays;i++){
+  const at=u-w/2+pane*(i+.5);
+  c.b(at,d+.081,y+.065,pane-.085,h-.13,.053,glass);
+ }
+ if(transom)c.b(u,d+.12,y+h*transom,w,.066,.043,frame);
+}
+function mogeFront(c){
+ const half=c.W/2,stone='#e6e2d7',steel='#222927';
+ const post=half*.64;
+ c.b(post,.17,.04,half*.67,4.64,.28,stone);
+ c.b(post,.17,4.67,half*.76,.26,.36,stone);
+ c.b(post+.43,.31,4.92,.22,.18,.08,stone);
+ c.b(post+.15,.31,4.92,.16,.30,.08,stone);
+ for(let j=0;j<4;j++)c.b(half-.17-j*.13,.33,.19,.029,4.49,.026,'#c0bcb2');
+ dragGlass(c,post-.32,.35,.35,.86,2.38,2,steel,'#58615b',.78);
+ dragGlass(c,-half*.36,.38,.32,half*1.19,4.67,3,steel,'#39433e',.51);
+ c.b(-half*.36,.39,4.99,half*1.22,.30,.24,steel);
+ c.sign(drawSign('MÖGE TEE',{bg:stone,fg:'#252a25',ar:2.9}),post-.19,.34,3.22,1.69,.56);
+ c.b(-.14,.70,-.12,c.W-.27,.43,1.31,'#a79f91');
+ pFence(c,-half+.26,half-.30,1.34,'rail',steel,post-.35);
+}
+function kbopFront(c){
+ const half=c.W/2,pale='#efede3',yellow='#e5c342',frame='#272d2a';
+ c.b(half*.57,.17,-.10,half*.84,4.36,.30,pale);
+ c.b(-half*.42,.17,-.10,half*1.14,4.36,.30,yellow);
+ dragGlass(c,half*.57,.34,.03,half*.74,3.23,2,frame,'#4e5b57',.76);
+ dragGlass(c,-half*.69,.34,.53,half*.48,1.96,1,frame,'#52635b');
+ c.b(-half*.235,.34,.025,.86,2.26,.11,pale);
+ dragGlass(c,-half*.235,.407,.08,.74,2.12,1,frame,'#586961',0);
+ c.b(-half*.24-.27,.48,.96,.047,.28,.046,'#e1d5ac');
+ c.sign(drawSign('K-BOP',{bg:yellow,fg:'#36593f',ar:2.9}),-half*.42,.34,2.91,half*.99,.64);
+ c.b(0,.185,4.24,c.W,.15,.31,'#bcbaad');
+}
+function vacant2004Front(c){
+ const half=c.W/2;
+ c.b(0,.245,-.06,c.W-.045,.43,.12,'#2d3030');
+ dragGlass(c,.04,.34,.02,half*1.22,2.38,3,'#b5b9b1','#3f4848',.81);
+ c.b(.315,.44,.90,.045,.29,.10,'#bab5a5');
+ dragGlass(c,0,.255,4.17,half*1.49,2.06,5,'#3f4240','#718387',.51);
+ c.b(0,.36,4.07,half*1.55,.27,.16,'#2e302d');
+ for(let u=-half*.70;u<=half*.74;u+=.12)c.b(u,.46,4.09,.022,.53,.035,'#252929');
+ c.b(0,.46,4.60,half*1.48,.039,.04,'#252929');
+ c.sign(drawSign('2004',{bg:'#302d29',fg:'#eee9dd',ar:3.1}),0,.31,2.90,1.67,.48);
+}
+
 /* ---- the front composer ---- */
 function front(c,o){
  const W=c.W,H=o.h||3.6,dp=o.door===undefined?W*.28:o.door,span=(o.singleWindowRun?[[-W/2+.35,dp-.75]]:[[-W/2+.35,dp-.75],[dp+.75,W/2-.35]]).filter(s=>s[1]-s[0]>.9);
@@ -1060,7 +1109,7 @@ const SP={
  "Tiff's Treats":{w:6.5,h:[1,0],wall:'#f6ecd8',trim:'#c62828',band:'#d94a6f',fg:'#fff',sign:"Tiff's Treats",font:'script',awn:['#c62828','#f6ecd8'],planters:[-2.6],bench:2.4},
  'Cream Whiskers':{w:6,h:[0,1],wall:'#f4c6d3',trim:'#9fd8c9',band:'#9fd8c9',fg:'#5a3a46',sign:'Cream Whiskers',font:'script',awn:['#9fd8c9','#f4c6d3'],mural:{u0:-2.8,u1:-1.4,draw:M.cups,h:2},bench:2},
  'Gong Cha':{w:7,h:[-1,0],wall:'#1a1a1a',trim:'#b3122b',band:'#b3122b',fg:'#fff',sign:'GONG CHA',font:'bold',neon:['tea','#ff4a5c'],nu:-1.6,menu:['#1a1a1a','#fff','MENU']},
- 'Möge Tee':{w:6,h:[1,0],wall:'#e9f4ee',trim:'#8ec9b0',band:'#8ec9b0',fg:'#fff',sign:'MÖGE TEE',font:'bold',awn:['#8ec9b0','#fff'],menu:['#8ec9b0','#fff','TEA']},
+ 'Möge Tee':{w:5.7,h:[1,0],frontPoint:[-269.9,363.85],building:b=>b.name==='Möge Tee',drawFront:mogeFront},
  'Tapioca House':{w:6,h:[1,0],wall:'#f7e2c4',trim:'#e98a2b',band:'#e98a2b',fg:'#fff',sign:'TAPIOCA HOUSE',font:'bold',awn:['#e98a2b','#fff'],mural:{u0:-2.8,u1:-1.4,draw:M.cups,h:2}},
  'University Co-op':{w:22,h:[1,0],wall:'#e2d9c6',trim:'#bf5700',band:'#bf5700',fg:'#fff',sign:'UNIVERSITY CO-OP',font:'serif',shape:'marquee',mw:14,stripe:['#bf5700','#f1ece0'],flags:5,planters:[-9,9],awn:['#bf5700','#f1ece0'],awnD:2.4,awnY:3.1,h2:4.5,bench:-6},
  'Urban Outfitters':{w:14,h:[1,0],wall:'#26262a',trim:'#111',band:'#111',fg:'#f2f0ea',sign:'URBAN OUTFITTERS',font:'cond',tint:'#9fb4bc',int:'#575a5e',stripe:['#d9d4c8'],planters:[-5.4,5.4]},
@@ -1119,7 +1168,8 @@ const SP={
   wall:'#815142',door:0,frame:'#333331',sill:'#783d31',tint:'#839297',gableSign:true,extra:barefootFront},
  'Zalat Pizza':{w:8,h:[1,0],wall:'#1c1c1e',trim:'#f1ece0',band:'#c8352b',fg:'#fff',sign:'ZALAT PIZZA',font:'slab',mural:{u0:-3.6,u1:-1.6,draw:M.pizza,h:2.2},take:{u:2.6,w:1.4,awn:'#c8352b'}},
  'Raku Sushi & Asian Bistro':{w:9,h:[1,0],wall:'#2a2420',trim:'#b3202a',band:'#1a1614',fg:'#f2e6c8',sign:'RAKU SUSHI',sub:'ASIAN BISTRO',font:'serif',lanterns:[-3.4,-1.4,1.4,3.4],planters:[-4.2]},
- 'K-Bop':{w:6,h:[1,0],wall:'#f6efe4',trim:'#d3352f',band:'#d3352f',fg:'#fff',sign:'K-BOP',font:'bold',awn:['#d3352f','#f6efe4']},
+ 'K-Bop':{w:4.9,h:[1,0],frontPoint:[-269.65,356.15],building:b=>b.name==='K-Bop',drawFront:kbopFront},
+ '2004 Guadalupe Street':{w:4.2,h:[1,0],frontPoint:[-269.35,350],building:b=>b.name==='2004 Guadalupe Street',drawFront:vacant2004Front},
  'Neko Yubu':{w:6.5,h:[1,0],wall:'#f6e6e8',trim:'#d98aa0',band:'#d98aa0',fg:'#fff',sign:'NEKO YUBU',font:'bold',awn:['#d98aa0','#f6e6e8'],note:['NEW','#fff','#d98aa0',-2.6]},
  'Playa Bowls':{w:7,h:[1,0],wall:'#e5f4f2',trim:'#27a5a0',band:'#27a5a0',fg:'#fff',sign:'PLAYA BOWLS',font:'bold',awn:['#27a5a0','#f4c542'],mural:{u0:-3.1,u1:-1.8,draw:M.leaves,h:2}},
  'Haraz Coffee House':{w:7,h:[-1,0],wall:'#3a2a20',trim:'#c9a24d',band:'#2a1c14',fg:'#e8d29a',sign:'HARAZ COFFEE HOUSE',font:'serif',lanterns:[-2,2],planters:[3]},
@@ -1207,9 +1257,9 @@ const talk=window.__shopTalk=window.__shopTalk||[];
 const sayOf=k=>/bar|pub|nightclub/.test(k)?'bar':/restaurant|fast_food|cafe|bakery|ice_cream|beverages|pastry|food/.test(k)?'food':'shop';
 const BRs=typeof BRAND!=='undefined'?BRAND:{};
 let nCustom=0,nSimple=0,nSkip=0;const REPORT=[];
-const surveyed=new Set(["Gyro Fusion","ATX1 Smoke & Vape","Dirty Martin's",'Halal Bros','2714 Guadalupe',"Mile High Mo's",'In-N-Out Burger',"Foodie's Corner",'Whataburger',"Madam Mam's",'Medici Roasting','Rally House','CAVA',"Raising Cane's",'Taco Joint','Posse East','Mockingbird Saloon',"Roppolo's Pizzeria",'Diablo Rojo Tattoos & Piercing','Clown Dog Bikes','Chevron','Sip Pho','Counter Cafe','Friendly Rio Market','Alienated Majesty Books',"Cabo Bob's",'The Jewel House by KORMAN','CVS Pharmacy','Wells Fargo','Shoe Palace','2nd STREET','Arab Cowboy']);
+const surveyed=new Set(['Möge Tee','K-Bop','2004 Guadalupe Street',"Gyro Fusion","ATX1 Smoke & Vape","Dirty Martin's",'Halal Bros','2714 Guadalupe',"Mile High Mo's",'In-N-Out Burger',"Foodie's Corner",'Whataburger',"Madam Mam's",'Medici Roasting','Rally House','CAVA',"Raising Cane's",'Taco Joint','Posse East','Mockingbird Saloon',"Roppolo's Pizzeria",'Diablo Rojo Tattoos & Piercing','Clown Dog Bikes','Chevron','Sip Pho','Counter Cafe','Friendly Rio Market','Alienated Majesty Books',"Cabo Bob's",'The Jewel House by KORMAN','CVS Pharmacy','Wells Fargo','Shoe Palace','2nd STREET','Arab Cowboy']);
 const order=[...pois].filter(q=>Array.isArray(q)&&q[0]==='po'&&SHOP_SKIP.has(q[3])&&!SHOP_HERO.has(q[3])).sort((p,q)=>Number(!!guad2500[q[3]])-Number(!!guad2500[p[3]])||Number(surveyed.has(q[3]))-Number(surveyed.has(p[3]))||Number(!!SP[q[3]])-Number(!!SP[p[3]]));
-order.unshift(['b-front',-205.03,-420.4,'2530 Guadalupe Street'],['b-front',-213.21,-731.55,'2714 Guadalupe']);
+order.unshift(['b-front',-269.35,350,'2004 Guadalupe Street'],['b-front',-205.03,-420.4,'2530 Guadalupe Street'],['b-front',-213.21,-731.55,'2714 Guadalupe']);
 for(const q of order){const [type,x,z,name,kind]=q;
  let sp=SP[name];
  const guad=guad2500[name];

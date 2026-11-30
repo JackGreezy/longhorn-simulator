@@ -123,8 +123,6 @@ const CH=[
  [/^All Saints' Episcopal Church$/,null,(G,b,E,F)=>{capTiers(G,b,6.8,'#4d5258');const R=rectFit(b.poly,longAxis(b.poly));if(R)gable(G,R,b.roof,R.hw*1.05,'#4d5258','#cbbe9e');
    if(fok(F,0,2.4)){const g=F.g;fb(G,F,0,.35,g-.2,4.6,.5,.7,'#e6dcc2');flan(G,F,0,g,3.6,5.2,.7,'#e6dcc2');flan(G,F,0,g,2.6,4.3,.73,WOOD);for(const s of[-1.7,0,1.7])flan(G,F,s,g+6,1,s?3.2:4.2,.07,GLASS);steps(G,F,4.2,.7)}
    buttress(G,E,b.roof,1.8,'#bdb08f',4.4,F.e)}],
- /* Congregational Church of Austin: 1923 Hugo Kuehne, older stained glass reused; Gothic details are a guess */
- [/^Congregational Church of Austin$/,null,(G,b,E,F)=>{capTiers(G,b,5,'#8a5a40');if(fok(F,0,2.2)){const g=F.g;fb(G,F,0,.35,g-.2,4,.5,.7,'#e0d3b4');flan(G,F,0,g,3,4.6,.7,'#e0d3b4');flan(G,F,0,g,2.2,3.8,.73,WOOD);steps(G,F,3.8,.7)}buttress(G,E,b.roof,1.4,'#c9b99a',5,F.e)}],
  /* Church of Scientology of Austin, Guadalupe: 1970s building, reopened 2024 after a renovation: pale cladding, glass entry box (plain lettering only) */
  [/^Church of Scientology of Austin$/,[1,0],(G,b,E,F)=>{if(fok(F,0,3.6)){const g=F.g;fb(G,F,0,1.5,g-.2,7,5.4,3,'#cfcac0');fq(G,F,-2.9,2.9,g+.3,g+4.7,3.02,GLASS);fb(G,F,0,2.2,g+5.4,10,.4,4.4,'#e0dbcf');for(const s of[-1.4,1.4]){const p=WP(F,s,4.1,g);cyl(G,p[0],g,p[2],.12,.12,5.4,C('#8a8f92'),6)}steps(G,F,6,2.9)}
    for(let k=-3;k<=3;k++){if(F.L<18)break;if(k===0)continue;fb(G,F,k*2.6,.3,F.g,.35,wallH(b,F),.6,'#d4cfc3')}}],

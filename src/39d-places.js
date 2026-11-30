@@ -116,18 +116,46 @@ try{let b=null,m=1e9;for(const q of blds){const d=Math.hypot(q.cx+248,q.cz+53);i
  const G=new Geo(),c=wp(e,0,.14),ux=e.ux*W/2,uz=e.uz*W/2;G.quad([c[0]-ux,gy+.5,c[1]-uz],[c[0]-ux,gy+.5+H,c[1]-uz],[c[0]+ux,gy+.5+H,c[1]+uz],[c[0]+ux,gy+.5,c[1]+uz],[e.nx,0,e.nz],WH,1,0,0,1);
  const mm=new T.Mesh(G.build(),new T.MeshLambertMaterial({map:tex,vertexColors:true,side:T.DoubleSide}));scene.add(mm);
  pin(c[0]+e.nx*4,c[1]+e.nz*4,'Austintatious mural');info(c[0]+e.nx*5,c[1]+e.nz*5,'Austintatious','Austin\'s first big mural, painted in 1974 by Kerry Awn, Tom Bauman and Rick Turner beside the Renaissance Market at 23rd and Guadalupe. This is an original sketch of its idea: a busy town under blue sky around Stephen F. Austin holding armadillos.')}}}catch(e){console.warn("39d",e)}
-/* West 23rd is a pedestrian way here. Keep the central aisle empty. */
+/* Outdoor vendor displays along the north edge of the pedestrian block. */
 try{
- const G=cg(-251,-40);
- for(const [x,z,cloth] of [[-249,-46.6,'#824133'],[-256,-47.2,'#d9c7a8'],[-264,-47.7,'#46545b']]){
-  if(!okAt(x,z))continue;
-  const y=Y(x,z);
-  box(G,x,y+.74,z,1.9,.07,.8,WHT,0);
-  box(G,x,y+.60,z,1.87,.15,.82,cc(cloth),0);
-  for(const dx of[-.79,.79])for(const dz of[-.28,.28])box(G,x+dx,y,z+dz,.045,.74,.045,DKS,0);
-  for(let i=0;i<6;i++)box(G,x-.69+i*.26,y+.82,z,.14,.05,.30,cc(['#92613d','#c29a57','#487570'][i%3]),0);
+ const route=ways.find(w=>w.name==='West 23rd Street'&&w.cls==='p'&&w.p[0][0]>-275);
+ if(route){
+  const a=route.p[0],b=route.p.at(-1),angle=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI;
+  const ux=Math.cos(angle),uz=Math.sin(angle),nx=uz,nz=-ux;
+  const G=cg(-251,-40);
+  const fabrics=['#934335','#d1bc97','#465974','#8e543c'];
+  for(const [i,x] of [-266,-260,-252,-245].entries()){
+   const z=lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]));
+   const cx=x+nx*3.75,cz=z+nz*3.75;
+   const point=(u,d)=>[cx+ux*u+nx*d,cz+uz*u+nz*d];
+   if(![-1.2,1.2].every(u=>[-.70,.70].every(d=>okAt(...point(u,d)))))continue;
+   const part=(u,d,h,w,ht,depth,col)=>{
+    const [px,pz]=point(u,d);
+    box(G,px,Y(cx,cz)+h,pz,w,ht,depth,cc(col),angle);
+   };
+   part(0,0,.76,2.10,.065,.89,'#b3a180');
+   part(0,-.15,.27,2.03,.49,.59,fabrics[i]);
+   for(const u of [-.91,.91])for(const d of [-.31,.31])
+    part(u,d,.02,.058,.75,.058,'#45413b');
+   if(i%2===0){
+    for(const u of [-1.19,1.19])for(const d of [-.59,.59])
+     part(u,d,.02,.06,2.07,.06,'#62584c');
+    const top=(u,d,h)=>{const [x,z]=point(u,d);return [x,Y(cx,cz)+h,z]};
+    for(const d of [-.69,.69]){
+     const slope=[top(-1.27,0,2.49),top(1.27,0,2.49),top(1.27,d,2.10),top(-1.27,d,2.10)];
+     G.quad(...(d<0?slope:slope.reverse()),[nx*d,.92,nz*d],cc(fabrics[i]));
+    }
+   }
+   for(let j=0;j<5;j++){
+    const u=-.79+j*.38,display=['#845e42','#c8a363','#557a6f','#70594a','#b37e64'][j];
+    if(i===1||i===2){
+     part(u,.05,.825,.30,.37,.06,'#554438');
+     part(u,.012,.88,.23,.25,.029,display);
+    }else part(u,.02,.825,.21,.10+j%3*.037,.30,display);
+   }
+  }
  }
- info(-253,-40,'23rd Street Renaissance Market','The pedestrian block west of Guadalupe hosted the Renaissance Market, where artists and craftspeople sold their work alongside the murals.');
+ info(-253,-40,'23rd Street Renaissance Market','The pedestrian block west of Guadalupe is home to the open-air 23rd Street Artists’ Renaissance Market.');
 }catch(e){console.warn('Renaissance Market',e)}
 /* ================= kiosks (campus map boards) and painted utility boxes along Guadalupe ================= */
 try{const gw=ways.filter(w=>w.name==='Guadalupe Street'&&w.cls==='r'),at=zq=>{for(const w of gw)for(let i=0;i+1<w.p.length;i++){const a=w.p[i],b=w.p[i+1];if(a[1]!==b[1]&&(a[1]-zq)*(b[1]-zq)<=0){const t=(zq-a[1])/(b[1]-a[1]),L=Math.hypot(b[0]-a[0],b[1]-a[1]);return{x:lerp(a[0],b[0],t),z:zq,ux:(b[0]-a[0])/L,uz:(b[1]-a[1])/L,w:w.w}}}return null};
