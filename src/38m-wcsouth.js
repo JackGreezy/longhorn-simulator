@@ -824,6 +824,9 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'west22Duplex',re:/^904 West 22nd Street$/},
+ {k:'west22Hornsby',re:/^906 West 22nd Street$/},
+ {k:'west22Rear',re:/^90[68] West 22nd Rear Building$/},
  {k:'nuecesMosque',re:/^Nueces Mosque$/,sign:{t:'NUECES MOSQUE',c:'#f5edda'}},
  {k:'nueces1906',re:/^Nueces Mosque, 1906 Nueces$/},
  {k:'gerhardSchoch',re:/^Gerhard-Schoch House$/},
@@ -6171,7 +6174,73 @@ function gerhardSchochHouse(b){
  return true;
 }
 
+function west22PearlHouses(b,s){
+ const G=gOf(GA,b.cx,b.cz),outline=b.poly;
+ const edges=edgesOf(outline,(x,z)=>insideP(outline,x,z)),rear=s.k==='west22Rear';
+ const front=edges.filter(e=>e.nz*(rear?-1:1)>.86).sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const hornsby=s.k==='west22Hornsby',wall=b.col,trim=hornsby?'#e9e4d4':rear?'#b5aa9c':'#c3c6b7';
+ const sash=hornsby?'#8faaa7':trim,glass='#566663',roof=b.roofColor;
+ const grade=Y(front.mx+front.nx*.68,front.mz+front.nz*.68),floor=grade+(hornsby?.67:.16);
+ const eave=rear?b.roof-1.35:Math.min(b.roof-1.54,floor+(hornsby?5.55:5.8));
+ const depth=Math.max(...outline.map(([x,z])=>-((x-front.ax)*front.nx+(z-front.az)*front.nz)));
+ const part=(e,u,y,d,w,h,t,col)=>midrisePart(G,e,u,y,d,w,h,t,col);
+ const porchEnd=front.L*.57,porchTop=floor+2.62;
+ const siding=(e,y0,y1,offset)=>strip(G,e,y0,y1,1,'saladoLaps',wall,64,undefined,offset);
+ for(const e of edges){
+  strip(G,e,b.base,floor,1,'flat',hornsby?'#a9a198':'#989283',0,undefined,.005);
+  if(hornsby&&e===front){
+   const left={...e,L:porchEnd},[ax,,az]=PT(e,porchEnd,0,.005);
+   siding(left,floor,porchTop,-1.25);
+   siding({...e,ax,az,L:e.L-porchEnd},floor,porchTop,.006);
+   part(e,porchEnd,floor,-.59,.13,porchTop-floor,1.32,wall);
+   siding(e,porchTop,eave,.006);
+  }else siding(e,floor,eave,.006);
+  part(e,e.L/2,eave-.17,.065,e.L,.16,.18,trim);
+  if(e.L<2.8)continue;
+  const count=Math.max(1,Math.round(e.L/(rear?3.9:3.04)));
+  for(let i=0;i<count;i++){
+   const u=e.L*(i+.5)/count;
+   if(hornsby&&e===front)continue;
+   const opening=e===front&&!rear&&i===Math.floor(count/2);
+   if(!opening)historicSash(G,e,u,floor+.62,.068,rear?.67:.84,1.18,2,2,sash,glass);
+   if(!rear)historicSash(G,e,u,floor+3.40,.068,.79,1.39,2,2,sash,glass);
+  }
+ }
+ fillUp(G,[outline],eave-.045,CO(roof));
+ surveyedRoof(G,outline,front,eave,b.roof-(rear?0:.30),rear?'side':'hip',roof);
+ if(rear){
+  part(front,front.L*.34,floor,.043,.92,2.02,.12,'#655c51');
+  return true;
+ }
+ if(hornsby){
+  const left=front.L*.58,right=front.L+.28,y=floor+2.91,u=(left+right)/2;
+  historicRoof(G,front,left,right,.31,-depth*.46,y,b.roof,0,[roof,roof,'#e4e0d4']);
+  historicSash(G,front,u,y+.64,.347,.77,1.29,1,2,sash,glass);
+  historicSash(G,front,u,floor+.56,.088,1.05,1.65,2,2,sash,glass);
+  const entry=porchEnd*.75;
+  part(front,entry,floor,-1.19,1.07,2.10,.12,'#697d7a');
+  historicSash(G,front,entry,floor+2.11,-1.12,.80,.29,1,1,sash,glass);
+  historicSash(G,front,porchEnd*.29,floor+.49,-1.19,.93,1.65,2,2,sash,glass);
+  for(const u of [porchEnd*.21,porchEnd*.69])historicSash(G,front,u,floor+3.38,.062,.81,1.47,2,2,sash,glass);
+  part(front,porchEnd*.5,floor-.16,-.48,porchEnd+.08,.18,1.76,'#a59e90');
+  part(front,porchEnd*.5,porchTop-.18,.14,porchEnd+.24,.26,.55,trim);
+  for(const u of [.15,porchEnd*.50,porchEnd-.12])part(front,u,floor,.25,.16,porchTop-floor-.15,.16,trim);
+  part(front,porchEnd*.25,floor+.83,.27,porchEnd*.50,.066,.09,trim);
+  for(let u=.22;u<porchEnd*.48;u+=.19)part(front,u,floor+.06,.27,.038,.78,.046,trim);
+  for(let i=0;i<4;i++)part(front,entry,grade,.97-i*.25,1.44,(i+1)*(floor-grade)/4,.30,'#9b9a91');
+ }else{
+  // The aerial shows a cross ridge above the two-story clapboard volume.
+  const u=front.L*.55;
+  historicRoof(G,front,u-3.50,u+3.50,.32,-depth*.62,eave,b.roof,1.10,[roof,roof,wall]);
+  part(front,u,floor,.084,1.05,2.10,.14,'#666d60');
+  part(front,u,floor-.14,.60,1.78,.15,1.36,'#9d9990');
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='west22Duplex'||s.k==='west22Hornsby'||s.k==='west22Rear')return west22PearlHouses(b,s);
  if(s.k==='nuecesMosque'||s.k==='nueces1906')return nuecesMosqueHouses(b,s);
  if(s.k==='gerhardSchoch')return gerhardSchochHouse(b);
  if(s.k==='superCoop')return superCoop(b,s);

@@ -102,7 +102,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 716961,-784.4,266.5,1201.3,906 W MARTIN LUTHER KING JR BLVD | 908 W MARTIN LUTHER KING JR BLVD | 910 W MARTIN LUTHER KING JR BLVD,KXAN Building (CW),lidar,0.906,#c2bfc0,West Campus,street-photo,"KXAN studios, 908 West MLK",https://www.tdlr.texas.gov/TABS/Search/Print/TABS2022016971 | https://commons.wikimedia.org/wiki/File:KXAN-TV_at_908_W._MLK.jpg | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 549218,-466.4,-321.5,1199.7,2419 RIO GRANDE ST | 611 1/2 W 25TH ST,Delta Gamma,austin-2025-ortho,0.994,#b4b0af,West Campus,street-photo,"Delta Gamma, 2419 Rio Grande",https://www.texasdeltagamma.com/the-deeg | https://deanofstudents.utexas.edu/sfl/downloads/GrkHouseMap.pdf | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 568281,-875.1,-46.3,1198.9,2212 SAN GABRIEL ST,San Gabriel Square Apartments,lidar,0.934,#4d494b,West Campus,street-photo,"San Gabriel Square Apartments, 2212 San Gabriel",https://www.dtiproperties.com/apartments/texas/austin/san_gabriel_square/ | https://www.apartments.com/san-gabriel-square-apartments-austin-tx/gr6f18w/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-533726,-707.3,53.3,1198.3,2200 PEARL ST | 900 W 22ND ST,Block on Pearl South,lidar,0.934,#7d7a81,West Campus,aerial,"Block on Pearl South, 2200 Pearl St",https://www.americancampus.com/student-apartments/tx/austin/the-block | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
+533726,-707.3,53.3,1198.3,2200 PEARL ST | 900 W 22ND ST,Block on Pearl South,austin-city-footprint,0.999,#7d7a81,West Campus,aerial,"Block on Pearl South, 2200 Pearl St",https://www.americancampus.com/student-apartments/tx/austin/the-block | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 614690,-223.8,-461.6,1156.0,2552 GUADALUPE ST | 2558 1/2 GUADALUPE ST | 2558 GUADALUPE ST,Moxy Austin - University,osm,0.836,#b3aeab,West Campus,street-photo,Moxy,https://www.marriott.com/en-us/hotels/ausox-moxy-austin-university/overview/
 614647,-523.3,-847.8,1141.4,710 W 28TH ST,Zeta Beta Tau,austin-2023,0.997,#5e585a,West Campus,street-photo,"Zeta Beta Tau, 710 W 28th",https://zbt.org/undergraduates/chapter-locator/lambda-university-of-texas-at-austin/ | https://studentlife.utexas.edu/sfl/chapter_orgpage.php?id=48 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 611578,-351.7,-846.9,1124.7,2802 1/2 NUECES ST | 2802 NUECES ST,Wedgewood Condominiums,austin-2023,0.998,#615b5b,West Campus,partial-photo,"Wedgewood Condominiums, 2802 Nueces",https://www.zillow.com/homedetails/2802-Nueces-St-APT-302-Austin-TX-78705/29395555_zpid/ | https://www.apartments.com/wedgewood-austin-tx/jyrbq87/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -297,7 +297,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 717930,-851.3,38.2,284.3,2200 SAN GABRIEL ST,,lidar,0.905,#dfded7,West Campus,unreviewed,,
 656621,-807.5,230.4,283.2,1905 SAN GABRIEL ST,,lidar,0.858,#4a3e43,West Campus,unreviewed,,
 502034,-703.7,-39.6,283.0,2210 PEARL ST,,lidar,0.864,#5a5757,West Campus,unreviewed,,
-488347,-732.9,53.4,282.8,904 W 22ND ST,Block on Pearl South,lidar,0.649,#7d7a81,West Campus,unreviewed,,
+488347,-732.9,53.4,282.8,904 W 22ND ST,904 West 22nd Street,austin-city-footprint,0.998,#625f5d,West Campus,partial-photo,904 West 22nd Street,https://services.austintexas.gov/edims/document.cfm?id=465000 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://services.austintexas.gov/edims/document.cfm?id=465001#page=4
 158056,-1144.1,104.7,278.5,1911 CLIFF ST,,lidar,0.89,#d5d2c8,West Campus,unreviewed,,
 547838,-418.2,218.8,276.9,2101 NUECES ST,Chabad House,lidar,0.8,,West Campus,street-photo,Morgan House / UT Chabad,https://www.houzz.com/photos/chabad-of-the-university-of-texas-traditional-exterior-austin-phvw-vp~61279055
 716723,-412.3,-936.5,276.0,2813 1/2 RIO GRANDE ST,,austin-2023,0.998,#424547,West Campus,unreviewed,,
@@ -380,7 +380,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 571598,-671.6,163.7,211.5,2105 PEARL ST,2105 Pearl Street,lidar,0.848,#434148,West Campus,street-photo,2105 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1134 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 655854,-802.9,-1076.7,211.3,2825 SHOAL CREST AVE,,austin-2023,0.996,#847c76,West Campus,unreviewed,,
 611339,-511.4,120.6,210.7,611 W 22ND ST,Kenney–Lomax House,lidar,0.926,#525054,West Campus,street-photo,"Kenney–Lomax House, 611 W 22nd",https://services.austintexas.gov/edims/document.cfm?id=302297
-592000,-752.8,54.9,210.1,906 W 22ND ST,,lidar,0.851,#504e54,West Campus,unreviewed,,
+592000,-752.8,54.9,210.1,906 W 22ND ST,906 West 22nd Street,lidar,0.851,#55545a,West Campus,street-photo,906 West 22nd Street,https://services.austintexas.gov/edims/document.cfm?id=465001#page=4 | https://services.austintexas.gov/edims/document.cfm?id=465000 | https://services.austintexas.gov/edims/document.cfm?id=468874#page=7
 613478,-659.7,-1127.8,209.9,2834 PEARL ST,2834 Pearl Street,austin-2023,0.998,#6c5c57,West Campus,street-photo,2834 Pearl Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1150 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 733952,-919.2,-360.6,208.2,1011 W 25TH ST | 2417 LEON ST,,lidar,0.886,#4d4a52,West Campus,unreviewed,,
 613667,-415.1,85.8,207.4,2201 NUECES ST,Austin Folk House,lidar,0.902,#806651,West Campus,street-photo,"Austin Folk House, 2201 Nueces",https://www.weoneil.com/project/villas-on-neuces/
@@ -631,7 +631,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 588631,-774.1,-1118.9,85.4,,,austin-2023,0.998,#484743,West Campus,unreviewed,,
 718713,-738.0,-98.3,85.3,,,austin-2023,0.998,#3c3b3e,West Campus,aerial,Rear building near 909 West 23rd Street,https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2023/ImageServer
 720508,-587.7,-982.7,84.7,2823 SAN PEDRO ST,,austin-2023,0.996,#5f5d65,West Campus,unreviewed,,
-610729,-748.5,34.6,83.6,,,osm,0.778,#525056,West Campus,unreviewed,,
+610729,-748.5,34.6,83.6,,906 West 22nd Rear Building,osm,0.778,#5f5d5c,West Campus,aerial,906 and 908 West 22nd rear buildings,https://services.austintexas.gov/edims/document.cfm?id=465000 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 1329635,-1007.9,-7.1,83.1,,,lidar,0.83,#919095,West Campus,unreviewed,,
 715959,-277.4,348.9,82.1,2004 GUADALUPE ST,1Up Repairs,lidar,0.798,#aeaaaa,West Campus,unreviewed,,
 118438,-1117.3,62.1,80.6,1113 W 22ND ST,,lidar,0.819,#6e6d73,West Campus,unreviewed,,
@@ -648,7 +648,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 568145,-594.8,-1090.0,71.0,,,austin-2023,0.994,#39333d,West Campus,unreviewed,,
 220038,-1024.0,176.8,70.4,,,lidar,0.828,#8a878b,West Campus,unreviewed,,
 714870,-857.6,-1176.6,70.0,,,austin-2023,1.0,#3c3d3b,West Campus,unreviewed,,
-570839,-759.8,33.1,68.6,,,osm,0.734,#6a6260,West Campus,unreviewed,,
+570839,-759.8,33.1,68.6,,908 West 22nd Rear Building,osm,0.734,#65605d,West Campus,aerial,906 and 908 West 22nd rear buildings,https://services.austintexas.gov/edims/document.cfm?id=465000 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 325528,-1131.2,-109.7,67.8,,,lidar,0.823,#3e3a44,West Campus,unreviewed,,
 587467,-661.4,264.6,66.7,,,lidar,0.763,#848289,West Campus,unreviewed,,
 718725,-889.4,-1193.7,66.4,,,austin-2023,0.993,#4f4a4c,West Campus,unreviewed,,

@@ -1275,6 +1275,70 @@ def correct_villas_on_nueces(records):
         records.append(sidewalk)
 
 
+def separate_pearl_and_west_22nd(records):
+    # The city survey and 2025 demolition-only plan show separate buildings
+    # at 2200 Pearl and 904 W 22nd, with a narrow gap between the walls.
+    block, = [row for row in records if row[:2] == ["b", "Block on Pearl South"]]
+    pearl_outline = [
+        (-690.29,35.30), (-692.57,35.13), (-692.47,33.80), (-710.56,32.42),
+        (-710.58,32.70), (-716.69,32.24), (-716.76,33.15), (-722.81,32.68),
+        (-723.76,45.12), (-719.71,45.43), (-719.78,46.28), (-715.32,46.62),
+        (-715.22,45.36), (-711.66,45.63), (-711.47,43.16), (-709.17,43.33),
+        (-709.95,53.61), (-714.70,53.25), (-714.53,50.93), (-722.22,50.34),
+        (-722.85,58.58), (-725.08,58.41), (-726.12,72.10), (-717.81,72.74),
+        (-717.73,71.74), (-707.58,72.51), (-707.64,73.25), (-701.09,73.75),
+        (-701.04,73.15), (-693.22,73.75),
+    ]
+    block[7] = [survey.flat(orient(Polygon(pearl_outline)).exterior.coords[:-1])]
+    block[11] = "austin-city-footprint"
+
+    duplex_outline = [
+        (-739.31,43.25), (-740.91,61.59), (-740.73,62.83), (-733.31,63.47),
+        (-733.25,62.73), (-726.49,63.32), (-724.81,44.09), (-732.35,43.43),
+        (-732.38,43.85),
+    ]
+    duplex = ["b", "904 West 22nd Street", "", 38.2, 40.0, 49.1, "u",
+              [survey.flat(orient(Polygon(duplex_outline)).exterior.coords[:-1])],
+              [], [], "#899084", "austin-city-footprint", None, "#625f5d", [-733.6,64.6]]
+    prior = next((i for i,row in enumerate(records) if row[:2] == duplex[:2]), None)
+    if prior is None:
+        records.append(duplex)
+    else:
+        records[prior] = duplex
+
+    for name, center, wall, roof, entry in [
+        ("906 West 22nd Street", (-752.8,54.9), "#e4dfd0", "#55545a", [-752.1,65.2]),
+        ("906 West 22nd Rear Building", (-748.5,34.6), "#ada49a", "#5f5d5c", None),
+        ("908 West 22nd Rear Building", (-759.8,33.1), "#9e9a8d", "#65605d", None),
+    ]:
+        building, = [row for row in records if row[0] == "b"
+                     and survey.building_polygon(row).covers(Point(center))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13], building[14] = wall, roof, entry
+    # Interpolate the junctions on the surveyed north sidewalk.
+    junctions = [(-733.6,72.8), (-752.1,71.27)]
+    for row in records:
+        if row[:3] != ["r", "f", 2.6]:
+            continue
+        nodes = list(zip(row[3][::2],row[3][1::2]))
+        if (-743.6,72) not in nodes or (-798.2,67.5) not in nodes:
+            continue
+        i = nodes.index((-743.6,72))
+        if junctions[0] not in nodes:
+            row[3][2*i:2*i] = junctions[0]
+        if junctions[1] not in nodes:
+            i = list(zip(row[3][::2],row[3][1::2])).index((-743.6,72))
+            row[3][2*i+2:2*i+2] = junctions[1]
+        break
+    else:
+        raise ValueError("Missing north sidewalk at West 22nd and Pearl")
+    for node, entry in zip(junctions, [duplex[14], [-752.1,65.2]]):
+        spur = ["r", "f", 1.5, list(node)+entry, ""]
+        if spur not in records:
+            records.append(spur)
+
+
 def connect_west_22nd_houses(records):
     houses = [
         ("Austin Folk House", (-415.1, 85.8), (-410.8, 100.0), "#806651",
@@ -3040,6 +3104,7 @@ def main():
     correct_nine_at_rio(records)
     correct_villas_on_nueces(records)
     connect_west_22nd_houses(records)
+    separate_pearl_and_west_22nd(records)
     connect_white_springfield_house(records)
     connect_historic_verandas(records)
     connect_west_26th_apartments(records)
