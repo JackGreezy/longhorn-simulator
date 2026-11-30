@@ -812,6 +812,10 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'financeCommission',re:/^Texas Finance Commission$/,sign:{t:'STATE FINANCE COMMISSION',c:'#352f25'}},
+ {k:'texasHillel',re:/^Texas Hillel Foundation$/,sign:{t:'TEXAS HILLEL',c:'#483927'}},
+ {k:'kxan',re:/^KXAN Building \(CW\)$/,sign:{t:'KXAN',c:'#f0f2ec'},
+  entryLabel:{t:'908 W MARTIN LUTHER KING BLVD',c:'#3c413c'}},
  ...Object.entries(DAVID_FRONTAGES).map(([a,facade])=>({k:`david-${a}`,
   re:new RegExp(`^${a} David Street$`),residence:facade})),
  ...Object.entries(WEST_22_FRONTAGES).map(([a,facade])=>({k:`west22-${a}`,
@@ -5058,7 +5062,115 @@ function gabrielCourts(b,s){
  return true;
 }
 
+/* Three surveyed public-facing buildings on the edges of West Campus. */
+function westCampusCivic(b,s){
+ const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z)),G=gOf(GA,b.cx,b.cz);
+ const finance=s.k==='financeCommission',hillel=s.k==='texasHillel';
+ const top=b.roof,floor=b.mid,stone=finance?'#b4b1a6':hillel?'#d2c3a7':'#c3b598';
+ const brick=finance?'#9a9589':hillel?'#a46b4b':'#b9ab90';
+ const parts=(e,u,y,d,w,h,dep,col)=>midrisePart(G,e,u,y,d,w,h,dep,col);
+ const face=(e,x,z)=>clamp((x-e.ax)*e.ux+(z-e.az)*e.uz,.75,e.L-.75);
+ let entrance=null,nearest=Infinity;
+ for(const e of edges){
+  const distance=b.entrance&&segDist(...b.entrance,[e.ax,e.az,e.ax+e.ux*e.L,e.az+e.uz*e.L])[0];
+  if(e.L>5&&distance<nearest){entrance=e;nearest=distance}
+  const base=Math.min(floor,yMinAlong(e))-.38;
+  strip(G,e,base,top,Math.max(1,Math.round((top-base)/3.35)),'flat',brick);
+  if(!finance){
+   const n=[e.nx,0,e.nz],mortar=CO(hillel?'#b78970':'#cbbda6');
+   for(let y=base+.18;y<top-.18;y+=.16)
+    qf(G,PT(e,0,y,.204),PT(e,0,y+.015,.204),PT(e,e.L,y+.015,.204),PT(e,e.L,y,.204),n,mortar);
+  }
+  if(e.L<2.8)continue;
+  parts(e,e.L/2,top-.30,.19,e.L+.055,.32,.39,finance?stone:'#57564f');
+  if(finance){
+   if(e.L<9)continue;
+   for(const y of [top-6.67,top-3.35]){
+    parts(e,e.L/2,y,.242,e.L-.32,2.46,.075,'#293c4a');
+    parts(e,e.L/2,y+1.46,.292,e.L-.33,.034,.045,'#54616a');
+    parts(e,e.L/2,y+2.46,.245,e.L,.60,.24,stone);
+    const panes=Math.ceil(e.L/1.55);
+    for(let n=1;n<panes;n++)parts(e,e.L*n/panes,y,.282,.032,2.46,.036,'#434851');
+   }
+   if(e.L>42&&e.nz<-.8){
+    parts(e,e.L/2,top-9.55,.28,e.L-.55,2.70,.17,'#282d2c');
+    for(let u=2;u<e.L-1;u+=4.15)parts(e,u,top-9.65,.47,.19,2.78,.29,'#a59f92');
+    parts(e,e.L/2,top-7.03,.35,e.L,.41,.47,stone);
+   }
+  }
+  if(hillel&&e.L>10&&(e.nx<-.70||e.nz>.75||e.nx>.75&&e.mz>211)){
+   const grade=Math.max(floor-.25,yMinAlong(e)),screenBase=top-6.32;
+   parts(e,e.L/2,grade+.34,.239,e.L-.35,screenBase-grade-.38,.06,'#343d35');
+   parts(e,e.L/2,screenBase,.275,e.L-.17,.38,.31,stone);
+   parts(e,e.L/2,screenBase+.38,.24,e.L-.20,top-screenBase-.62,.095,'#535957');
+   if(e.nx<-.70){
+    const corner=e.uz>0?e.L*.825:e.L*.175;
+    parts(e,corner,screenBase+.41,.37,e.L*.35,top-screenBase-.80,.062,'#a29e91');
+   }
+   const posts=Math.ceil(e.L/2.6);
+   for(let n=1;n<posts;n++){
+    const u=e.L*n/posts;
+    parts(e,u,grade+.33,.295,.057,screenBase-grade-.34,.062,'#252d2b');
+    parts(e,u,screenBase+.38,.65,.07,top-screenBase-.53,.18,'#494039');
+   }
+   const tones=['#8e6143','#b88e62','#a57650','#986b49'];
+   for(let n=0,y=screenBase+.58;y<top-.30;n++,y+=.225)
+    parts(e,e.L/2,y,.73,e.L+.015,n%5===0?.095:.057,.095,tones[n%tones.length]);
+  }
+ }
+ if(!entrance||!b.entrance)return false;
+ fillUp(G,[b.poly,...b.holes],top-.035,CO(finance?'#8d8d87':'#cac7bf'));
+ const e=entrance,u=face(e,...b.entrance),[x,,z]=PT(e,u,0,.55),grade=Y(x,z);
+ const panel=(at,y,w,h,bg,txtH)=>{
+  parts(e,at,y-h/2,.36,w,h,.085,bg);
+  s._sign=sign(e,at,y,txtH,s.sign.i,s.sign.c,.412);
+ };
+ if(finance){
+  parts(e,u,grade,.31,3.25,2.49,.11,'#344244');
+  parts(e,u,grade+2.51,1.12,4.05,.20,2.02,stone);
+  for(const side of [-1,1])parts(e,u+side*.69,grade,.39,.055,2.43,.063,'#a09d8f');
+  panel(u,grade+3.34,6.6,.48,'#c9b69a',.35);
+ }else if(hillel){
+  parts(e,u,grade,.38,2.49,2.50,.13,'#384945');
+  parts(e,u,grade,.47,.055,2.46,.09,'#857e65');
+  panel(u,grade+2.81,3.01,.40,'#c9b28e',.34);
+ }else{
+  const glass=Math.min(6.8,e.L*.42),uGlass=clamp(u,glass*.55,e.L-glass*.55);
+  parts(e,uGlass,grade+.08,.255,glass,top-grade-.42,.075,'#273641');
+  for(const a of [-.5,-.17,.17,.5])parts(e,uGlass+glass*a,grade+.04,.32,.088,top-grade-.31,.12,'#c5c1ae');
+  for(const y of [grade+2.72,grade+5.43,top-.47])if(y<top-.38)
+   parts(e,uGlass,y,.32,glass,.072,.13,'#c5c1ae');
+  const side=e.ux>0?1:-1,garage=clamp(uGlass+side*(glass/2+2.38),2.15,e.L-2.15);
+  if(Math.abs(garage-uGlass)>glass/2+1.5){
+   parts(e,garage,grade,.26,4.08,2.78,.11,'#6f7472');
+   for(let y=.2;y<2.76;y+=.20)parts(e,garage,grade+y,.323,4.06,.017,.025,'#888d87');
+  }
+  const westWing=edges.filter(edge=>edge.nz>.65&&edge.L>4&&edge.mx<e.mx-4)
+   .sort((a,b)=>b.mx-a.mx)[0];
+  if(westWing){
+   parts(westWing,westWing.L*.52,top-1.96,.31,2.88,1.05,.16,'#245989');
+   s._sign=sign(westWing,westWing.L*.52,top-1.43,.80,s.sign.i,s.sign.c,.407);
+  }else panel(clamp(uGlass-glass*.65,1.8,e.L-1.8),top-1.48,2.88,1.05,'#245989',.8);
+  sign(e,garage,grade+3.08,.23,s.entryLabel.i,s.entryLabel.c,.308);
+  for(const [x,z,r,angle] of [[-765.2,259,1.9,-.40],[-770.6,258.3,2.15,.42],[-775.9,257.7,2.32,.78],[-771.3,282.9,2.03,-.16],[-766.4,275.8,1.5,-.8]]){
+   if(!insideP(b.poly,x,z))continue;
+   cyl(G,x,top,z,.11,.11,1.22,CO('#777a78'),6);
+   const hub=[x,top+1.03,z],perimeter=[];
+   for(let j=0;j<18;j++){
+    const theta=j*TAU/18,along=r*Math.cos(theta),up=r*Math.sin(theta);
+    perimeter.push([x+Math.cos(angle)*along-Math.sin(angle)*(.41-up*.64),top+1.49+up*.68,z+Math.sin(angle)*along+Math.cos(angle)*(.41-up*.64)]);
+   }
+   for(let j=0;j<perimeter.length;j++){
+    const a=perimeter[j],c=perimeter[(j+1)%perimeter.length],col=CO(j<9?'#d7d8d3':'#b9beb9');
+    G.tri(hub,a,c,UP,col);G.tri(hub,c,a,[0,-1,0],col);
+   }
+  }
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='financeCommission'||s.k==='texasHillel'||s.k==='kxan')return westCampusCivic(b,s);
  if(s.k==='skyloft')return skyloftTower(b,s);
  if(s.k==='torre')return torreTower(b,s);
  if(s.k==='villasrio')return villasRioTower(b,s);

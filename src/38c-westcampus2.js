@@ -136,10 +136,6 @@ const CH=[
    buttress(G,E,b.roof,1.8,'#bdb08f',4.4,F.e)}],
  /* Congregational Church of Austin: 1923 Hugo Kuehne, older stained glass reused; Gothic details are a guess */
  [/^Congregational Church of Austin$/,null,(G,b,E,F)=>{capTiers(G,b,5,'#8a5a40');if(fok(F,0,2.2)){const g=F.g;fb(G,F,0,.35,g-.2,4,.5,.7,'#e0d3b4');flan(G,F,0,g,3,4.6,.7,'#e0d3b4');flan(G,F,0,g,2.2,3.8,.73,WOOD);steps(G,F,3.8,.7)}buttress(G,E,b.roof,1.4,'#c9b99a',5,F.e)}],
- /* Texas Hillel (Topfer Center): 2006 Alterstudio, brick and Lueders limestone, three steel-clad boxes on San Antonio St, inscribed limestone slabs */
- [/^Texas Hillel Foundation$/,[-1,0],(G,b,E,F)=>{const g=F.g,B=[[-8.4,5.2,7.4],[-1.6,4.4,5.2],[6.4,6,6.4]];for(const[s,w,h]of B){if(!fok(F,s,3.2)||!fok(F,s-w/2,3)||!fok(F,s+w/2,3))continue;fb(G,F,s,1.4,g,w,Math.min(h,wallH(b,F)+1),2.8,'#7e868c');fb(G,F,s,1.4,g+Math.min(h,wallH(b,F)+1),w+.3,.3,3,'#6c7479');fq(G,F,s-.5,s+.5,g+1,g+Math.min(h,wallH(b,F)+1)-1.2,2.83,GLASS)}
-   for(const s of[9.6,13]){if(F.L/2<Math.abs(s)+1.6)continue;fb(G,F,s,.18,g,3.2,2.6,.36,'#dccfae');for(let k=0;k<5;k++)fq(G,F,s-1.2,s+1.2,g+.5+k*.4,g+.55+k*.4,.38,'#a39673')}
-   sgn(F,g+3.2,'TEXAS HILLEL','#dccfae','#4a3f2a',6)}],
  /* Church of Scientology of Austin, Guadalupe: 1970s building, reopened 2024 after a renovation: pale cladding, glass entry box (plain lettering only) */
  [/^Church of Scientology of Austin$/,[1,0],(G,b,E,F)=>{if(fok(F,0,3.6)){const g=F.g;fb(G,F,0,1.5,g-.2,7,5.4,3,'#cfcac0');fq(G,F,-2.9,2.9,g+.3,g+4.7,3.02,GLASS);fb(G,F,0,2.2,g+5.4,10,.4,4.4,'#e0dbcf');for(const s of[-1.4,1.4]){const p=WP(F,s,4.1,g);cyl(G,p[0],g,p[2],.12,.12,5.4,C('#8a8f92'),6)}steps(G,F,6,2.9)}
    for(let k=-3;k<=3;k++){if(F.L<18)break;if(k===0)continue;fb(G,F,k*2.6,.3,F.g,.35,wallH(b,F),.6,'#d4cfc3')}}],

@@ -1770,6 +1770,25 @@ def connect_tower_entrances(records):
             raise ValueError(f"Missing sidewalk beside {name}")
 
 
+def connect_west_campus_civic_buildings(records):
+    # Approach from Longview, San Antonio, and the MLK sidewalk respectively.
+    sites = [
+        ("Texas Finance Commission", [-1077.7, -566.9, -1057.0, -558.5,
+                                      -1047.4, -569.0, -1033.1, -574.5]),
+        ("Texas Hillel Foundation", [-341.5, 238.1, -339.8, 225.0,
+                                      -338.0, 216.0, -337.1, 215.9]),
+        ("KXAN Building (CW)", [-790.4, 297.1, -786.3, 293.5,
+                                -781.0, 291.25, -775.4, 290.1]),
+    ]
+    for name, points in sites:
+        building, = [row for row in records if row[:2] == ["b", name]]
+        building.extend([None] * (15-len(building)))
+        building[14] = points[-2:]
+        approach = ["r", "f", 1.7, points, ""]
+        if approach not in records:
+            records.append(approach)
+
+
 def detail_salado_frontages(records):
     addresses = {
         2607: (-548.93,-585.55), 2609: (-546.70,-600.95),
@@ -2818,6 +2837,7 @@ def main():
     detail_yugo_ruckus(records)
     detail_lower_west_campus_towers(records)
     connect_tower_entrances(records)
+    connect_west_campus_civic_buildings(records)
     detail_guadalupe_2801(records)
     detail_guadalupe_2828(records)
     correct_addressed_footprints(records)
