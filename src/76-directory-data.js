@@ -142,6 +142,7 @@ A('arts','Bass Concert Hall (Performing Arts Center)','PAC','','Large venue for 
 A('arts','Winship Drama Building','WIN','','Theatre and dance performances and classes.','https://theatredance.utexas.edu/',{u:1,t:'theatre dance'});
 A('arts','Hogg Memorial Auditorium','Hogg Memorial Auditorium','','Historic auditorium for events and performances.','',{u:1,t:'auditorium'});
 A('arts','Butler School of Music (Recital Hall)','MRH','','Student and faculty music recitals; many are free.','https://music.utexas.edu/',{u:1,t:'music recital concert'});
+A('arts','Maverick-Miller House','Maverick-Miller House','910 Poplar Street','Limestone Austin landmark built in 1923 for Edmund and Emily Maverick Miller. The city record includes exterior photographs and the history of the property.','https://services.austintexas.gov/edims/document.cfm?id=351905',{t:'historic house limestone'});
 A('arts','Neill-Cochran House Museum','Neill-Cochran House Museum','2310 San Gabriel Street','Historic house museum with exhibitions and tours in West Campus.','https://www.nchmuseum.org/visit/',{t:'museum historic house'});
 /* ---- Shops, banks, groceries ---- */
 A('shops','University Co-op','University Co-op','The Drag, Guadalupe St','Campus bookstore with textbooks, supplies, school supplies and UT gear.','https://www.universitycoop.com/',{t:'bookstore books textbooks gear'});
