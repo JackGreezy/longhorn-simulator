@@ -1822,6 +1822,29 @@ def detail_south_campus_condos(records):
             records.append(path)
 
 
+def detail_robbins_and_west_21st(records):
+    # West 21st, the north porch off West 22nd, and Robbins Place.
+    sites = [
+        ("French House Co-op", (-645.6, 193.9),
+         [-657.8, 212.3, -650.1, 212.4, -645.3, 205.9]),
+        ("Twelve Oaks Condominiums", (-616.6, 182.6),
+         [-609.7, 215.9, -619.4, 215.0, -619.4, 205.0]),
+        ("1919 Robbins Place", (-931.5, 91.8),
+         [-946.5, 69.2, -936.7, 70.1, -932.54, 74.0]),
+        ("Boardwalk at Robbins, 1909", (-929.0, 170.9),
+         [-957.4, 193.1, -955.0, 174.0, -947.5, 172.8]),
+    ]
+    for name, sample, approach in sites:
+        building, = [row for row in records if row[0] == "b"
+                      and survey.building_polygon(row).covers(Point(*sample))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[14] = approach[-2:]
+        path = ["r", "f", 1.56, approach, ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_salado_frontages(records):
     addresses = {
         2607: (-548.93,-585.55), 2609: (-546.70,-600.95),
@@ -2872,6 +2895,7 @@ def main():
     connect_tower_entrances(records)
     connect_west_campus_civic_buildings(records)
     detail_south_campus_condos(records)
+    detail_robbins_and_west_21st(records)
     detail_guadalupe_2801(records)
     detail_guadalupe_2828(records)
     correct_addressed_footprints(records)

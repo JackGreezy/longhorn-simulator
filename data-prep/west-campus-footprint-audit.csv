@@ -158,7 +158,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 525929,-514.9,-570.3,770.8,2604 RIO GRANDE ST | 2608 RIO GRANDE ST,,lidar,0.897,#706868,West Campus,unreviewed,,
 697394,-731.4,100.1,753.7,2106 PEARL ST | 901 W 22ND ST | 907 W 22ND ST,901 West 22nd Street,lidar,0.871,#656062,West Campus,street-photo,901 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=14 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 624985,-590.0,-725.1,750.9,2704 SALADO ST,2704 Salado Street,austin-2023,0.998,#8c898e,West Campus,street-photo,2704 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1275 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-625411,-616.6,182.6,741.5,704 W 21ST ST,,lidar,0.903,#675952,West Campus,unreviewed,,
+625411,-616.6,182.6,741.5,704 W 21ST ST,Twelve Oaks Condominiums,lidar,0.903,#675952,West Campus,street-photo,"Twelve Oaks Condominiums, 704 West 21st",https://www.realtyprosaustin.com/ut-condo-guide/12-oaks-condominiums/ | https://www.kvue.com/article/news/local/fire-twelve-oaks-condominium-complex-austin-central-four-units-destroyed/269-2dc6e153-3c70-48b8-b282-1af724342418 | https://data.austintexas.gov/resource/3syk-w9eu.json?$where=permit_number%3D%272025-009808%20BP%27
 570208,-400.0,-956.6,729.6,2815 RIO GRANDE ST,Gazebo Condominiums,austin-2023,0.998,#554d50,West Campus,street-photo,"Gazebo Condominiums, 2815 Rio Grande",https://www.realtor.com/realestateandhomes-detail/2815-Rio-Grande-St-Apt-113_Austin_TX_78705_M87735-37140 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 612877,-909.8,-409.6,722.9,2501 LEON ST,Sigma Alpha Mu,austin-2025-ortho,0.889,#625b5b,West Campus,aerial,"Sigma Alpha Mu, 2501 Leon",https://studentlife.utexas.edu/sfl/chapter_orgpage.php?id=53 | https://services.austintexas.gov/edims/document.cfm?id=129567 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 400233,-1136.6,-214.2,720.1,2317 SHOAL CREEK BLVD,,lidar,0.965,#c1bfb9,West Campus,unreviewed,,
@@ -233,7 +233,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 699793,-545.2,-255.8,403.0,2402 RIO GRANDE ST,ΦΚΣ,lidar,0.867,#4b4848,West Campus,partial-photo,Phi Kappa Sigma,https://texas-phi-kappa-sigma.odoo.com/housing | https://services.austintexas.gov/edims/document.cfm?id=302305
 654487,-288.8,-66.7,398.1,408 W 23RD ST,Congregational Church of Austin,lidar,0.902,#b08265,West Campus,unreviewed,,
 592301,-587.2,-461.1,397.1,708 GRAHAM PL,,lidar,0.889,#595453,West Campus,unreviewed,,
-591648,-931.5,91.8,386.3,1919 ROBBINS PL,,lidar,0.906,#53504e,West Campus,unreviewed,,
+591648,-931.5,91.8,386.3,1919 ROBBINS PL,1919 Robbins Place,lidar,0.906,#53504e,West Campus,street-photo,1919 Robbins Place,https://www.realtor.com/realestateandhomes-detail/1919-Robbins-Pl_Austin_TX_78705_M88213-47601 | https://services.austintexas.gov/edims/document.cfm?id=78371 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 588541,-730.6,252.4,382.3,1906 PEARL ST,Opsis Co-op,lidar,0.891,#bdb7b8,West Campus,street-photo,"Opsis Co-op, 1906 Pearl Street",https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1131 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://collegehouses.org/rates/
 462988,-216.5,-680.5,380.7,2700 GUADALUPE ST,In-N-Out Burger,austin-2023,0.948,#c9c6c0,West Campus,storefront-photo,"In-N-Out Burger, 2700 Guadalupe",https://locations.in-n-out.com/319 | https://thedailytexan.com/2016/12/02/in-n-out-burger-opens-on-the-drag/ | https://innout-burger-23.wheree.com/ | https://www.mapquest.com/us/texas/in-n-out-burger-371396042 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 550612,-383.2,-135.9,379.4,2311 NUECES ST,,lidar,0.987,#6a686f,West Campus,street-photo,Stones Throw,https://www.apartments.com/2311-nueces-st-austin-tx/m8wfbxk/
@@ -247,7 +247,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 547790,-546.0,-532.3,354.1,706 W 26TH ST,,lidar,0.907,#555355,West Campus,partial-photo,Delta Sigma Phi,https://services.austintexas.gov/edims/document.cfm?id=164949
 592649,-622.1,250.1,353.4,707 W 21ST ST,21st Street Co-op,lidar,0.812,#847f7d,West Campus,street-photo,21st Street Co-op,https://housing.offcampus.utexas.edu/city/austin-tx/listing/21st-street-co-op-74330
 527156,-659.2,-454.3,353.2,2509 PEARL ST,,lidar,0.89,#635859,West Campus,unreviewed,,
-714843,-929.0,170.9,350.7,1909 ROBBINS PL,,lidar,0.89,#414047,West Campus,unreviewed,,
+714843,-929.0,170.9,350.7,1909 ROBBINS PL,"Boardwalk at Robbins, 1909",lidar,0.89,#414047,West Campus,aerial,"Boardwalk at Robbins, 1909",https://boardwalkatrobbins.managebuilding.com/Resident/public/home | https://services.austintexas.gov/edims/document.cfm?id=464163#page=23 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 551489,-598.2,246.1,349.2,,21st Street Co-op,lidar,0.988,#847f7d,West Campus,unreviewed,,
 466129,-774.5,124.7,347.4,908 W 21ST ST,,lidar,0.876,#bbb7b8,West Campus,unreviewed,,
 717795,-594.7,18.7,347.0,,,lidar,0.81,#89878b,West Campus,unreviewed,,
@@ -311,7 +311,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 657469,-772.9,97.7,269.2,909 W 22ND ST,909 West 22nd Street,lidar,0.865,#6b686f,West Campus,street-photo,909 West 22nd Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=17 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 715770,-764.5,-199.6,269.0,907 W 24TH ST,Cain & Abel's,austin-2025-ortho,0.998,#8f8d8f,West Campus,street-photo,"Cain & Abel's, 907 W 24th St",https://abels.com/ | https://abels.com/cdn/shop/t/3/assets/patio-day-768.jpg | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 699274,-214.8,-438.4,268.3,2538 GUADALUPE ST,,lidar,0.916,#bdbcbd,West Campus,unreviewed,,
-623651,-645.6,193.9,268.1,710 W 21ST ST,,lidar,0.857,#8c888b,West Campus,unreviewed,,
+623651,-645.6,193.9,268.1,710 W 21ST ST,French House Co-op,lidar,0.857,#8c888b,West Campus,street-photo,"French House Co-op, 710 West 21st",https://www.iccaustin.coop/about/our-communities/ | https://utaustin.guide/housing/icc-french | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 734732,-867.4,101.8,266.2,2108 SAN GABRIEL ST,Envoy Apartments West Campus,lidar,0.9,#7d6d64,West Campus,unreviewed,,
 718135,-513.4,73.5,265.9,612 W 22ND ST,Burt House,lidar,0.901,#5b5c60,West Campus,street-photo,"Burt House, 612 W 22nd",https://services.austintexas.gov/edims/document.cfm?id=302297
 663139,-726.0,-604.6,265.8,910 POPLAR ST,,lidar,0.859,#7e5a53,West Campus,unreviewed,,

@@ -812,6 +812,10 @@ const WEST_22_FRONTAGES={
 };
 
 const SP=[
+ {k:'frenchHouse',re:/^French House Co-op$/,facing:[0,1],sign:{t:'FRENCH HOUSE',c:'#e5d6b2'}},
+ {k:'twelveOaks',re:/^Twelve Oaks Condominiums$/,facing:[0,1],sign:{t:'TWELVE OAKS',c:'#332e29'},entryLabel:{t:'704',c:'#332e29'}},
+ {k:'robbins1919',re:/^1919 Robbins Place$/,facing:[0,-1],sign:{t:'1919',c:'#383d3c'}},
+ {k:'boardwalk1909',re:/^Boardwalk at Robbins, 1909$/,facing:[-1,0]},
  {k:'buenaVista',re:/^Buena Vista Condominiums$/,sign:{t:'BUENA VISTA',c:'#48423b'}},
  {k:'hardinMain',re:/^Hardin House$/,sign:{t:'HARDIN HOUSE',c:'#f0e6d2'}},
  {k:'robbinsPlace',re:/^Robbins Place Condominiums$/,sign:{t:'1910',c:'#f0e4d0'}},
@@ -5326,7 +5330,118 @@ function southCampusCondos(b,s){
  return true;
 }
 
+/* Measured roof volumes and the photographed 21st Street and Robbins façades. */
+function robbinsAndWest21(b,s){
+ const G=gOf(GA,b.cx,b.cz),E=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const [nx,nz]=s.facing,entry=b.entrance;
+ if(!entry)return false;
+ const dist=e=>segDist(...entry,[e.ax,e.az,e.ax+e.ux*e.L,e.az+e.uz*e.L])[0];
+ let front=E.filter(e=>e.L>5&&e.nx*nx+e.nz*nz>.81).sort((a,c)=>dist(a)-dist(c))[0];
+ if(!front)return false;
+ const french=s.k==='frenchHouse',oaks=s.k==='twelveOaks',group=s.k==='robbins1919';
+ const roof=b.roof,eave=roof-(french?.31:oaks?1.66:1.64),floor=b.mid,grade=Y(...entry);
+ const brick=french?'#c1aa79':oaks?'#d9cfb7':group?'#d1c6ac':'#8d8d8d';
+ const roofTint=french?'#74716c':oaks?'#655f5b':group?'#64605a':'#515157';
+ const part=(e,u,y,d,w,h,dd,col)=>midrisePart(G,e,u,y,d,w,h,dd,col);
+ const trim=french?'#b5ab8e':'#d7cbb4';
+ const shutter=french?'#4b5348':oaks?'#4c4d50':'#a79f8e';
+ for(const e of E){
+  const bottom=yMinAlong(e)-.29;
+  const lowRoof=s.k==='boardwalk1909'?eave-1.0:eave;
+  strip(G,e,bottom,lowRoof,oaks?3:2,s.k==='boardwalk1909'?'flat':'kirbyBrick',brick,0,()=>0,0);
+  if(e.L<3.0||e===front)continue;
+  const bays=Math.max(1,Math.round(e.L/3.60)),step=e.L/bays;
+  const levels=oaks?[floor+.73,floor+3.41,floor+6.23]:[floor+.74,floor+3.44];
+  for(let i=0;i<bays;i++)for(const y of levels)
+   historicSash(G,e,(i+.5)*step,y,.066,Math.min(step*.52,1.66),1.42,2,2,trim,'#4f6063');
+ }
+ if(s.k==='boardwalk1909'){
+  // The aerial shows two dark pitched wings and a lower connection between them.
+  const wings=[[[-946.8,176.8],[-945.9,164.4],[-933.8,165.2],[-934.0,177.7]],
+               [[-926.4,178.4],[-925.7,166.0],[-913.1,166.9],[-913.9,179.3]]];
+  fillUp(G,[b.poly],eave-1.01,CO('#6b686a'));
+  for(const wing of wings){
+   const long=edgesOf(wing,(x,z)=>insideP(wing,x,z)).filter(e=>e.nz>.7)[0];
+   if(!long)continue;
+   for(const e of edgesOf(wing,(x,z)=>insideP(wing,x,z)))
+    strip(G,e,eave-1.03,eave,1,'flat',brick,0,()=>0,0);
+   surveyedRoof(G,wing,long,eave,roof,'side',roofTint);
+  }
+  historicSash(G,front,front.L*.50,grade+.18,.08,1.40,2.40,1,1,trim,'#4c5353');
+  return true;
+ }
+ const width=front.L;
+ if(french){
+  fillUp(G,[b.poly],eave,CO(roofTint));
+  part(front,width*.5,eave-.06,.38,width+.73,.15,.84,'#7e7869');
+  part(front,width*.5,eave-.41,.10,width,.34,.21,'#486052');
+  for(let i=1;i<12;i++)part(front,width*i/12,eave-.44,.25,.083,.37,.08,trim);
+  const entrance=width*.48,porchW=width*.82;
+  part(front,entrance,grade+2.80,.90,porchW,.19,1.92,'#817969');
+  part(front,entrance,grade-.11,.62,porchW,.29,1.42,'#a28b68');
+  for(const f of [.21,.69])part(front,width*f,grade,1.58,.41,2.81,.45,brick);
+  part(front,entrance,grade+.27,.15,width*.27,2.32,.16,'#2f3733');
+  part(front,width*.53,grade+.30,.26,.085,2.28,.09,'#6e6e58');
+  part(front,width*.17,grade+3.01,.12,width*.32,eave-grade-3.03,.21,'#879283');
+  for(const [u,y,w] of [[width*.17,grade+3.69,1.52],[width*.47,grade+3.72,2.23],[width*.76,grade+3.68,1.13],[width*.89,grade+3.68,1.10],[width*.14,grade+.74,2.29],[width*.86,grade+.74,1.17]])
+   historicSash(G,front,u,y,.24,w,1.44,w>1.8?3:2,2,trim,'#4c5653');
+  for(let i=0;i<3;i++)part(front,entrance,grade-.13,1.60+(2-i)*.25,3.04,.21+i*.14,.29,'#a29681');
+  part(front,width*.68,grade+2.44,1.87,1.78,.37,.08,'#496449');
+  s._sign=sign(front,width*.68,grade+2.61,.251,s.sign.i,s.sign.c,1.925);
+  return true;
+ }
+ if(oaks){
+  // The street photo fixes the gables and openings. The roof outline follows
+  // the standing wings, since the 2025 aerial shows the fire repair in progress.
+  surveyedRoof(G,b.poly,front,eave,roof,'hip',roofTint);
+  for(let i=0;i<7;i++){
+   const u=width*(i+.5)/7,bay=width/7;
+   for(const y of [eave-5.30,eave-2.52]){
+    historicSash(G,front,u,y,.055,bay*.72,1.62,2,1,trim,'#3a4149');
+    if(i===1||i===5){part(front,u,y-.36,.43,bay*.93,.18,.86,trim);midriseRail(G,front,u-bay*.43,u+bay*.43,y-.15,.82,'#4b4c4e')}
+    else for(const j of [-1,1])part(front,u+j*bay*.42,y,.12,bay*.13,1.64,.085,shutter);
+   }
+   if(i===1||i===4){
+    historicRoof(G,front,u-bay*.47,u+bay*.47,.24,-2.74,eave-.12,roof-.35,0,[roofTint,roofTint,brick]);
+    const a=[front.nx,0,front.nz],tip=(x,y)=>PT(front,u+x,y,.257);
+    tf(G,tip(-.44,eave+.36),tip(.44,eave+.36),tip(0,roof-.55),a,CO('#494b50'));
+   }
+  }
+  const gate=width*.72,gateW=Math.min(width*.39,7.2);
+  part(front,gate,grade,.09,gateW,2.53,.21,'#2c3234');
+  for(let i=0;i<24;i++)part(front,gate+gateW*(i/23-.5),grade,.25,.053,2.47,.071,'#5c5c59');
+  for(const y of [.70,1.58,2.41])part(front,gate,grade+y,.28,gateW,.063,.10,'#5c5c59');
+  const u=width*.44;
+  part(front,u,grade+1.95,.17,3.6,.64,.23,brick);
+  s._sign=sign(front,u,grade+2.35,.35,s.sign.i,s.sign.c,.31);
+  sign(front,u,grade+2.02,.26,s.entryLabel.i,s.entryLabel.c,.31);
+  return true;
+ }
+
+ surveyedRoof(G,b.poly,front,eave,roof,'front',roofTint);
+ // The north porch is wider than the center inset in the city wall outline.
+ const extension=2.48;
+ front={...front,ax:front.ax-front.ux*extension,az:front.az-front.uz*extension,L:width+2*extension};
+ const center=front.L*.5,depth=2.32,soffit=eave-.11;
+ part(front,center,grade-.20,depth*.54,front.L+.11,.40,depth+.24,'#b2ab95');
+ part(front,center,soffit,.92,front.L+.35,.22,depth+.64,'#cfc2a6');
+ for(const f of [.075,.26,.42,.58,.74,.925])part(front,front.L*f,grade+.15,depth,.36,soffit-grade-.1,.43,brick);
+ for(const f of [.15,.33,.66,.85])for(const y of [grade+.76,grade+3.54]){
+  const u=front.L*f;
+  historicSash(G,front,u,y,.13,1.15,1.47,2,2,'#ddd4c1','#5b6869');
+  if(y<grade+2)for(const j of [-1,1])part(front,u+j*.74,y,.18,.29,1.48,.083,shutter);
+ }
+ midriseRail(G,front,.45,center-1.24,grade+.14,depth+.12,'#b6b8ab');
+ midriseRail(G,front,center+1.24,front.L-.45,grade+.14,depth+.12,'#b6b8ab');
+ part(front,center,grade+.13,.29,1.32,2.53,.21,'#a49b87');
+ for(const j of [-1,1])part(front,center+j*.79,grade+.18,.32,.19,2.41,.14,'#626e75');
+ for(let i=0;i<4;i++)part(front,center,grade-.30,depth+1.2-i*.31,2.47,.15+i*.10,.35,'#c4baa2');
+ s._sign=sign(front,center,grade+2.94,.29,s.sign.i,s.sign.c,.44);
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='frenchHouse'||s.k==='twelveOaks'||s.k==='robbins1919'||s.k==='boardwalk1909')return robbinsAndWest21(b,s);
  if(s.k==='buenaVista'||s.k==='hardinMain'||s.k==='robbinsPlace'||s.k==='robbins1904')return southCampusCondos(b,s);
  if(s.k==='financeCommission'||s.k==='texasHillel'||s.k==='kxan')return westCampusCivic(b,s);
  if(s.k==='skyloft')return skyloftTower(b,s);
