@@ -925,6 +925,9 @@ const NORTH_SURVEY_HOMES=[
 ];
 
 const SP=[
+ {k:'palladian',re:/^Palladian Condominiums$/},
+ {k:'west22Half905',re:/^905 West 22½ Street Apartments$/},
+ {k:'leon2220',re:/^2220 Leon Street Apartments$/},
  {k:"phiKappaPsiCourtDeck",re:/^Phi Kappa Psi Court Deck$/},
  {k:'condos2207',re:/^2207 Leon Condominiums$/,sign:{t:'2207 LEON',c:'#742d2e'}},
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
@@ -8211,7 +8214,78 @@ function phiKappaPsiCourtDeck(b){
  return true;
 }
 
+function surveyedLowRiseApartments(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const leon=s.k==='leon2220',palladian=s.k==='palladian';
+ const facing=palladian?[0,1]:leon?[1,0]:[0,-1];
+ const front=edges.filter(e=>e.nx*facing[0]+e.nz*facing[1]>.88).sort((a,b)=>b.L-a.L)[0];
+ const gallery=leon&&edges.filter(e=>e.nz>.90).sort((a,b)=>b.L-a.L)[0];
+ const roof=b.roof,eave=roof-(leon?.18:palladian?1.35:2.13);
+ const floorHeight=leon?2.63:palladian?2.72:2.70,base=eave-3*floorHeight-.24;
+ const brick=leon?'#817466':palladian?'#a05041':'#884c40';
+ const casing=leon?'#ddd7c9':palladian?'#393c3a':'#ccc2ac',glass='#535e62';
+ for(const e of edges){
+  const ground=yMinAlong(e)-.24;
+  strip(G,e,ground,eave,3,'wedgewoodBrick',brick,0,()=>0,0);
+  if(leon&&e!==gallery)strip(G,e,base+floorHeight,eave,2,'saladoLaps','#a8a19c',0,()=>0,.025);
+  midrisePart(G,e,e.L/2,eave-.16,.09,e.L+.08,.18,.27,leon?'#ddd6c9':'#a59a8b');
+  if(e.L<2.25)continue;
+  const n=Math.max(1,Math.round(e.L/(palladian?3.42:leon?4.6:3.69))),w=e.L/n;
+  for(let level=0;level<3;level++){
+   const floor=base+level*floorHeight;
+   if(e===gallery){
+    const deck=1.23;
+    if(level){
+     midrisePart(G,e,e.L/2,floor-.12,deck/2,e.L,.16,deck,'#afa398');
+     midriseRail(G,e,.07,e.L-.07,floor,deck-.06,casing);
+    }
+    for(let i=0;i<n;i++){
+     const u=(i+.5)*w;
+     midrisePart(G,e,u-w*.20,Math.max(ground,floor+.03),.078,.88,2.04,.11,'#75695d');
+     if(level<2)midrisePart(G,e,u-w*.47,floor+.01,deck-.07,.072,floorHeight-.12,.075,casing);
+    }
+    continue;
+   }
+   for(let i=0;i<n;i++){
+    const u=(i+.5)*w,y=floor+(leon?.53:.64);
+    if(y+.4<ground||y+1.60>eave-.13)continue;
+    const entry=e===front&&level===0&&i===Math.floor(n/2)&&!leon&&floor+.22>=ground;
+    const width=Math.min(w*.69,leon?1.07:2.16);
+    if(entry)midrisePart(G,e,u,floor+.12,.095,.95,2.03,.13,'#333936');
+    else historicSash(G,e,u,y,.09,width,leon?1.54:1.59,leon?1:palladian?3:4,leon?2:3,casing,glass);
+    if(palladian){
+     midrisePart(G,e,u,y+1.65,.103,width+.20,.20,.17,'#d7d1bf');
+     if(!entry)midrisePart(G,e,u,y-.07,.115,width+.18,.07,.21,'#d7d1bf');
+    }
+   }
+  }
+ }
+ if(leon){
+  fillUp(G,[b.poly],roof,CO(b.roofColor));
+  if(!gallery)return true;
+  const e=gallery,span=Math.min(4.2,e.L*.49),east=e.ux<0;
+  const start=east?.46:e.L-.46,end=start+(east?span:-span),railColor=CO(casing);
+  for(let level=0;level<2;level++){
+   const u0=level===0?start:end,u1=level===0?end:start,y0=base+level*floorHeight;
+   for(let i=0;i<13;i++){
+    const u=lerp(u0,u1,(i+.5)/13),y=y0+i*floorHeight/13;
+    midrisePart(G,e,u,y+.05,1.83,span/13+.035,.13,.91,'#867b70');
+    for(const d of [1.39,2.27])midrisePart(G,e,u,y+.2,d,.034,.86,.043,casing);
+   }
+   midrisePart(G,e,u1,y0+floorHeight-.11,1.72,.84,.16,1.28,'#afa398');
+   for(const d of [1.39,2.27]){
+    const top0=y0+1.03,top1=top0+floorHeight;
+    qf(G,PT(e,u0,top0-.05,d),PT(e,u1,top1-.05,d),PT(e,u1,top1,d),PT(e,u0,top0,d),[e.nx,0,e.nz],railColor);
+    qf(G,PT(e,u0,top0,d),PT(e,u1,top1,d),PT(e,u1,top1,d+.045),PT(e,u0,top0,d+.045),UP,railColor);
+   }
+  }
+ }else if(front)surveyedRoof(G,b.poly,front,eave,roof,'hip',b.roofColor);
+ else fillUp(G,[b.poly],roof,CO(b.roofColor));
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='palladian'||s.k==='west22Half905'||s.k==='leon2220')return surveyedLowRiseApartments(b,s);
  if(s.k==="phiKappaPsiCourtDeck")return phiKappaPsiCourtDeck(b);
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
