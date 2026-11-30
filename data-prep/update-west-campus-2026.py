@@ -1930,6 +1930,24 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_west_campus_offices(records):
+    sites = [
+        ("Park Terrace", (-1188.6, -367.2), "#605c59",
+         [-1181.7, -391.1, -1175.9, -390.1, -1166.6, -388.5]),
+        ("IC2 Institute", (-704.6, -965.6), "#767479",
+         [-739.8, -974.3, -737.1, -963.2, -732.0, -955.0, -724.2, -955.8]),
+    ]
+    for name, center, roof, points in sites:
+        building, = [r for r in records if r[0] == "b"
+                     and survey.building_polygon(r).covers(Point(center))]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[13], building[14] = roof, points[-2:]
+        approach = ["r", "f", 1.65, points, ""]
+        if approach not in records:
+            records.append(approach)
+
+
 def detail_south_campus_condos(records):
     # Court openings are drawn from the January 2025 orthophoto.
     sites = [
@@ -3327,6 +3345,7 @@ def main():
     connect_tower_entrances(records)
     correct_historic_nueces_frontages(records)
     connect_west_campus_civic_buildings(records)
+    detail_west_campus_offices(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)
