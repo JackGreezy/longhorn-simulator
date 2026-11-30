@@ -110,7 +110,6 @@ const SPEC=[
  [/^Cambridge Tower$/,{bal:['#cfc9bb',26,'ring'],crown:['#bdb7a8'],mech:'#7a7f82'}],
  [/^University Co-op$/,{crown:['#bf5700'],marq:'#bf5700',sign:['UNIVERSITY CO-OP','#bf5700','#ffffff',17,'c']}],
  [/^The Quarters at Hardin House$/,{bal:['#d7d2c6',8,'stack'],crown:['#cfc7b6'],marq:'#5a3d2a',sign:['HARDIN HOUSE','#5a3d2a','#f2e8d4',12,'m']}],
- [/^Goodall Wooten House$/,{crown:['#f4f0e6'],portico:['#f7f4ec',6.4,4]}],
  [/^Chabad House$/,{morgan:true}],
  [/^Scottish Rite Dormitory$/,{cren:1,portico:['#e8dfc9',7,4]}],
  [/^University Christian Church$/,{church:{hw:2.2,h:9,col:'#d8cdb6',sp:15,roof:'#8d9498'},rose:2.2}],

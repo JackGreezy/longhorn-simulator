@@ -1930,6 +1930,28 @@ def connect_west_campus_civic_buildings(records):
             records.append(approach)
 
 
+def detail_hotel_ella(records):
+    for name, center in (
+        ("Hotel Ella Guest Wing", (-606.0, 302.0)),
+        ("Hotel Ella Ballroom", (-571.0, 319.0)),
+    ):
+        building, = [r for r in records if r[0] == "b"
+                     and survey.building_polygon(r).covers(Point(center))]
+        building[1] = name
+
+    house, = [r for r in records if r[:2] == ["b", "Goodall Wooten House"]]
+    house.extend([None] * (15-len(house)))
+    house[14] = [-590.4, 351.6]
+    sidewalk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                 and r[3][:2] == [-593.1, 359.8] and r[3][-2:] == [-564.4, 369.2]]
+    junction = [-590.4, 360.68]
+    if junction != sidewalk[3][2:4]:
+        sidewalk[3][2:2] = junction
+    path = ["r", "f", 1.65, junction + house[14], ""]
+    if path not in records:
+        records.append(path)
+
+
 def detail_leon_and_west_26th(records):
     for name, center in (
         ("Stoneleigh Condominiums", (-904.2, -321.4)),
@@ -3384,6 +3406,7 @@ def main():
     connect_west_campus_civic_buildings(records)
     detail_west_campus_offices(records)
     detail_leon_and_west_26th(records)
+    detail_hotel_ella(records)
     detail_south_campus_condos(records)
     detail_robbins_and_west_21st(records)
     detail_ubc_and_park_place(records)

@@ -982,7 +982,9 @@ const SP=[
  {k:'crest',re:/^Crest at Pearl$/,pod:0,tst:'pearl',tsel:'corner',sign:{t:'CREST AT PEARL',c:'#5a4a3a',on:'top'}},
  {k:'coop21',re:/^21st Street Co-op$/,pod:0,tst:'coopStone',retail:0,sign:{t:'21ST STREET CO-OP',c:'#5a3d2a',on:'top'}},
  {k:'guild',re:/^New Guild Cooperative$/,pod:0,tst:'cooperative',tsel:'zero',retail:0,sign:{t:'NEW GUILD CO-OP',c:'#5a3d2a',on:'top'}},
- {k:'goodall',re:/^Goodall Wooten House$/,pod:0,tst:'brick',tint:'#d4a286',retail:0},
+ {k:'hotelEllaHouse',re:/^Goodall Wooten House$/},
+ {k:'hotelEllaWing',re:/^Hotel Ella Guest Wing$/},
+ {k:'hotelEllaBallroom',re:/^Hotel Ella Ballroom$/,sign:{t:'HOTEL ELLA',c:'#efebdf'}},
  {k:'2215',re:/^Twenty Two 15$/,pod:0,tst:'rio2215',tsel:'corner',sign:{t:'TWENTY TWO 15',c:'#3a4a56',on:'top'}},
  {k:'nueceshouse',re:/^Nueces House$/,pod:2,set:0,pst:'nuecesMasonry',tst:'nuecesUpper',retail:0,garage:0,
   psel:(j,n,e)=>e.nx>.6&&e.mx<-432?1:0,
@@ -6714,7 +6716,130 @@ function rebuildWest22Housing(b,s){
  return true;
 }
 
+function hotelEllaHouse(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const south=edges.find(e=>e.nz>.96&&e.L>23);
+ const east=edges.find(e=>e.nx>.96&&e.L>14);
+ if(!south||!east)return false;
+ const base=b.mid-.17,second=base+3.44,cornice=second+3.26;
+ const limestone='#ece5d0',brick='#c8af93',frame='#eee7d5',glass='#526467';
+ const veranda=[{edge:south,recess:3.38,bays:7},{edge:east,recess:2.92,bays:4}];
+ for(const e of edges){
+  const porch=veranda.find(v=>v.edge===e);
+  strip(G,e,yMinAlong(e)-.32,base,1,'casaWhiteBrick','#cdc5b2',null,null,0);
+  strip(G,e,base,cornice,2,'brick',brick,null,null,porch?-porch.recess:0);
+  if(porch)continue;
+  midrisePart(G,e,e.L/2,cornice-.22,0,e.L,.32,.38,limestone);
+  if(e.L>=3.6)for(let i=0,n=Math.round(e.L/3.6);i<n;i++){
+   for(const y of [base+.57,second+.59])
+    historicSash(G,e,(i+.5)*e.L/n,y,.028,1.2,1.9,2,2,frame,glass);
+  }
+ }
+ fillUp(G,[b.poly],cornice,CO('#817971'));
+ const roof=[[-599.7,333.0],[-581.0,334.25],[-581.6,343.6],[-600.2,342.4]];
+ surveyedRoof(G,roof,south,cornice,b.roof-.06,'hip','#898078');
+ for(const {edge:e,recess,bays} of veranda){
+  const deck=(y,h,tone)=>midrisePart(G,e,e.L/2,y,-recess/2,e.L,h,recess+.22,tone);
+  deck(base-.18,.20,limestone);deck(second-.21,.27,limestone);deck(cornice-.28,.37,limestone);
+  midrisePart(G,e,e.L/2,cornice-.09,.10,e.L+.35,.16,.50,frame);
+  const bay=(e.L-1.48)/bays;
+  for(let i=0;i<=bays;i++){
+   const u=.74+i*bay,[x,,z]=PT(e,u,0,-.40);
+   const tall=e===south?cornice-base-.38:second-base-.25;
+   midrisePart(G,e,u,base,-.40,.71,.68,.66,limestone);
+   cyl(G,x,base+.68,z,.216,.173,tall-.68,CO(limestone),12);
+   midrisePart(G,e,u,base+tall,-.40,.59,.23,.55,frame);
+   if(e===east){
+    cyl(G,x,second+.18,z,.176,.149,cornice-second-.44,CO(limestone),10);
+    midrisePart(G,e,u,cornice-.37,-.40,.46,.16,.44,frame);
+   }
+   if(i===bays)continue;
+   const middle=u+bay/2;
+   for(const y of [base+.27,second+.32])
+    historicSash(G,e,middle,y,-recess+.045,Math.min(1.65,bay*.63),2.14,2,2,frame,glass);
+   for(const y of [base,second]){
+    if(e===south&&i===3&&y===base)continue;
+    midrisePart(G,e,middle,y+.83,-.32,bay-.55,.13,.17,frame);
+    for(let d=u+.40;d<u+bay-.30;d+=.29){
+     const [px,,pz]=PT(e,d,0,-.32);
+     cyl(G,px,y+.14,pz,.047,.065,.34,CO(limestone),6);
+     cyl(G,px,y+.48,pz,.065,.035,.35,CO(limestone),6);
+    }
+   }
+   midrisePart(G,e,middle,cornice+.07,-.12,.72,.42,.44,limestone);
+  }
+ }
+ const stair=south.L/2,[x,,z]=PT(south,stair,0,3.2),grade=Y(x,z);
+ for(let i=0;i<7;i++){
+  const stepY=lerp(grade,base,i/7),nextY=lerp(grade,base,(i+1)/7);
+  midrisePart(G,south,stair,stepY,3.12-i*.45,3.4,Math.max(.1,nextY-stepY),.48,limestone);
+ }
+ return true;
+}
+
+function hotelEllaAddition(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const ballroom=s.k==='hotelEllaBallroom',top=b.roof;
+ const wall=ballroom?'#9b948d':'#a49a93',trim='#d5d0c2',glass='#637579',copper='#936d60';
+ const courtFace=e=>ballroom?e.nx<-.75:
+  (e.nx>.75&&e.mx<-595&&e.mz>302)||(e.nz>.75&&e.mz>299&&e.mz<303);
+ for(const e of edges){
+  const grade=yMinAlong(e),base=Math.min(grade-.32,top-6.85);
+  const courtyard=courtFace(e);
+  strip(G,e,base,top,3,'brick',wall,null,null,0);
+  midrisePart(G,e,e.L/2,top-.20,0,e.L+.09,.22,.24,trim);
+  if(e.L<5.1)continue;
+  const count=Math.round(e.L/(ballroom?4.7:4.6)),spacing=e.L/count;
+  for(let i=0;i<count;i++){
+   const u=(i+.5)*spacing;
+   if(ballroom&&e.nx>.75){
+    midrisePart(G,e,u,base+.33,.027,spacing-.54,2.44,.08,'#494847');
+    continue;
+   }
+   if(ballroom&&!courtyard)continue;
+   const w=Math.min(spacing*.76,ballroom?3.4:2.8);
+   historicSash(G,e,u,top-6.05,.035,w,2.2,3,1,trim,glass);
+   historicSash(G,e,u,top-2.92,.035,w*.79,1.86,2,1,trim,glass);
+   if(courtyard&&!ballroom){
+    midrisePart(G,e,u,top-3.00,.19,w*.83,.12,.46,trim);
+    midriseRail(G,e,u-w*.4,u+w*.4,top-3.02,.42,trim);
+    for(let band=0;band<4;band++)
+     midrisePart(G,e,u,top-1.14+band*.12,.41-band*.10,w*.85,.126,.16,copper);
+   }
+  }
+ }
+ fillUp(G,[b.poly],top-.09,CO(ballroom?'#cececa':'#8b8279'));
+ for(const [dx,dz] of [[-2,-3],[3,2]]){
+  const x=b.cx+dx,z=b.cz+dz;
+  if(insideP(b.poly,x,z))box(G,x,top-.06,z,1.35,.72,1.07,CO('#a9a6a0'),.07);
+ }
+ if(ballroom){
+  const side=edges.find(e=>e.nz>.75&&e.L>15);
+  if(side)s._sign=sign(side,side.L*.63,top-2.0,.62,s.sign.i,s.sign.c,.09);
+ }else{
+  // The pool and terrace are separate from the surrounding building collision.
+  const patch=(x,z,w,d,color,above)=>{
+   const ring=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]]
+    .map(([u,v])=>[x+u-v*.067,z+v+u*.067]);
+   const points=ring.map(([px,pz])=>[px,Y(px,pz)+above,pz]);
+   qf(G,...points,UP,CO(color));
+  };
+  patch(-589.7,314.0,12.0,18.5,'#bab0a5',.22);
+  patch(-588.35,312.75,3.64,11.20,'#e9dfcb',.31);
+  patch(-588.35,312.75,2.92,10.62,'#58a4a8',.33);
+  for(const z of [308.2,311.4,314.6,317.8]){
+   const x=-594.2,gy=Y(x,z);
+   box(G,x,gy+.30,z,3.15,.11,1.65,CO('#414e3c'),.067);
+   box(G,x+.65,gy+.48,z,1.72,.16,.69,CO('#e0d9ca'),.067);
+   box(G,x-.54,gy+.65,z,.43,.37,.69,CO('#e0d9ca'),.067);
+  }
+ }
+ return true;
+}
+
 function build(b,s){
+ if(s.k==='hotelEllaHouse')return hotelEllaHouse(b);
+ if(s.k==='hotelEllaWing'||s.k==='hotelEllaBallroom')return hotelEllaAddition(b,s);
  if(s.k==='West Ridge Condominiums')return westRidgeCondos(b,s);
  if(s.k==='Stoneleigh Condominiums')return stoneleighCondos(b,s);
  if(s.k==='Park Terrace')return parkTerrace(b,s);
