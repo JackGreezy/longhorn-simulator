@@ -1,3 +1,4 @@
+await loading?.phase(49,'Connecting walking routes…');
 function segDist(x,z,a){const dx=a[2]-a[0],dz=a[3]-a[1],L=dx*dx+dz*dz||1e-9,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/L,0,1),ex=x-a[0]-dx*t,ez=z-a[1]-dz*t;return[Math.hypot(ex,ez),ex,ez]}
 function collide(o,r=.5){
   for(let n=0;n<3;n++){const i=Math.floor(o.x/CS),j=Math.floor(o.z/CS);let hit=false;
@@ -29,7 +30,15 @@ function dijkstra(src,stop){ // binary heap
 const targets={},PLACES=[];
 {const gc=new Map();for(const n of good){const k=Math.floor(n.x/60)+'|'+Math.floor(n.z/60);(gc.get(k)||gc.set(k,[]).get(k)).push(n)}
 for(const b of blds){const key=b.code||b.name;if(!key||targets[key]||/^(Cooling|Chilling|UTM|LS1|CPB)/.test(b.name))continue;let best=null,m=45;const i=Math.floor(b.cx/60),j=Math.floor(b.cz/60);
- for(let u=-3;u<=3;u++)for(let w=-3;w<=3;w++)for(const n of gc.get((i+u)+'|'+(j+w))||[]){const d=polyDist(b,n.x,n.z);if(d<m){m=d;best=n}}
+ let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+ for(const [x,z] of b.poly){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
+ const left=Math.max(i-3,Math.floor((x0-m)/60)),right=Math.min(i+3,Math.floor((x1+m)/60));
+ const top=Math.max(j-3,Math.floor((z0-m)/60)),bottom=Math.min(j+3,Math.floor((z1+m)/60));
+ for(let u=left;u<=right;u++)for(let w=top;w<=bottom;w++)for(const n of gc.get(u+'|'+w)||[]){
+   if(n.x<x0-m||n.x>x1+m||n.z<z0-m||n.z>z1+m)continue;
+   const d=polyDist(b,n.x,n.z);
+   if(d<m){m=d;best=n}
+ }
  if(best){targets[key]={b,n:best,key};PLACES.push({key,label:b.code?b.code+', '+b.name:b.name,code:!!b.code})}}
 PLACES.sort((a,b)=>(b.code-a.code)||a.label.localeCompare(b.label))}
 /* ---------- renderer ---------- */

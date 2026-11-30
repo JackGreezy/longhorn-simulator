@@ -1,4 +1,21 @@
 /* ---------- garages, lots, I-35, Moody, AT&T, street furniture ---------- */
+await loading?.phase(76,'Setting up campus streets and buildings…');
+// Keep the original clearance tests, but only check trees in neighboring cells.
+const treeCell=16,streetTrees=new Map();
+for(const t of inTrees){
+  const k=Math.floor(t[0]/treeCell)+'|'+Math.floor(t[1]/treeCell);
+  if(!streetTrees.has(k))streetTrees.set(k,[]);
+  streetTrees.get(k).push(t);
+}
+function treeWithin(x,z,dx,dz){
+  const right=Math.floor((x+dx)/treeCell),bottom=Math.floor((z+dz)/treeCell);
+  for(let col=Math.floor((x-dx)/treeCell);col<=right;col++){
+    for(let row=Math.floor((z-dz)/treeCell);row<=bottom;row++){
+      if(streetTrees.get(col+'|'+row)?.some(t=>Math.abs(t[0]-x)<dx&&Math.abs(t[1]-z)<dz))return true;
+    }
+  }
+  return false;
+}
 const carG=mergeS([[new T.BoxGeometry(1.8,.6,4.4),M(0,.6,0),'#ffffff'],[new T.BoxGeometry(1.6,.55,2.3),M(0,1.14,.15),'#ffffff'],[new T.BoxGeometry(1.64,.38,2.1),M(0,1.14,.15),'#26303a'],[new T.BoxGeometry(1.36,.4,2.34),M(0,1.13,.15),'#26303a'],...[[-.82,1.35],[.82,1.35],[-.82,-1.35],[.82,-1.35]].map(([x,z])=>[new T.CylinderGeometry(.33,.33,.22,9),M(x,.33,z,1,1,1,0,0,Math.PI/2),'#1b1c1e']),[new T.BoxGeometry(.34,.14,.06),M(-.62,.68,-2.2),'#fff6d8'],[new T.BoxGeometry(.34,.14,.06),M(.62,.68,-2.2),'#fff6d8'],[new T.BoxGeometry(.34,.14,.06),M(-.62,.72,2.2),'#c2221c'],[new T.BoxGeometry(.34,.14,.06),M(.62,.72,2.2),'#c2221c']]);
 const CARC=['#f2f2f0','#e6e6e4','#1f2023','#8d9296','#b9bdc0','#54585c','#7a1f22','#23436b','#31473a','#c9c3b4','#bf5700'].map(C);
 const PARK=[];const parkCar=(x,y,z,r,dark)=>PARK.push([x,y,z,r]);
@@ -23,9 +40,10 @@ for(const b of GARS){const G=new Geo(),cc=C('#cfc8bb').lerp(C(b.col),.35),lt=C('
 {const A=new Geo(),Ln=new Geo(),ag=C('#6f7276');for(const[name,side,f]of OLOTS){const p=pts(f);let ux=1,uz=0,m=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;p.forEach((a,i)=>{const c=p[(i+1)%p.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L>m){m=L;ux=(c[0]-a[0])/L;uz=(c[1]-a[1])/L}x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);z0=Math.min(z0,a[1]);z1=Math.max(z1,a[1])});
  const g=2.6;if(!side)for(let x=Math.floor(x0/g)*g;x<x1;x+=g)for(let z=Math.floor(z0/g)*g;z<z1;z+=g){if(!insideP(p,x+g/2,z+g/2)||!free(x+g/2,z+g/2))continue;const y=(a,b)=>Y(a,b)+.07,a=[x,y(x,z),z],b=[x+g,y(x+g,z),z],c=[x+g,y(x+g,z+g),z+g],d=[x,y(x,z+g),z+g];A.tri(a,c,b,UP,ag,[x/3,z/3],[(x+g)/3,(z+g)/3],[(x+g)/3,z/3]);A.tri(a,d,c,UP,ag,[x/3,z/3],[x/3,(z+g)/3],[(x+g)/3,(z+g)/3])}
  const vx=-uz,vz=ux,loc=p.map(q=>[q[0]*ux+q[1]*uz,q[0]*vx+q[1]*vz]),u0=Math.min(...loc.map(q=>q[0])),u1=Math.max(...loc.map(q=>q[0])),v0=Math.min(...loc.map(q=>q[1])),v1=Math.max(...loc.map(q=>q[1])),W=v1-v0,rows=[];if(W<9)rows.push(v0+W/2);else for(let v=v0+2.7;v<v1-2;v+=17.2){rows.push(v);if(v+12<v1-1.8)rows.push(v+12)}
- const at=(u,v)=>[ux*u+vx*v,uz*u+vz*v];for(const v of rows)for(let u=u0+1.4;u<u1-1.2;u+=2.75){const q=at(u,v);if(![[1.2,2.3],[-1.2,2.3],[1.2,-2.3],[-1.2,-2.3]].every(([a,b])=>{const e=at(u+a,v+b);return insideP(p,e[0],e[1])&&free(e[0],e[1])}))continue;const a=at(u-1.375,v-2.4),c=at(u-1.375,v+2.4);ribbon(Ln,[a,c],.12,C('#efede6'),.13);if(inTrees.some(t=>Math.abs(t[0]-q[0])<2&&Math.abs(t[1]-q[1])<2.4))continue;if((Math.abs(q[0]*13.7+q[1]*7.9)|0)%100<(side?72:56))PARK.push([q[0],Y(q[0],q[1])+.08,q[1],-Math.atan2(uz,ux)+((u*3|0)%2?Math.PI:0)])}}
+ const at=(u,v)=>[ux*u+vx*v,uz*u+vz*v];for(const v of rows)for(let u=u0+1.4;u<u1-1.2;u+=2.75){const q=at(u,v);if(![[1.2,2.3],[-1.2,2.3],[1.2,-2.3],[-1.2,-2.3]].every(([a,b])=>{const e=at(u+a,v+b);return insideP(p,e[0],e[1])&&free(e[0],e[1])}))continue;const a=at(u-1.375,v-2.4),c=at(u-1.375,v+2.4);ribbon(Ln,[a,c],.12,C('#efede6'),.13);if(treeWithin(q[0],q[1],2,2.4))continue;if((Math.abs(q[0]*13.7+q[1]*7.9)|0)%100<(side?72:56))PARK.push([q[0],Y(q[0],q[1])+.08,q[1],-Math.atan2(uz,ux)+((u*3|0)%2?Math.PI:0)])}}
  addG(A,gmat(noiseTex('#ffffff',.2),6),false);addG(Ln,gmat(null,9),false)}
 flush(touch?PARK.filter((q,i)=>i%3===0):PARK);
+if(loading?.frameDue())await loading.phase(79,'Finishing roads and parking…');
 /* ---- I-35: real lanes, decks and ramps ---- */
 const HWY=[];
 {const D=new Geo(),G=new Geo(),S2=new Geo(),L2=new Geo(),cn=C('#c9c6bd'),yel=C('#e6b93a'),wh=C('#f4f2ec'),inB=p=>p[0]>X0+6&&p[0]<X1-6&&p[1]>Z0+6&&p[1]<Z1-6;
@@ -78,5 +96,6 @@ const hipRoof=(G,poly,y,over,inD,h,col,eave)=>{const o=inset(poly,-over)||poly,i
 /* trash cans, bike racks, news boxes and parked scooters along main sidewalks */
 {const P=[],G=new Geo();for(const w of ways)if(w.cls==='r'&&w.w>=8&&w.name&&w.p[0][0]>-700&&w.p[0][0]<700&&w.name!=='Purple Heart Trail'&&!/Interstate/.test(w.name)){let acc=12;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1,nx=-(c[1]-a[1])/L,nz=(c[0]-a[0])/L;for(let t=acc;t<L;t+=47){const s=(i+(t|0))%2?1:-1,x=lerp(a[0],c[0],t/L)+nx*(w.w/2+2)*s,z=lerp(a[1],c[1],t/L)+nz*(w.w/2+2)*s;if(!free(x,z)||onRoadAt(x,z,.5))continue;const y=Y(x,z),k=(x+z|0)&3,rot=Math.atan2(nz,nx);if(k===0){cyl(G,x,y,z,.32,.36,.95,C('#3d4348'),9);cyl(G,x,y+.95,z,.38,.1,.16,C('#2c3034'),9)}else if(k===1)for(let q=0;q<3;q++){box(G,x+nz*q*.9,y,z-nx*q*.9,.06,.8,.06,C('#33373a'),rot);box(G,x+nz*q*.9+nx*.6,y,z-nx*q*.9+nz*.6,.06,.8,.06,C('#33373a'),rot);box(G,x+nz*q*.9+nx*.3,y+.78,z-nx*q*.9+nz*.3,.66,.06,.06,C('#33373a'),rot)}else if(k===2)box(G,x,y,z,.5,1.05,.5,C(['#bf5700','#23436b','#8d9296'][(x|0)%3&3]||'#bf5700'),rot)}acc=12}}const m=addG(G,mats.r);if(m)m.frustumCulled=false}
 
+if(loading?.frameDue())await loading.phase(82,'Adding street lights…');
 /* ---- street lights along the roads ---- */
-const SLIGHTS=[];{const G=new Geo(),pl=C('#7d8285');for(const w of ways){if(w.cls!=='r'||w.w<8||w.w>=14||w.name==='Purple Heart Trail'||!w.name)continue;let acc=16,k=0;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1,nx=-(c[1]-a[1])/L,nz=(c[0]-a[0])/L;let t=acc;for(;t<L;t+=44){let s=k++%2?1:-1;const med=q=>[5,8,11].some(e=>onRoadAt(lerp(a[0],c[0],t/L)+nx*q*(w.w/2+e),lerp(a[1],c[1],t/L)+nz*q*(w.w/2+e),0));if(med(s)){s=-s;if(med(s))continue}/* never in a median */const x=lerp(a[0],c[0],t/L)+nx*(w.w/2+1)*s,z=lerp(a[1],c[1],t/L)+nz*(w.w/2+1)*s;if(!free(x,z)||onHwy(x,z)||onRoadAt(x,z,.45)||SLIGHTS.some(q=>Math.abs(q[0]-x)<16&&Math.abs(q[2]-z)<16)||inTrees.some(q=>Math.abs(q[0]-x)<1.2&&Math.abs(q[1]-z)<1.2))continue;const y=Y(x,z),rot=Math.atan2(nz,nx),hx=x-nx*s*2,hz=z-nz*s*2;cyl(G,x,y-.3,z,.13,.08,7.6,pl,6);box(G,x-nx*s,y+7.1,z-nz*s,2.2,.09,.09,pl,rot);box(G,hx,y+7,hz,.8,.14,.34,C('#d9dbd8'),rot);SLIGHTS.push([hx,y+6.95,hz,y])}acc=t-L}}for(const m of HWY.masts||[])SLIGHTS.push([m[0],m[1]+12.6,m[2],m[1]]);addG(G,mats.r)}
+const SLIGHTS=[];{const G=new Geo(),pl=C('#7d8285');for(const w of ways){if(w.cls!=='r'||w.w<8||w.w>=14||w.name==='Purple Heart Trail'||!w.name)continue;let acc=16,k=0;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1,nx=-(c[1]-a[1])/L,nz=(c[0]-a[0])/L;let t=acc;for(;t<L;t+=44){let s=k++%2?1:-1;const med=q=>[5,8,11].some(e=>onRoadAt(lerp(a[0],c[0],t/L)+nx*q*(w.w/2+e),lerp(a[1],c[1],t/L)+nz*q*(w.w/2+e),0));if(med(s)){s=-s;if(med(s))continue}/* never in a median */const x=lerp(a[0],c[0],t/L)+nx*(w.w/2+1)*s,z=lerp(a[1],c[1],t/L)+nz*(w.w/2+1)*s;if(!free(x,z)||onHwy(x,z)||onRoadAt(x,z,.45)||SLIGHTS.some(q=>Math.abs(q[0]-x)<16&&Math.abs(q[2]-z)<16)||treeWithin(x,z,1.2,1.2))continue;const y=Y(x,z),rot=Math.atan2(nz,nx),hx=x-nx*s*2,hz=z-nz*s*2;cyl(G,x,y-.3,z,.13,.08,7.6,pl,6);box(G,x-nx*s,y+7.1,z-nz*s,2.2,.09,.09,pl,rot);box(G,hx,y+7,hz,.8,.14,.34,C('#d9dbd8'),rot);SLIGHTS.push([hx,y+6.95,hz,y])}acc=t-L}}for(const m of HWY.masts||[])SLIGHTS.push([m[0],m[1]+12.6,m[2],m[1]]);addG(G,mats.r)}

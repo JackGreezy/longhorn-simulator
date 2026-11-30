@@ -18,6 +18,10 @@ button,input{font:inherit;color:inherit}
 .loading-card progress::-webkit-progress-bar{background:#c4d6e5}
 .loading-card progress::-webkit-progress-value{background:#a44510}
 .loading-card progress::-moz-progress-bar{background:#a44510}
+.loading-track{position:relative;overflow:hidden}
+.loading-track:has(progress:not([hidden]))::after{content:"";position:absolute;inset:0 auto 0 0;width:28%;background:linear-gradient(90deg,transparent,#fff5,transparent);pointer-events:none;animation:loading-sweep 1.8s linear infinite}
+@keyframes loading-sweep{from{transform:translateX(-100%)}to{transform:translateX(360%)}}
+@media(prefers-reduced-motion:reduce){.loading-track::after{animation:none}}
 .loading-card p{margin:12px 0;font:600 15px/1.4 system-ui,sans-serif}
 #stage[inert]{visibility:hidden}
 #stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -151,7 +155,7 @@ body.rm *{transition:none!important;animation:none!important}
 <div id="loading-screen">
   <div class="loading-card">
     <strong>Longhorn Simulator</strong>
-    <progress id="loading-progress" value="8" max="100" aria-label="Loading campus"></progress>
+    <div class="loading-track"><progress id="loading-progress" value="4" max="100" aria-label="Loading campus"></progress></div>
     <p id="loading-status" role="status">Loading the campus…</p>
     <button type="button" class="btn" id="loading-retry" hidden>Retry</button>
     <noscript><style>#loading-progress,#loading-status{display:none}</style><p>Enable JavaScript to load the campus.</p></noscript>

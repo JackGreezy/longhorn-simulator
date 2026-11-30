@@ -1,5 +1,5 @@
 /* ---------- data ---------- */
-let data,groundT,toneT,maskPx=null;
+let data,groundT,toneT,maskPx=null,maskWidth=0,maskHeight=0;
 const terrainPreview=document.querySelector('link[data-terrain-preview]')?.getAttribute('href');
 const loadCampusTexture=url=>new Promise((resolve,reject)=>new T.TextureLoader().load(url,texture=>{
   texture.colorSpace=T.NoColorSpace;
@@ -12,18 +12,23 @@ async function loadCampusData(){
   if(!response.ok)throw new Error('Campus map request failed: '+response.status);
   return response.json();
 }
-loading?.step(22,'Downloading map and terrain…');
+let downloadProgress=8;
+loading?.step(downloadProgress,'Downloading campus files…');
+const countDownload=(points,promise)=>promise.then(result=>{
+  downloadProgress+=points;
+  loading?.step(downloadProgress,'Downloading campus files…');
+  return result;
+});
 try{
   [data,groundT,toneT]=await Promise.all([
-    loadCampusData(),
-    loadCampusTexture(window.GROUND||terrainPreview||'mask.webp'),
-    loadCampusTexture(window.TONE||'tone.jpg'),
+    countDownload(20,loadCampusData()),
+    countDownload(12,loadCampusTexture(window.GROUND||terrainPreview||'mask.webp')),
+    countDownload(2,loadCampusTexture(window.TONE||'tone.jpg')),
   ]);
-  loading?.step(58,'Building the 3D campus…');
-  if(loading)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+  await loading?.phase(43,'Reading the campus map…');
   const mask=document.createElement('canvas');
-  mask.width=X1-X0;
-  mask.height=Z1-Z0;
+  mask.width=maskWidth=Math.min(groundT.image.width,X1-X0);
+  mask.height=maskHeight=Math.min(groundT.image.height,Z1-Z0);
   const context=mask.getContext('2d',{willReadFrequently:true});
   context.drawImage(groundT.image,0,0,mask.width,mask.height);
   maskPx=context.getImageData(0,0,mask.width,mask.height).data;
@@ -38,7 +43,7 @@ const areaOf=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a
 const shape=l=>{const o=l.map(pts);o.forEach((p,i)=>{if((areaOf(p)>0)!==(i===0))p.reverse()});return o};
 const blds=[],trees=[],ways=[],ground=[],lines=[],creeks=[],statues=[],stops=[],xnodes=[],sigs=[],pois=[],podia=[];let bowl=null,HS=4,HX=0,HZ=0,HT=null;
 for(const r of data){const k=r[0];
-  if(k==='h'){HS=r[1];HX=r[2];HZ=r[3];const im=new Image();im.src='data:image/png;base64,'+r[4];await im.decode();const c=document.createElement('canvas');c.width=HX;c.height=HZ;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const q=g.getImageData(0,0,HX,HZ).data;HT=new Float32Array(HX*HZ);for(let i=0;i<HT.length;i++)HT[i]=(q[i*4]*256+q[i*4+1])/50}
+  if(k==='h'){HS=r[1];HX=r[2];HZ=r[3];const im=new Image();im.src=(r[5]==='webp'?'data:image/webp;base64,':'data:image/png;base64,')+r[4];await im.decode();const c=document.createElement('canvas');c.width=HX;c.height=HZ;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const q=g.getImageData(0,0,HX,HZ).data;HT=new Float32Array(HX*HZ);for(let i=0;i<HT.length;i++)HT[i]=(q[i*4]*256+q[i*4+1])/50}
   else if(k==='b'){const s=shape(r[7]);blds.push({name:r[1],code:r[2],base:r[3],mid:r[4],roof:r[5],kind:r[6],poly:s[0],holes:s.slice(1),tiers:r[8].map(t=>({y0:t[0],y1:t[1],s:t[2].map(shape)})),tiles:r[9].map(t=>({e:t[0],rise:t[1],ov:shape(t[2]),inn:t[3].map(shape)})),col:r[10],src:r[11],peri:r[12]})}
   else if(k==='t')trees.push([r[1],r[2],r[3],0,r[4],r[5]]);
   else if(k==='k'){const b64=q=>{const s=atob(q),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};bowl={x:r[1],z:r[2],nx:r[3],nz:r[4],s:r[5],h:new Uint16Array(b64(r[6]).buffer),c:b64(r[7])}}
@@ -55,8 +60,12 @@ for(const b of blds){let x=0,z=0;for(const p of b.poly){x+=p[0];z+=p[1]}b.cx=x/b
 const LF=ground.find(g=>g.name==='Littlefield Fountain'),TP=ground.find(g=>g.name==='Turtle Pond');
 /* ground height, same triangle split as the terrain mesh */
 function Y(x,z){const u=clamp((x-X0)/HS,0,HX-1.001),v=clamp((z-Z0)/HS,0,HZ-1.001),i=u|0,j=v|0,f=u-i,g=v-j,a=HT[j*HX+i],b=HT[j*HX+i+1],c=HT[(j+1)*HX+i],d=HT[(j+1)*HX+i+1];return f+g<=1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}
-/* 1 m lawn lookup */
-const lawnAt=(x,z)=>{const i=x-X0|0,j=z-Z0|0;return i<0||j<0||i>=X1-X0||j>=Z1-Z0?0:maskPx[(j*(X1-X0)+i)*4]};
+/* Sample the terrain mask in campus coordinates, regardless of preview resolution. */
+const lawnAt=(x,z)=>{
+  if(x<X0||x>=X1||z<Z0||z>=Z1)return 0;
+  const i=Math.floor((x-X0)*maskWidth/(X1-X0)),j=Math.floor((z-Z0)*maskHeight/(Z1-Z0));
+  return maskPx[(j*maskWidth+i)*4];
+};
 /* bridges: straight decks between their two ends, walkable when you are up at deck height */
 const decks=[];for(const w of ways)if(w.br&&w.p.length>1){let L=0;const at=[0];for(let i=1;i<w.p.length;i++){L+=Math.hypot(w.p[i][0]-w.p[i-1][0],w.p[i][1]-w.p[i-1][1]);at.push(L)}let a=Y(...w.p[0]),b=Y(...w.p.at(-1));if(L<4||w.w>=20)continue;if(Math.abs(w.p[0][0]-354)<3&&Math.abs(w.p[0][1]+401)<3){w.w=6;w.big=true;b=31.35;a=Math.max(a,30.6)}let mid=1e9;for(let i=0;i+1<w.p.length;i++){const p=w.p[i],q=w.p[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(2,Math.ceil(l/1.5));for(let k=0;k<=n;k++)mid=Math.min(mid,Y(lerp(p[0],q[0],k/n),lerp(p[1],q[1],k/n)))}/* abutments: use the higher ground just past each end so a deck never starts in the bank */{const ext=(p,q)=>{const l=Math.hypot(p[0]-q[0],p[1]-q[1])||1,X=p[0]+(p[0]-q[0])/l*2.5,Z=p[1]+(p[1]-q[1])/l*2.5;return Y(X,Z)};if(!w.big){a=Math.max(a,ext(w.p[0],w.p[1]));b=Math.max(b,ext(w.p.at(-1),w.p.at(-2)))}}if(!w.big&&Math.min(a,b)-mid<.7){w.br=false;continue}w.deck=w.p.map((p,i)=>lerp(a,b,at[i]/L));decks.push(w)}
 const deckAt=(x,z,y)=>{let best=-99;for(const w of decks)for(let i=0;i+1<w.p.length;i++){const a=w.p[i],b=w.p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1,t=((x-a[0])*dx+(z-a[1])*dz)/L;if(t<-.02||t>1.02)continue;const d=Math.abs((x-a[0])*dz-(z-a[1])*dx)/Math.sqrt(L);if(d>w.w/2+.5)continue;const h=lerp(w.deck[i],w.deck[i+1],t);if(h<=y+1.2&&h>best)best=h}return best};

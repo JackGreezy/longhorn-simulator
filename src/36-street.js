@@ -3,10 +3,61 @@
  if(G.p.length){const m=new T.Mesh(G.build(),mats.r);m.castShadow=m.receiveShadow=true;scene.add(m)}}
 
 /* ---------- roads near a point ---------- */
-const roadNear=(x,z,max=40,main=false)=>{let b=null,m=max;for(const w of ways)if(w.cls==='r'&&(!main||(w.name&&w.w>=8)))for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1];if(Math.min(a[0],c[0])-m>x||Math.max(a[0],c[0])+m<x||Math.min(a[1],c[1])-m>z||Math.max(a[1],c[1])+m<z)continue;const[d,ex,ez]=segDist(x,z,[a[0],a[1],c[0],c[1]]);if(d<m){m=d;const L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;b={w,d,ex,ez,tx:(c[0]-a[0])/L,tz:(c[1]-a[1])/L}}}return b};
+const streetCell=64,roadSegments=new Map(),crossingSegments=new Map();
+let streetSegmentOrder=0;
+for(const w of ways){
+  if(w.cls!=='r'&&w.cls!=='x')continue;
+  const grid=w.cls==='r'?roadSegments:crossingSegments;
+  for(let i=0;i+1<w.p.length;i++){
+    const [ax,az]=w.p[i],[bx,bz]=w.p[i+1];
+    const left=Math.min(ax,bx),right=Math.max(ax,bx),top=Math.min(az,bz),bottom=Math.max(az,bz);
+    const segment={w,points:[ax,az,bx,bz],left,right,top,bottom,order:streetSegmentOrder++};
+    for(let col=Math.floor(left/streetCell);col<=Math.floor(right/streetCell);col++){
+      for(let row=Math.floor(top/streetCell);row<=Math.floor(bottom/streetCell);row++){
+        const key=col+'|'+row;
+        if(!grid.has(key))grid.set(key,[]);
+        grid.get(key).push(segment);
+      }
+    }
+  }
+}
+function* streetSegmentsNear(grid,x,z,radius){
+  const seen=new Set();
+  const right=Math.floor((x+radius)/streetCell),bottom=Math.floor((z+radius)/streetCell);
+  for(let col=Math.floor((x-radius)/streetCell);col<=right;col++){
+    for(let row=Math.floor((z-radius)/streetCell);row<=bottom;row++){
+      for(const s of grid.get(col+'|'+row)||[]){
+        if(seen.has(s)||x+radius<s.left||x-radius>s.right||z+radius<s.top||z-radius>s.bottom)continue;
+        seen.add(s);
+        yield s;
+      }
+    }
+  }
+}
+function roadNear(x,z,max=40,main=false){
+  let best=null,distance=max,order=Infinity;
+  for(const s of streetSegmentsNear(roadSegments,x,z,max)){
+    const {w,points}=s;
+    if(main&&(!w.name||w.w<8))continue;
+    const [d,ex,ez]=segDist(x,z,points);
+    if(!(d<distance||(best&&d===distance&&s.order<order)))continue;
+    const dx=points[2]-points[0],dz=points[3]-points[1],length=Math.hypot(dx,dz)||1;
+    best={w,d,ex,ez,tx:dx/length,tz:dz/length};
+    distance=d;
+    order=s.order;
+  }
+  return best;
+}
+function hasMappedCrossing(x,z){
+  for(const s of streetSegmentsNear(crossingSegments,x,z,4)){
+    if(segDist(x,z,s.points)[0]<4)return true;
+  }
+  return false;
+}
+
 
 /* ---------- crosswalks at every mapped crossing that has no drawn crossing path ---------- */
-{const X=ways.filter(w=>w.cls==='x'),G=new Geo(),done=[];for(const q of xnodes){const x=q[1],z=q[2];if(done.some(p=>Math.hypot(p[0]-x,p[1]-z)<7))continue;if(X.some(w=>w.p.some((a,i)=>i+1<w.p.length&&segDist(x,z,[a[0],a[1],w.p[i+1][0],w.p[i+1][1]])[0]<4)))continue;const r=roadNear(x,z,9);if(!r||r.w.w<6)continue;done.push([x,z]);const px=-r.tz,pz=r.tx,cx=x-r.ex,cz=z-r.ez,h=r.w.w/2;ribbon(G,[[cx-px*h,cz-pz*h],[cx+px*h,cz+pz*h]],3.2,WH,.16,1.3)}
+{const G=new Geo(),done=[];for(const q of xnodes){const x=q[1],z=q[2];if(done.some(p=>Math.hypot(p[0]-x,p[1]-z)<7))continue;if(hasMappedCrossing(x,z))continue;const r=roadNear(x,z,9);if(!r||r.w.w<6)continue;done.push([x,z]);const px=-r.tz,pz=r.tx,cx=x-r.ex,cz=z-r.ez,h=r.w.w/2;ribbon(G,[[cx-px*h,cz-pz*h],[cx+px*h,cz+pz*h]],3.2,WH,.16,1.3)}
  if(G.p.length){const m=new T.Mesh(G.build(),gmat(rep(canvas(64,64,(g,w,h)=>{g.fillStyle='#83868a';g.fillRect(0,0,w,h);g.fillStyle='#f3f1ea';g.fillRect(0,0,w,h*.5)})),9));m.receiveShadow=true;scene.add(m)}}
 
 /* ---------- bus stops and signals ---------- */

@@ -1,6 +1,7 @@
 let TUN=[];
 const signTex0=(txt,bg,fg)=>canvas(512,96,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='800 58px "Public Sans",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';const k=Math.min(1,(w-30)/g.measureText(txt).width);g.save();g.translate(w/2,h/2+3);g.scale(k,1);g.fillText(txt,0,0);g.restore()});
 /* smooth merge: keeps each primitive's own normals */
+await loading?.phase(67,'Adding trees and landmarks…');
 function mergeS(parts){const G=new Geo();for(const[g,m,col]of parts){const q=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m);const c=C(col),k=q.attributes.position.count;G.p.push(...q.attributes.position.array);G.n.push(...q.attributes.normal.array);for(let i=0;i<k;i++){G.u.push(0,0);G.c.push(c.r,c.g,c.b)}}return G.build()}
 const SPH=new T.SphereGeometry(1,14,10),CAP=(r,l)=>new T.CapsuleGeometry(r,l,4,10),CYL=(a,b,h,n=10)=>new T.CylinderGeometry(a,b,h,n);
 const V=(x,y,z)=>new T.Vector3(x,y,z);

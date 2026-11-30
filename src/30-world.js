@@ -1,7 +1,18 @@
+await loading?.phase(54,'Building campus and terrain…');
 /* geometry builder, split into cells for culling */
 class Geo{constructor(){this.p=[];this.n=[];this.u=[];this.c=[]}
-  tri(a,b,c,n,col,ua=[0,0],ub=[0,0],uc=[0,0]){this.p.push(...a,...b,...c);this.n.push(...n,...n,...n);this.u.push(...ua,...ub,...uc);for(let i=0;i<3;i++)this.c.push(col.r,col.g,col.b)}
-  quad(a,b,c,d,n,col,u0=0,u1=0,v0=0,v1=0){this.tri(a,b,c,n,col,[u0,v0],[u0,v1],[u1,v1]);this.tri(a,c,d,n,col,[u0,v0],[u1,v1],[u1,v0])}
+  tri(a,b,c,[nx,ny,nz],{r,g,b:blue},ua=[0,0],ub=[0,0],uc=[0,0]){
+    this.p.push(...a,...b,...c);
+    this.n.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+    this.u.push(ua[0],ua[1],ub[0],ub[1],uc[0],uc[1]);
+    this.c.push(r,g,blue,r,g,blue,r,g,blue);
+  }
+  quad(a,b,c,d,[nx,ny,nz],{r,g,b:blue},u0=0,u1=0,v0=0,v1=0){
+    this.p.push(...a,...b,...c,...a,...c,...d);
+    this.n.push(nx,ny,nz,nx,ny,nz,nx,ny,nz,nx,ny,nz,nx,ny,nz,nx,ny,nz);
+    this.u.push(u0,v0,u0,v1,u1,v1,u0,v0,u1,v1,u1,v0);
+    this.c.push(r,g,blue,r,g,blue,r,g,blue,r,g,blue,r,g,blue,r,g,blue);
+  }
   build(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));return g}}
 const cells=new Map(),cell=(m,x,z)=>{const k=m+'|'+Math.floor(x/240)+'|'+Math.floor(z/240);return cells.get(k)||cells.set(k,new Geo()).get(k)};
 const UP=[0,1,0],WH=C('#ffffff');
@@ -158,7 +169,10 @@ const BELB=blds.find(b=>b.code==='BEL');if(BELB){BELB.tiers=[];BELB.tiles=[];BEL
 for(const b of blds)if(b.name==='The Standard'){b.roof=b.mid+14;b.top=b.roof;const o=inset(b.poly,6);b.tiers=o?[{y0:b.roof,y1:b.mid+56,s:[[o]]}]:[];if(!o)b.roof=b.mid+56;b.top=b.mid+56}
 let Q0=null;
 const RAMPS=[[616,127],[587,152],[765,141],[790,170]];
-for(const b of blds){if(Z1>1400&&/^(Texas State Capitol|Capitol Exten)/.test(b.name))continue;if(b.code==='DKR'||b.code==='GRE'||(!b.code&&RAMPS.some(p=>Math.hypot(p[0]-b.cx,p[1]-b.cz)<10)&&areaOf(b.poly)<500))continue;
+for(let i=0;i<blds.length;i++){
+  if(i%96===0&&loading?.frameDue())await loading.phase(54+7*i/blds.length,'Building campus and terrain…');
+  const b=blds[i];
+  if(Z1>1400&&/^(Texas State Capitol|Capitol Exten)/.test(b.name))continue;if(b.code==='DKR'||b.code==='GRE'||(!b.code&&RAMPS.some(p=>Math.hypot(p[0]-b.cx,p[1]-b.cz)<10)&&areaOf(b.poly)<500))continue;
   const st=styleOf(b),Q=S[st];b.st=st;
   let tint=WH;if(['stucco','apt','tan','redbrick','hirise'].includes(st)&&!b.code)tint=C('#ffffff').lerp(C(b.col),.28).multiplyScalar(1.08);
   const whole=b.tiles.length===1&&Math.abs(areaOf(b.tiles[0].ov[0]))>areaOf(b.poly)*.92&&!b.tiers.length,top=whole?b.tiles[0].e:b.roof;
