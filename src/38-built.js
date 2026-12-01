@@ -33,8 +33,16 @@ for(const b of GARS){if(b.name==='1230 West MLK Parking Garage'||b.name==='San A
  ribbon(G,p,sanJacAccess.w,asphalt,0,4,0,deck.map(y=>y+.06));
  const nearEdge=edge(-3.72),farEdge=edge(3.72);
  for(const side of [nearEdge,farEdge]){
-  ribbon(G,side,.28,curb,0,3,0,deck.map(y=>y+.16));
-  for(let i=0;i<side.length-1;i++)addSeg(side[i],side[i+1]);
+  // The walls begin at the curb, not in the travel lane.
+  const wall=[],tops=[];
+  for(let i=0;i<side.length-1;i++)for(let k=0;k<(i===side.length-2?7:6);k++){
+   const t=k/6,x=lerp(side[i][0],side[i+1][0],t),z=lerp(side[i][1],side[i+1][1],t);
+   if(!wall.length&&(i===0||onRoadAt(x,z,.6)))continue;
+   wall.push([x,z]);tops.push(lerp(deck[i],deck[i+1],t)+.16);
+  }
+  if(wall.length<2)continue;
+  ribbon(G,wall,.28,curb,0,3,0,tops);
+  for(let i=0;i<wall.length-1;i++)addSeg(wall[i],wall[i+1]);
  }
  ribbon(G,p.slice(1),.13,C('#d5b151'),0,4,0,deck.slice(1).map(y=>y+.085));
  const roof=deck.at(-1)+3.08,canopyX=582.5,canopyZ=-164.1;
@@ -43,9 +51,9 @@ for(const b of GARS){if(b.name==='1230 West MLK Parking Garage'||b.name==='San A
   const ground=Y(x,z);
   box(G,x,ground,z,.33,roof-ground,.33,concrete,.08);
  }
- const sign=new T.Mesh(new T.PlaneGeometry(3.15,.64),new T.MeshLambertMaterial({map:signTex('SAN JACINTO GARAGE','#244674')}));
- sign.position.set(577.33,roof+.33,canopyZ);
- sign.rotation.y=-Math.PI/2;
+ const sign=new T.Mesh(new T.PlaneGeometry(4.6,.5),new T.MeshLambertMaterial({map:signTex('SAN JACINTO GARAGE','#244674')}));
+ sign.position.set(canopyX-5.22*Math.cos(.08),roof+.3,canopyZ-5.22*Math.sin(.08));
+ sign.rotation.y=-Math.PI/2-.08;
  scene.add(sign);
  addG(G,mats.r);
 }
@@ -139,8 +147,10 @@ function addDrapedPaving(G,outline,color,lift,holes=[]){
  const water=new T.Mesh(new T.PlaneGeometry(w-2*rim,d-2*rim),waterM('#359ebe'));
  water.rotation.set(-Math.PI/2,0,-angle);
  water.position.set(x,y+.058,z);
+ // The deck's depth offset otherwise draws over the pool when seen from a distance.
+ Object.assign(water.material,{polygonOffset:true,polygonOffsetFactor:-18,polygonOffsetUnits:-54});
  scene.add(water);
- addG(G,mats.r);
+ addG(G,gmat(null,16));
 }
 /* surface lots: asphalt, stall lines, parked cars */
 {const A=new Geo(),Ln=new Geo(),ag=C('#6f7276');for(const[name,side,f]of OLOTS){const p=pts(f);let ux=1,uz=0,m=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;p.forEach((a,i)=>{const c=p[(i+1)%p.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L>m){m=L;ux=(c[0]-a[0])/L;uz=(c[1]-a[1])/L}x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);z0=Math.min(z0,a[1]);z1=Math.max(z1,a[1])});

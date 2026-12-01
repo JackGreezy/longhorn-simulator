@@ -273,7 +273,11 @@ const SP=[
   roofRuns:[[[-889.46,-392.9],[-887.60,-417.85],[-873.0,-416.68],[-874.89,-391.96]]]},
  {at:[-530.2,-849.4],match:'Zeta Beta Tau',name:'ZETA BETA TAU',floors:2,wallTop:5.7,smallResidence:true,
   up:{kind:'zetaBetaTau'},eaves:'#b6aa92',shingles:'#565955',roofTone:'#62605b',
-  roofRuns:[[[-538.16,-830.96],[-534.67,-873.05],[-518.8,-871.8],[-522.27,-829.7]]]},
+  // Ridges follow the January 2025 City aerial: the long house, the West 28th wing and the courtyard stub.
+  roofRuns:[[[-540.7,-839.7],[-538.3,-873.05],[-518.9,-871.7],[-521.3,-838.5]],
+   [[-537.9,-830.8],[-538.6,-841],[-523.2,-840],[-522.4,-829.8]],
+   [[-526,-830.1],[-497.1,-828.1],[-496.1,-841.8],[-525,-843.8]],
+   [[-526,-866.3],[-514.5,-865.4],[-515.2,-855.6],[-526.8,-856.5]]]},
  {at:[-588.33,-896],match:'Camino Flats',name:'CAMINO FLATS',
   floors:3,wallTop:10.6,smallResidence:true,up:{kind:'camino'},roofTone:'#b9b2a8',parapet:.38,crown:'#9b775e'},
  {at:[-505.56,-787],match:'The Block on 28th',name:'THE BLOCK ON 28TH',
