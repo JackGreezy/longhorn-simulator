@@ -760,6 +760,17 @@ const westCampusPaving = [
   { material: 'concrete',
     outline: [[-692.15,263.83],[-689.09,264.06],[-689.40,270.66],[-692.55,270.42]],
   },
+  // Customer apron visible outside the 915 West 24th storefront row.
+  { material: 'asphalt',
+    outline: [[-802.49,-220.87],[-777.22,-218.72],[-774.66,-216.78],[-775.46,-207.42],
+              [-780.15,-207.42],[-800.17,-209.07],[-803.59,-208.89]],
+    stalls: [[[-799.41,-219.24],[-799.84,-214.70]],[[-796.78,-219.01],[-797.14,-214.45]],
+             [[-794.09,-218.73],[-794.51,-214.21]],[[-791.41,-218.51],[-791.82,-213.98]]],
+  },
+  // Center walk off MLK Boulevard at the 1900 Pearl residence.
+  { material: 'concrete',
+    outline: [[-731.68,306.68],[-730.04,306.80],[-730.04,316.81],[-731.70,316.26]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

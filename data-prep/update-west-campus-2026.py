@@ -3,6 +3,7 @@ import argparse
 import base64
 from importlib import import_module
 from io import BytesIO
+from math import dist
 import json
 from pathlib import Path
 from statistics import median
@@ -3475,6 +3476,7 @@ def correct_addressed_footprints(records):
 
 # Audit ID: (former building, status, interior point, measured model area).
 REMOVED_FOOTPRINTS = {
+    465626: ("Former duplex at 2609 San Pedro", "demolished", (-612.2, -613.7), 127.52),
     503673: ("Former apartments at 1900 San Gabriel", "demolished", (-886.2, 246.1), 1207.12),
     485079: ("Former apartments at 1904 San Gabriel", "demolished", (-883.3, 219.9), 294.95),
     551764: ("Former residence at 506 West 22nd, now Icon", "redeveloped", (-373.4,92), 163.79),
@@ -3570,6 +3572,53 @@ def correct_historic_nueces_frontages(records):
         spur = ["r", "f", 1.45, list(node + entry), ""]
         if spur not in records:
             records.append(spur)
+
+
+def detail_surveyed_west_campus_houses_and_shops(records):
+    # Each approach meets a surveyed street frontage and an existing public walk.
+    sites = [
+        ("1113 West 22nd Street", (-1112.6, 66.6), "#bdbdb0", "#74746d", (-1115.6, 58.58),
+         (-1103.8, 56.4), (-1129.3, 53.8), (-1115.65, 55.19), 38.0),
+        ("1208 West 22½ Street", (-1198.2, -86.9), "#e7e4d9", "#685f56", (-1205.0, -77.23),
+         (-1182, -68.6), (-1223.1, -71.8), (-1205.53, -70.43), None),
+        ("1900 Pearl Street", (-722.8, 288.9), "#9e7059", "#616059", (-730.85, 308.45),
+         (-752.6, 309.6), (-712.1, 322.8), (-730.85, 316.69), None),
+        ("2210 Nueces Street", (-449.2, -8.8), "#cab082", "#9c8f79", (-437.18, -13.68),
+         (-435.2, 12.9), (-431.75, -36.62), (-433.34, -13.68), None),
+        ("2512 Pearl Street", (-704.4, -490.5), "#cfc6ae", "#8a8981", (-702.72, -488.95),
+         (-693.43, -504.2), (-696.7, -468.6), (-694.83, -488.95), None),
+        ("2301 Rio Grande Street Building A", (-488.4, -89.1), "#c5b681", "#6a675c", (-497.1, -73.33),
+         (-510.7, -70.2), (-473.1, -67.3), (-497.49, -69.18), None),
+        ("2301 Rio Grande Street Building B", (-472.3, -76.5), "#d3ba7e", "#696664", (-478.05, -70.68),
+         (-510.7, -70.2), (-473.1, -67.3), (-478.28, -67.70), None),
+        ("915 West 24th Street Shops", (-777.4, -206.8), "#e4e2d6", "#83817d", (-788.85, -208.33),
+         (-804.2, -221.7), (-763.4, -218.3), (-789.88, -220.51), None),
+    ]
+    for name, start, wall, roof, entry, _, _, node, corrected_top in sites:
+        row, = [r for r in records if r[0] == "b"
+                and (r[1] == name or (not r[1] and tuple(r[7][0][:2]) == start))]
+        row[1] = name
+        row.extend([None] * (15-len(row)))
+        row[10], row[13], row[14] = wall, roof, list(entry)
+        if corrected_top is not None:
+            row[5] = corrected_top
+        path = ["r", "f", 1.20, list(node + entry), ""]
+        if path not in records:
+            records.append(path)
+
+    segments = {}
+    for _, _, _, _, _, start, end, node, _ in sites:
+        segments.setdefault((start, end), []).append(node)
+    for (start, end), nodes in segments.items():
+        walk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                 and {start, end} <= set(zip(r[3][::2], r[3][1::2]))]
+        vertices = list(zip(walk[3][::2], walk[3][1::2]))
+        if all(node in vertices for node in nodes):
+            continue
+        first, last = vertices.index(start), vertices.index(end)
+        before = vertices[first+1:last]
+        ordered = sorted(set([*before, *nodes]), key=lambda p: dist(start, p))
+        walk[3][2*first+2:2*last] = [c for point in ordered for c in point]
 
 
 def detail_san_gabriel_pearl_and_villas(records):
@@ -3824,6 +3873,7 @@ def main():
     detail_the_chimneys(records)
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
+    detail_surveyed_west_campus_houses_and_shops(records)
     detail_san_gabriel_pearl_and_villas(records)
     detail_pizza_press_and_north_housing(records)
     detail_longview_and_mark_twain(records)
