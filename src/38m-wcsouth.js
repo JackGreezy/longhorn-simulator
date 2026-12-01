@@ -936,6 +936,12 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'sanGabriel2846',re:/^2846 San Gabriel Street$/},
+ {k:'sanGabriel2846Garage',re:/^2846 San Gabriel Street Garage Apartment$/,house:{facing:[-1,0],trim:'#c7c5b9',door:'#626967',stories:2,roof:'side',rise:1.29,finish:'flat',garage:true,garageWidth:3.15,porch:{kind:'step',depth:.39,width:3.4}}},
+ {k:'salado2834Rear',re:/^2834 Salado Street Rear Duplex$/,house:{facing:[1,0],trim:'#cbc4b1',door:'#676459',stories:2,roof:'side',rise:1.07,finish:'saladoLaps',entries:2,porch:{kind:'hood',depth:.65,width:2.64}}},
+ {k:'salado2830Garage',re:/^2830 Salado Street Garage Apartment$/,house:{facing:[-1,0],trim:'#d5d0bf',door:'#53534c',stories:2,roof:'side',rise:1.47,finish:'saladoLaps',garage:true,garageWidth:4.72,balcony:true,porch:{kind:'open',depth:1.05,width:2.04}}},
+ {k:'sanGabriel2832Rear',re:/^2832 San Gabriel Street Rear Building$/,house:{facing:[-1,0],trim:'#bfb7a9',door:'#67665b',stories:1,roof:'hip',rise:1.78,finish:'saladoLaps',porch:{kind:'step',depth:.45,width:1.32}}},
+ {k:'sanPedro2818Side',re:/^2818 San Pedro Street Side Building$/,house:{facing:[1,0],trim:'#c3b9a7',door:'#69685c',stories:2,roof:'hip',rise:1.37,finish:'saladoLaps',porch:{kind:'step',depth:.52,width:1.42}}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -3173,6 +3179,55 @@ function robbinsGarageRow(b){
  return true;
 }
 
+function sanGabriel2846(b){
+ const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+ const front=edges.find(e=>e.nx>.93&&e.L>7);
+ const court=edges.find(e=>e.nz<-.93&&e.L>8);
+ const porch=edges.find(e=>e.nx>.93&&e.L>4&&e!==front);
+ if(!front||!court||!porch)return false;
+ const floor=Y(...b.entrance)+.26,eave=b.roof-1.32;
+ const wood='#9a7049',frame='#383e3d',glass='#546b73';
+ for(const e of edges){
+  strip(G,e,yMinAlong(e)-.20,floor,1,'flat','#b5afa1',0,undefined,0);
+  strip(G,e,floor,eave,2,'flat',b.col,0,undefined,0);
+  midrisePart(G,e,e.L/2,eave-.13,.12,e.L+.15,.18,.47,wood);
+  if(e!==front&&e!==court&&e!==porch&&e.L>4)
+   historicSash(G,e,e.L*.52,floor+1.60,.058,Math.min(2.8,e.L*.66),.62,3,1,frame,glass);
+ }
+ surveyedRoof(G,ring,front,eave,b.roof,'hip',b.roofColor,b.col);
+ for(const u of [.27,.73])historicSash(G,front,front.L*u,eave-1.90,.071,front.L*.42,1.46,3,1,frame,glass);
+ historicSash(G,court,court.L*.26,eave-1.90,.071,court.L*.41,1.46,3,1,frame,glass);
+ historicSash(G,court,court.L*.73,floor+1.44,.071,1.46,.46,2,1,wood,glass);
+ midrisePart(G,court,court.L*.48,floor,.102,1.13,2.12,.20,'#deb833');
+ midrisePart(G,court,court.L*.48,floor+.06,.214,.86,2.00,.054,'#2156a2');
+ historicSash(G,porch,porch.L*.51,floor+.17,.083,porch.L*.86,Math.min(4.10,eave-floor-.47),4,2,wood,'#3b4139');
+ for(const y of [.39,.54,.69,.84,.99])
+  midrisePart(G,porch,porch.L*.53,floor+y,.17,porch.L*.85,.063,.076,wood);
+
+ // The lap pool and its coping sit in the north recess of the footprint.
+ const mx=-745.76,mz=-1229.35,length=5.0,width=1.55,angle=.075;
+ const [c,s]=[Math.cos(angle),Math.sin(angle)],poolY=Y(mx,mz)+.16;
+ const at=(u,v)=>[mx+u*c-v*s,mz+u*s+v*c];
+ const basin=[at(-length/2,-width/2),at(length/2,-width/2),at(length/2,width/2),at(-length/2,width/2)];
+ fillUp(G,[basin],poolY,CO('#4b99aa'));
+ for(const side of [-1,1]){
+  const [x,z]=at(0,side*width/2);
+  box(G,x,poolY-.08,z,length+.24,.16,.19,CO('#b0a08d'),angle);
+  const [a,d]=at(side*length/2,0);
+  box(G,a,poolY-.08,d,.19,.16,width,CO('#b0a08d'),angle);
+ }
+ const [entryX,entryZ]=b.entrance;
+ for(let i=1;i<=5;i++){
+  const x=entryX+i*1.12;
+  box(G,x,Y(x,entryZ)+.145,entryZ,.88,.063,1.16,CO('#b5aa98'));
+ }
+ for(const z of [entryZ-2.83,entryZ+2.83]){
+  const x=-732.78,ground=Y(x,z);
+  for(let i=0;i<8;i++)box(G,x,ground+.17+i*.125,z,.093,.087,3.98,CO(frame));
+ }
+ return true;
+}
+
 function surveyedHouseFront(b,s){
  const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
  const model=s.house,[nx,nz]=model.facing;
@@ -3223,7 +3278,7 @@ function surveyedHouseFront(b,s){
  const height=2.04,w=Math.min(front.L*.94,porch.width);
  const left=Math.max(.05,entry-w*.5),right=Math.min(front.L-.05,entry+w*.5),mid=(left+right)*.5,span=right-left;
  if(model.garage){
-  const width=Math.min(front.L*.74,2.75),u=front.L*.5;
+  const width=Math.min(front.L*.74,model.garageWidth??2.75),u=front.L*.5;
   part(u,floor,.08,width,2.14,.14,'#847c6c');
   for(let i=1;i<=6;i++)part(u,floor+i*.29,.16,width-.08,.035,.020,'#a59b85');
  }else{
@@ -3253,6 +3308,14 @@ function surveyedHouseFront(b,s){
    for(const [a,c] of [[left+.14,entry-.54],[entry+.54,right-.14]])
     if(c-a>.25)midriseRail(G,front,a,c,floor,depth-.03,porch.rail);
   }
+ }
+ if(model.balcony){
+  const balconyY=floor+(eave-floor)/stories,span=front.L*.70,u=front.L/2;
+  part(u,balconyY-.17,.61,span,.18,1.35,trim);
+  part(u,eave-.18,.61,span+.20,.18,1.39,trim);
+  for(const side of [-1,1])
+   part(u+side*(span/2-.06),balconyY,1.18,.12,eave-balconyY,.13,trim);
+  midriseRail(G,front,u-span/2,u+span/2,balconyY,1.18,trim);
  }
  if(porch.kind==='hood')part(entry,floor+2.16,depth*.51,span+.14,.17,depth,trim);
  if(model.sideGable){
@@ -10799,6 +10862,7 @@ function build(b,s){
  if(s.k==='mark')return markAustin(b,s);
  if(s.k==='block25East'||s.k==='block25West')return blockOn25th(b,s);
  if(s.k==='loneStarLofts')return loneStarLofts(b,s);
+ if(s.k==='sanGabriel2846')return sanGabriel2846(b);
  if(s.house)return surveyedHouseFront(b,s);
  if(s.k==='robbinsGarageRow')return robbinsGarageRow(b);
  if(s.k==='shops915West24')return shopsWest24th915(b);

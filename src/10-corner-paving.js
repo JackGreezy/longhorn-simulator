@@ -775,6 +775,17 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-1012.01,88.1],[-1005.65,88.51],[-1007.79,111.51],[-1013.14,111.04]],
   },
+  // Front gravel garden and stepping stones at 2846 San Gabriel.
+  { material: 'gravel',
+    outline: [[-738.16,-1226.00],[-730.98,-1226.46],[-731.55,-1218.00],[-738.75,-1218.17]],
+  },
+  // Detached garage aprons traced from the West 29th area aerial.
+  { material: 'driveway',
+    outline: [[-774.55,-1230.50],[-767.27,-1230.08],[-767.75,-1224.18],[-775.02,-1224.79]],
+  },
+  { material: 'driveway',
+    outline: [[-588.76,-1078.85],[-584.99,-1079.32],[-585.50,-1071.54],[-589.30,-1072.01]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

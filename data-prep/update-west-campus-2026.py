@@ -3574,6 +3574,39 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_upper_west_campus_rear_housing(records):
+    sites = [
+        ("2846 San Gabriel Street", (-738.4, -1226.1), "#e0ddd1", "#b2b6b4",
+         (-737.83, -1221.61), "f", 1.6, (-731.6, -1209.8), (-728.5, -1249.9), (-730.68, -1221.61), ()),
+        ("2846 San Gabriel Street Garage Apartment", (-759.5, -1223.2), "#e0ded2", "#a5aaa7",
+         (-768.05, -1227.20), "r", 4.5, (-770.9, -1276.3), (-788.7, -1057.5), (-774.89, -1227.20), ()),
+        ("2834 Salado Street Rear Duplex", (-570.4, -1108), "#c6bda8", "#747780",
+         (-568.30, -1102.12), "r", 4.5, (-591.3, -1050.7), (-580.6, -1172), (-586.54, -1104.62),
+         ((-584.55, -1110.38), (-568.22, -1109.87))),
+        ("2830 Salado Street Garage Apartment", (-577.8, -1069.1), "#b9b7aa", "#4b5059",
+         (-586.15, -1074.87), "r", 4.5, (-591.3, -1050.7), (-580.6, -1172), (-589.17, -1074.87), ()),
+        ("2832 San Gabriel Street Rear Building", (-770.1, -1123.7), "#b7b0a0", "#57554d",
+         (-779.08, -1119.70), "r", 4.5, (-770.9, -1276.3), (-788.7, -1057.5), (-783.64, -1119.70), ()),
+        ("2818 San Pedro Street Side Building", (-609.1, -997.7), "#b1aa99", "#55544f",
+         (-608.94, -993.27), "f", 1.7, (-604.7, -984.2), (-600.2, -1039.2), (-603.96, -993.27), ()),
+    ]
+    for name, anchor, wall, roof, entry, kind, width, start, end, node, bends in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13], building[14] = wall, roof, list(entry)
+        walkway, = [row for row in records if row[:3] == ["r", kind, width]
+                    and {start, end} <= set(zip(row[3][::2], row[3][1::2]))]
+        vertices = list(zip(walkway[3][::2], walkway[3][1::2]))
+        if node not in vertices:
+            first, last = sorted((vertices.index(start), vertices.index(end)))
+            points = sorted([*vertices[first+1:last], node], key=lambda point: dist(vertices[first], point))
+            walkway[3][2*first+2:2*last] = [v for point in points for v in point]
+        spur = ["r", "f", 1.20, [v for point in (node, *bends, entry) for v in point], ""]
+        if spur not in records:
+            records.append(spur)
+
+
 def detail_west22_robbins_compound(records):
     # The corner house was previously assigned the address of the brick triplex behind it.
     sites = [
@@ -3952,6 +3985,7 @@ def main():
     detail_the_chimneys(records)
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
+    detail_upper_west_campus_rear_housing(records)
     detail_west22_robbins_compound(records)
     detail_parcel_matched_west_campus_houses(records)
     detail_surveyed_west_campus_houses_and_shops(records)
