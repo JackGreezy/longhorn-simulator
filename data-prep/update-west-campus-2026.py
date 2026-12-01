@@ -4016,6 +4016,34 @@ def detail_west_campus_small_roofs(records):
 
 
 
+def detail_west_campus_midblock_outbuildings(records):
+    sites = [
+        ("1115 West 22½ Street Rear Building", (-1101.7, -14.9), "#b6ad9c", "#706b63", (-1106.5, -7.51)),
+        ("Eden Co-op Rear Building", (-578.2, 251.2), "#b4aea1", "#64615c", (-577.66, 254.2)),
+        ("1114 West 22nd Street Rear Building", (-1110.8, 5.8), "#b8b1a1", "#66615e", (-1106.35, -1.49)),
+        ("1204 West 22nd Street Rear Building", (-1171.1, 1.1), "#beb9ad", "#a6a6a1", (-1170.16, -2.35)),
+        ("2113 San Antonio Street Rear Building", (-320, 156.2), "#bcad95", "#a57b68", (-318.1, 165.24)),
+        ("903 Shoal Cliff Court Rear Building", (-674.5, -595.8), "#b7a893", "#a39679", (-667.01, -592.25)),
+        ("In-N-Out Burger Service Outbuilding", (-230.9, -703.8), "#c2bbb0", "#e3e1d7", None),
+        ("1114 West 22½ Street Rear Building", (-1081.8, -100), "#a6a192", "#777973", (-1085.65, -94.01)),
+        ("2201 Leon Street Rear Building", (-968.3, 9.6), "#aaa598", "#706963", (-962.41, 13.25)),
+        ("2608 Rio Grande Street Rear Building", (-493, -576.1), "#c1b8a8", "#9b9a91", (-498.3, -578.26)),
+        ("2808 San Pedro Street Rear Building", (-619.3, -886.9), "#a4a295", "#726b6a", (-618.71, -884.4)),
+        ("2832 Shoal Crest Avenue Outbuilding", (-863.3, -1116.8), "#aa9e8e", "#7d6b63", None),
+        ("2810 Salado Street Rear Building", (-576.8, -889.9), "#c2bfb5", "#b2b6b5", None),
+        ("2834 Shoal Crest Avenue West Outbuilding", (-873.3, -1135), "#b0afa3", "#747b79", None),
+        ("2834 Shoal Crest Avenue East Outbuilding", (-867.6, -1127.9), "#ada595", "#666964", None),
+    ]
+    for name, anchor, wall, roof, entry in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13] = wall, roof
+        if entry:
+            building[14] = list(entry)
+
+
+
 def detail_west22_robbins_compound(records):
     # The corner house was previously assigned the address of the brick triplex behind it.
     sites = [
@@ -4397,6 +4425,7 @@ def main():
     detail_upper_west_campus_rear_housing(records)
     detail_parcel_matched_accessory_buildings(records)
     detail_west_campus_small_roofs(records)
+    detail_west_campus_midblock_outbuildings(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)

@@ -1095,6 +1095,36 @@ const SP=[
   yard:{facing:[0.82,0.57],roof:'side',rise:0.55}},
  {k:'rear657520',re:/^2829 Salado Street Outbuilding$/,
   yard:{facing:[0,1],roof:'side',rise:0.47}},
+ {k:'rear416091',re:/^1115 West 22½ Street Rear Building$/,
+  house:{facing:[0,1],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:1.03,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear624226',re:/^Eden Co-op Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:1.08,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear159251',re:/^1114 West 22nd Street Rear Building$/,
+  house:{facing:[0,-1],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:0.9,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear185993',re:/^1204 West 22nd Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:1.05,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear718906',re:/^2113 San Antonio Street Rear Building$/,
+  house:{facing:[0,1],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:1.05,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear587675',re:/^903 Shoal Cliff Court Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:1.02,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear526763',re:/^In-N-Out Burger Service Outbuilding$/,
+  yard:{facing:[0,1],roof:'flat',rise:.20,wideEntry:true,wallStyle:'dosRiosStone'}},
+ {k:'rear91255',re:/^1114 West 22½ Street Rear Building$/,
+  house:{facing:[0,1],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:0.86,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear464150',re:/^2201 Leon Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:1.25,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear733816',re:/^2608 Rio Grande Street Rear Building$/,
+  house:{facing:[0,1],trim:'#c7c1b4',door:'#716c5d',stories:2,roof:'hip',rise:0.87,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear656189',re:/^2808 San Pedro Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:0.92,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear484375',re:/^2832 Shoal Crest Avenue Outbuilding$/,
+  yard:{facing:[0,-1],roof:'side',rise:0.54}},
+ {k:'rear656804',re:/^2810 Salado Street Rear Building$/,
+  yard:{facing:[0,1],roof:'side',rise:0.83}},
+ {k:'rear724823',re:/^2834 Shoal Crest Avenue West Outbuilding$/,
+  yard:{facing:[0,1],roof:'side',rise:0.65}},
+ {k:'rear592803',re:/^2834 Shoal Crest Avenue East Outbuilding$/,
+  yard:{facing:[0,1],roof:'side',rise:0.63}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -9760,10 +9790,11 @@ function pearlAccessory(b,s){
  const wall=b.col,roof=b.roof,eave=roof-s.rise,trim='#beb7a5';
  for(const e of edges){
   const ground=yMinAlong(e)-.16;
-  strip(G,e,ground,eave,1,'saladoLaps',wall,0,()=>0,0);
-  midrisePart(G,e,e.L/2,eave-.127,.055,e.L+.13,.13,.19,trim);
+  strip(G,e,ground,eave,1,s.wallStyle||'saladoLaps',wall,0,()=>0,0);
+  midrisePart(G,e,e.L/2,eave-.127,.055,e.L+.13,s.roof==='flat'?s.rise+.127:.13,.19,trim);
  }
- surveyedRoof(G,b.poly,front,eave,roof,s.roof,b.roofColor,wall);
+ if(s.roof==='flat')fillUp(G,[b.poly],roof,CO(b.roofColor));
+ else surveyedRoof(G,b.poly,front,eave,roof,s.roof,b.roofColor,wall);
  const grade=Y(front.mx,front.mz),width=Math.min(s.wideEntry?3.4:.94,front.L*.73);
  const h=Math.min(s.wideEntry?2.15:1.91,eave-grade-.16);
  midrisePart(G,front,front.L*.5,grade,.061,width+.14,h+.09,.10,trim);
