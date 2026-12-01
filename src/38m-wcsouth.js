@@ -938,6 +938,7 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'avalonPointe',re:/^Avalon Pointe$/},
  {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East) Parking Canopy$/},
  {k:'boardwalkLeon',re:/^Boardwalk Townhomes$/,sign:{t:'BOARDWALK',c:'#4f473c'}},
  {k:'hardinGrant',re:/^Hardin House Grant House$/,wing:{facade:'wedgewoodBrick',wall:'#ad925e',trim:'#b5a279',rail:'#5a6759',levels:1,rise:1.42,frontDirection:[0,-1]},sign:{t:'GRANT HOUSE',c:'#4c473b'}},
@@ -3070,6 +3071,54 @@ function texan26(b,s){
   qf(G,PT(facade,u+.94,y+.97,2.30),PT(facade,u-3.26,base+.81,2.30),
    PT(facade,u-3.26,base+.875,2.30),PT(facade,u+.94,y+1.035,2.30),[facade.nx,0,facade.nz],CO('#535957'));
  }
+ return true;
+}
+
+function avalonPointe(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const deck=b.mid+3.45,cap=b.roof-.57,floor=(cap-deck)/9;
+ const stone='#dedbd0',olive='#797f62',rust='#8c6959',slate='#636764';
+ for(const e of edges){
+  const part=(u,y,d,w,h,depth,color)=>midrisePart(G,e,u,y,d,w,h,depth,color);
+  const grade=yMinAlong(e)-.42;
+  part(e.L/2,grade,-.036,e.L,deck-grade,.074,'#a6a092');
+  part(e.L/2,deck,-.037,e.L,cap-deck,.075,stone);
+  part(e.L/2,cap,.043,e.L,.57,.21,olive);
+
+  if(e.L>2.3){
+   const north=e.nz<-.8,east=e.nx>.75,south=e.nz>.8;
+   const columns=Math.max(1,Math.round(e.L/(east?2.75:3.14)));
+   const bay=e.L/columns;
+   for(let j=0;j<columns;j++){
+    const u=(j+.5)*bay;
+    const accent=east && (j===1||j===columns-2);
+    if(accent)part(u,deck,.013,bay*.76,cap-deck,.055,j===1?rust:slate);
+    if(south&&e.L>9&&j<2)part(u,deck,.016,bay*.92,cap-deck,.058,j===0?olive:rust);
+    for(let level=0;level<9;level++){
+     if(south&&e.L>9&&j<2)continue;
+     const double=(south||north||((j+level)%3===0))&&bay>2.15;
+     const width=double?Math.min(1.80,bay*.72):Math.min(.91,bay*.55);
+     historicSash(G,e,u,deck+level*floor+.72,.066,width,1.24,double?2:1,1,
+                  '#d2d2bf',level%3===1?'#3e5259':'#52656b');
+    }
+   }
+  }
+
+  const approach=b.entrance;
+  const door=(approach[0]-e.ax)*e.ux+(approach[1]-e.az)*e.uz;
+  const outside=(approach[0]-e.ax)*e.nx+(approach[1]-e.az)*e.nz;
+  if(outside>=0&&outside<1.5&&door>.85&&door<e.L-.85){
+   const y=Y(...approach);
+   historicSash(G,e,door,y,.07,1.58,2.25,2,1,'#a5a79a','#354b51');
+   part(door,y+2.38,.30,2.08,.15,.62,'#6b6d62');
+  }
+  if(e.nx>.88&&e.L>12){
+   const u=e.L*.25,[x,,z]=PT(e,u,0,.05),y=Y(x,z);
+   part(u,y,.071,4.69,2.73,.087,'#3c4140');
+   part(u,y+2.62,.10,4.94,.17,.14,'#868575');
+  }
+ }
+ fillUp(G,[b.poly],b.roof,CO('#8b8a7e'));
  return true;
 }
 
@@ -10087,6 +10136,7 @@ function build(b,s){
  if(s.k==='mark')return markAustin(b,s);
  if(s.k==='block25East'||s.k==='block25West')return blockOn25th(b,s);
  if(s.k==='loneStarLofts')return loneStarLofts(b,s);
+ if(s.k==='avalonPointe')return avalonPointe(b);
  if(s.k==='centennial')return centennialCondos(b,s);
  if(s.k==='coopGarage')return coopParkingGarage(b,s);
  if(s.k==='webbHall')return walterWebbHall(b,s);

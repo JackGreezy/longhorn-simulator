@@ -3483,6 +3483,7 @@ REMOVED_FOOTPRINTS = {
     1329639: ("Former office at 1103 W 24th", "demolished", (-996.7, -203.6), 1259),
     592281: ("Former house at 2821 Salado", "demolished", (-519.1, -1021.1), 179),
     732942: ("Former garage at 2821 Salado", "demolished", (-496.7, -1027.6), 33),
+    715150: ("Former apartments at 2610 Hume Place", "redeveloped", (-240.95, -550.65), 329.7),
     719569: ("Former cottage at 1915 Robbins Place", "relocated", (-933.2, 123.2), 178),
 }
 
@@ -3571,6 +3572,38 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def add_avalon_pointe(records):
+    # Georeferenced from the parcel corners on the first-floor plan (SP-2022-0218C.SH).
+    outline = [
+        (-253.16, -562.69), (-247.82, -562.19), (-247.73, -563.13),
+        (-240.78, -562.48), (-240.86, -561.61), (-232.45, -560.82),
+        (-232.61, -559.05), (-231.12, -558.91), (-233.20, -536.40),
+        (-237.78, -532.47), (-240.62, -529.81), (-240.95, -526.31),
+        (-255.58, -527.68), (-255.24, -531.37), (-256.05, -531.45),
+    ]
+    name = "Avalon Pointe"
+    base, grade = site_grade(records, outline)
+    # Nine rows of residential windows are visible above the street-level base.
+    roof = round(grade + 30.1, 2)
+    entry = (-238.0, -531.1)
+    row = ["b", name, "", base, grade, roof, "u", [survey.flat(outline)], [], [],
+           "#dedbd0", "austin-site-plan-2025", None, "#8b8a7e", list(entry)]
+    records[:] = [r for r in records if r[:2] != ["b", name]]
+    records.append(row)
+    # Tie the public Hume Place bend to the existing east-end pedestrian link.
+    street, = [r for r in records if r[0] == "r" and r[4] == "Hume Place"]
+    node = (-237.30, -530.30)
+    junction = (-193.60, -529.70)
+    vertices = set(zip(street[3][::2], street[3][1::2]))
+    if node not in vertices or tuple(street[3][-2:]) != (-182.2, -528.7):
+        raise ValueError("Missing Hume Place access segment")
+    if junction not in vertices:
+        street[3][-2:-2] = junction
+    spur = ["r", "f", 1.35, list(node + entry), ""]
+    if spur not in records:
+        records.append(spur)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campus", type=Path)
@@ -3581,6 +3614,7 @@ def main():
     roof = round(grade + 21.5, 1)
     outline = [coordinate for point in SINCLAIR for coordinate in point]
     records = remove_solid_shell_canopy(remove_obsolete_solids(records))
+    add_avalon_pointe(records)
     correct_avia_footprint(records)
     correct_nine_footprint(records)
     correct_standard_footprint(records)
