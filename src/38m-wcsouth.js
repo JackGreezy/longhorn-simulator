@@ -963,12 +963,6 @@ const SP=[
   stories:2,roof:'hip',rise:1.22,finish:'saladoLaps',porch:{kind:'open',width:2.26,depth:.91}}},
  {k:'west22_702Rear',re:/^702 West 22nd Street Garage Apartment$/,house:{facing:[1,0],trim:'#c4b9a7',
   door:'#686154',stories:2,roof:'side',rise:.89,finish:'saladoLaps',porch:{kind:'step',width:1.27,depth:.45}}},
- {k:'rio2200',re:/^2200 Rio Grande Street$/,house:{facing:[1,0],trim:'#e0d7c9',door:'#64493d',
-  stories:2,roof:'hip',rise:1.06,finish:'wedgewoodBrick',bays:[.2,.48,.79],
-  porch:{kind:'open',width:3.32,depth:1.14,upperSash:true}}},
- {k:'rio2204',re:/^2204 Rio Grande Street$/,house:{facing:[1,0],trim:'#999c9b',door:'#555b59',
-  stories:2,roof:'hip',rise:1.44,finish:'wedgewoodBrick',window:1.13,shutters:'#929491',
-  porch:{kind:'open',width:4.30,depth:.89}}},
  {k:'stocktonNueces',re:/^Stockton Apartments$/,house:{facing:[1,0],trim:'#d5cbbb',windowTrim:'#c0b39f',
   door:'#5a4b42',stories:2,roof:'hip',rise:1.19,finish:'wedgewoodBrick',bays:[.2,.49,.79],
   sill:.58,stepRail:'#343630',porch:{kind:'open',depth:.73,width:1.76}}},
@@ -3381,16 +3375,6 @@ function surveyedHouseFront(b,s){
   const y=floor+2.49;
   for(const u of [left+.13,right-.13])part(u,floor,depth-.07,porch.kind==='portico'?.25:.14,2.5,.23,trim);
   part(mid,y-.20,depth*.49,span+.22,.19,depth+.32,trim);
-  if(porch.upperSash){
-   const roofline=Math.min(eave+.54,top),upper=floor+(eave-floor)/stories;
-   part(mid,upper-.15,depth*.45,span,.20,depth+.24,trim);
-   part(mid,upper,depth-.02,span,.63,.16,trim);
-   for(const u of [left+.14,mid,right-.14])part(u,upper+.62,depth-.045,.11,1.60,.15,trim);
-   for(const u of [(left+mid)/2,(mid+right)/2])
-    historicSash(G,front,u,upper+.64,depth-.036,span*.37,1.35,3,1,trim,shade);
-   historicRoof(G,front,left-.11,right+.11,depth+.12,-.05,eave-.2,roofline,.49,
-    [b.roofColor,b.roofColor,trim]);
-  }
   if(porch.kind==='portico')
    historicRoof(G,front,left-.15,right+.15,depth+.14,-.03,y,y+(porch.peak??.53),0,[b.roofColor,b.roofColor,trim]);
   if(porch.rail){
