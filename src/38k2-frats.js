@@ -376,13 +376,6 @@ run('Delta Sigma Phi',[-558.8,-526.6,0,1],(X)=>{
  ring(X,top,.6,'#5a5e58','#2d2c2c',cream);
 });
 /* ================= Houses with address-matched aerial views and approximate street walls ================= */
-const approximateHouse=(name,anc,o)=>run(name,anc,(X,b)=>{const F0=X.F0,e1=F0+o.h,G=X.G;
- skin(X,{c:o.c,top:e1,fl:2,base:o.base,bh:.8,sid:o.sid,edge:o.edge,win:{w:1.0,h:1.55,bay:3.4,m:1.5,ys:[F0+1.0,F0+4.2],tr:'#f0ece0',gl:'#3f4c55',mv:2,mh:1,mc:'#f0ece0',...o.win},nw:[[o.door-1.6,o.door+1.6,-1,3]]});
- X.vq(G,o.door-.55,o.ds+.15,o.door+.55,o.ds+.15,F0,F0+2.3,[0,1],'#38302a');X.bx(o.door,o.ds+1.1,F0-.05,2.6,.12,1.6,'#cfc8ba');X.bx(o.door,o.ds+.7,F0+2.5,2.0,.12,1.4,'#e9e4d6');
- if(o.roof)o.roof(X,e1,o.rc);
- else fill(X,e1,Math.min(2.6,o.rs||2.2),o.rc,{flat:o.flat===undefined?1:o.flat});
- ring(X,e1,.45,o.rc,'#535050','#d9d2c2');
- hedge(X,o.dr[0]+1,o.ds+3.6,o.door-2,o.ds+3.6,.8,.7,'#3c6a33');hedge(X,o.door+2,o.ds+3.6,o.dr[1]-1,o.ds+3.6,.8,.7,'#3c6a33')});
 /* 706 E Dean Keeton. The listing photo shows the street number at the red door. */
 run('Theta Chi',[677.8,-368.3,0,1],(X,b)=>{
  const G=X.G,F0=Math.max(X.g(5.7,.45)+.32,b.mid-.48),top=F0+6.52;
@@ -414,17 +407,81 @@ run('Theta Chi',[677.8,-368.3,0,1],(X,b)=>{
  X.bx(9.1,-3.1,top+.53,.62,2.22,.7,'#845646');
  ring(X,top,.25,roof,trim,trim,{outline});
 });
-/* 2305 Leon. Roof ridge in the 2025 City aerial, with wood-frame wall material from the parcel listing. */
-approximateHouse('Delta Upsilon',[-944.3,-169.1,-1,0],{h:6.4,c:'#d9ceb8',rc:'#665d58',door:5,ds:2,dr:[0,11.9],
- sid:{col:'#c2b8a5',gap:.22},roof:(X,top,c)=>{
-  gab(X,.12,11.6,-12.25,-1.15,top,2.37,.32,c,{axis:'S',wc:'#d9ceb8',fas:'#b6ad9b'});
-  slab(X,4.7,9.8,-4.15,2.15,top-2.65,.2,'#7c7269',.21);
- }});
-/* 2402 Rio Grande. The neighboring Parker House survey shows the north elevation.
-   Brick and grouped sash apply to that visible frontage; the entrance remains approximate. */
-approximateHouse('Phi Kappa Sigma',[-525.3,-245.6,1,0],{h:6.4,c:'#d3c5aa',rc:'#64605b',door:6,ds:0,dr:[0,12],rs:1.4,flat:1.8,
- edge:e=>e.nR>.82&&e.S>-36?{c:'#864e45',brick:true,w:1.62}:e.nS>.85&&e.L>7?{c:'#864e45',brick:true}:{},
- win:{bay:3.55,mv:3,tr:'#a19080',mc:'#d8d4c6'}});
+/* 2305 Leon. City historic survey photographs of November 13, 2019 (form 110519): red-brown
+   brick, front gable over the left side, slim white porch posts, sidelit door, and the flush
+   brick side addition with the letters. The side and rear openings are estimated. */
+run('Delta Upsilon',[-944.3,-169.1,-1,0],(X,b)=>{
+ const G=X.G,F0=X.F0,top=F0+6.35,brick='#6f4a41',trim='#ecebe6',rc='#665d58',base='#7d8794',glass='#8f9aa2';
+ skin(X,{c:brick,top,brick:true,base,bh:.12,bandc:base,
+  edge:e=>e.nS>.85&&e.S>-3||e.nR<-.85&&e.S>-1&&e.S<2.2&&e.L<3?{win:false}:{},
+  win:{w:.95,h:1.5,bay:3.5,m:1.5,ys:[F0+.75,F0+3.95],tr:trim,gl:'#3f4c55',mv:1,mh:1,mc:trim}});
+ const w={tr:trim,gl:glass,mc:trim,mv:1,mh:1,off:.1};
+ for(const r of[1.07,3.15,4.95])X.fwin(r,.02,F0+4.15,.88,1.3,w);
+ for(const r of[7.02,8.85])X.fwin(r,2.08,F0+4.62,1.12,1.42,w);
+ for(const r of[.95,2.95])X.fwin(r,.02,F0+.72,1.0,1.55,{...w,sill:trim});
+ /* white door with lites and full sidelights */
+ X.fwin(4.72,.02,F0+.02,1.75,2.3,{tr:trim,gl:'#dfe3e6',mv:0,mh:0,off:.1});
+ X.fwin(4.72,.04,F0+.95,.62,1.15,{tr:false,gl:'#55626b',mv:3,mh:4,mc:'#eef0f0',off:.14});
+ for(const r of[4.06,5.38])X.fwin(r,.04,F0+.75,.26,1.4,{tr:false,gl:'#55626b',mv:1,mh:4,mc:'#eef0f0',off:.14});
+ /* porch between the gabled wall and the projecting side addition */
+ X.plat(-.25,6.0,0,2.25,F0+.02,base);X.bx(4.72,2.5,X.g(4.72,2.5)-.2,1.9,F0-.14-X.g(4.72,2.5)+.2,.55,base);
+ for(const r of[-.02,1.95,3.75,5.72]){X.bx(r,2.0,F0+.02,.2,2.62,.2,trim);X.bx(r,2.0,F0+2.5,.3,.12,.3,trim);X.bx(r,2.0,F0+.02,.28,.14,.28,trim)}
+ slab(X,-.35,6.0,.1,2.4,F0+2.62,.28,trim);slab(X,-.4,6.0,.1,2.48,F0+2.9,.08,'#8b857d');
+ /* the gabled main block, then the lower roofs of the side addition and rear */
+ gab(X,-.02,6.1,-12.1,.1,top,2.35,.34,rc,{axis:'S',wc:'#cfcdc4',fas:trim});
+ for(let k=1;k<7;k++){const y=top+k*.3,h=3.06*(1-k*.3/2.35);X.vq(G,3.04-h,.12,3.04+h,.12,y,y+.025,[0,1],'#b3b1a8')}
+ X.vq(G,-.2,.13,6.28,.13,top-.16,top+.06,[0,1],trim);
+ hip(X,6.1,10.35,-8,2.05,top+.12,.85,.22,rc,{});hip(X,8.6,11.85,-11.9,-2.3,top-.1,.75,.2,rc,{});
+ ring(X,top,.2,rc,trim,'#d9d2c2',{skip:q=>q[1]>-1&&q[0]<6.02});
+ X.txt('ΔΥ',8.1,2.24,F0+3.7,2.0,.95,'#f3f3f0','700 #px "Times New Roman",Georgia,serif');
+ /* board fence on the right, gravel drive on the left, walk to the door */
+ for(let r=10.5;r<14.4;r+=.16){if(!X.ok(r,.8))break;const y=X.g(r,.8);X.bx(r,.8,y-.1,.145,1.95+.06*rg(r*7),.04,rg(r*3)>.5?'#857b70':'#7a7067')}
+ pad(X,4.0,5.45,2.8,7.6,'#b9b4a8',.05,1.2);pad(X,-4.3,-1.3,-6,7.6,'#8d857a',.04,2);
+ for(const r of[2.75,5.95]){X.bx(r,2.75,X.g(r,2.75)-.1,.9,.5,.5,'#4a3a33');X.bx(r,2.75,X.g(r,2.75)+.4,.8,.3,.45,'#56703f')}
+});
+/* 2402 Rio Grande. City historic survey photographs of December 26, 2020 (form 110634): brick
+   Prairie foursquare with a wide hipped roof and dormer, cream shutters on the left bay, the
+   brick-posted porch with a railed deck, the letter board and the screened iron fence. The
+   rear addition keeps the brick seen in the Parker House survey; its openings are estimated. */
+run('Phi Kappa Sigma',[-525.3,-245.6,1,0],(X,b)=>{
+ const G=X.G,F0=X.F0,top=F0+6.25,brick='#7d5143',cream='#d9cf9f',rc='#5d5651',dark='#2e2d2c',glass='#8d9aa5';
+ skin(X,{c:brick,top,brick:true,
+  edge:e=>e.nS>.85&&e.S>-2?{win:false}:{},
+  win:{w:1.0,h:1.6,bay:3.5,m:1.5,ys:[F0+.85,F0+4.05],tr:'#8f2f2a',gl:'#59666f',mv:1,mh:1,mc:'#b7b2a4'}});
+ const w={tr:'#6d2c27',gl:glass,mc:'#cfcabb',mv:1,mh:1,off:.1},shut=(r,y,h)=>{for(const q of[-1,1]){X.bx(r+q*.86,.2,y,.36,h,.06,cream);for(let k=1;k<8;k++)X.bx(r+q*.86,.235,y+h*k/8,.3,.02,.02,'#b8ad7d')}};
+ for(const y of[.8,4.0]){X.fwin(2.15,.02,F0+y,1.22,1.75,{...w,sill:'#8a6a55'});shut(2.15,F0+y,1.75)}
+ X.fwin(5.1,.02,F0+3.75,1.0,2.05,{...w,mh:2});X.fwin(7.5,.02,F0+4.0,1.15,1.7,w);X.fwin(10.15,.02,F0+4.0,1.15,1.7,w);
+ /* ground floor under the porch: two doors and a window */
+ for(const r of[5.0,7.45])X.fwin(r,.02,F0+.02,1.02,2.15,{tr:'#4c2f2a',gl:'#44606b',mv:1,mh:1,mc:'#2d3a40',off:.1});
+ X.fwin(10.15,.02,F0+.8,1.15,1.6,w);
+ /* porch */
+ X.plat(3.75,12.1,0,2.75,F0+.02,'#8b6a5a');
+ const gy=X.g(7.4,3.5),n=Math.max(2,Math.min(6,Math.round((F0-gy)/.17)));steps(X,6.2,8.7,2.75,F0+.02,n,.32,(F0+.02-gy)/n,'#a49a8d');
+ for(const r of[6.0,8.9])X.bx(r,3.1,gy-.2,.42,F0+.55-gy+.2,.9,brick);
+ for(const r of[4.1,11.75]){X.bx(r,2.4,F0+.02,.52,2.62,.52,brick);X.bx(r,2.4,F0+2.52,.64,.14,.64,'#8a6a55')}
+ for(const r of[4.1,11.75])X.bx(r,.35,F0+.02,.4,2.62,.3,brick);
+ for(const[a,c]of[[4.4,6.0],[8.9,11.5]])X.bx((a+c)/2,2.45,F0+.02,c-a,.62,.3,brick);
+ slab(X,3.5,12.3,.1,3.0,F0+2.64,.26,'#6a5f55',.1);slab(X,3.55,12.25,.1,2.9,F0+2.9,.06,'#4b4743',0);
+ /* dark railing around the deck over the porch */
+ {const y=F0+2.96,seg=(R0,S0,R1,S1)=>{const L=hy(R1-R0,S1-S0),k=Math.round(L/.16);for(let i=0;i<=k;i++)X.bx(R0+(R1-R0)*i/k,S0+(S1-S0)*i/k,y,.03,.86,.03,dark);X.bx((R0+R1)/2,(S0+S1)/2,y+.84,Math.max(.05,Math.abs(R1-R0)),.06,Math.max(.05,Math.abs(S1-S0)),dark)};
+  seg(3.7,2.75,12.1,2.75);seg(3.7,.2,3.7,2.75);seg(12.1,.2,12.1,2.75)}
+ /* letter board on the left bay */
+ X.bx(2.3,.2,F0+2.86,1.95,.82,.08,'#2a1c12');X.txt('ΦΚΣ',2.3,.26,F0+3.27,1.75,.66,'#d8a33a','800 #px "Times New Roman",Georgia,serif',0,1,'#2a1c12');
+ /* cream frieze, wide eaves, hipped roof and hipped dormer, chimney */
+ X.vq(G,-.1,.16,12.14,.16,top-.62,top-.02,[0,1],'#b9a877');
+ hip(X,0,12.04,-11.4,0,top,2.15,.98,rc,{flat:.4});
+ Q4(G,X.p(-.98,-12.3,top-.24),X.p(-.98,.98,top-.24),X.p(13.02,.98,top-.24),X.p(13.02,-12.3,top-.24),[0,-1,0],hx('#a89a78'));
+ for(const[a,c,d,e,nr,ns]of[[-.98,.98,13.02,.98,0,1],[-.98,-12.3,-.98,.98,-1,0],[13.02,.98,13.02,-12.3,1,0]])X.vq(G,a,c,d,e,top-.44,top-.2,[nr,ns],'#7a6a50');
+ X.bx(6.0,-2.1,top+.55,2.7,1.15,2.2,'#8c8174');X.fwin(6.0,-1.0,top+.7,1.7,.72,{tr:'#5c5348',gl:'#6d6a63',mv:6,mh:4,mc:'#4c4a45',off:.02});hip(X,4.65,7.35,-3.2,-1.0,top+1.7,.5,.5,rc,{});
+ X.bx(10.2,-4.6,top+.2,.75,2.5,.75,'#7b4536');
+ hip(X,3.6,12.2,-43,-11.4,top-.25,1.5,.3,rc,{flat:.8});
+ /* screened iron fence at the sidewalk with a gate on the walk */
+ {let S1=4;while(S1<22&&X.ok(7.4,S1+.5))S1+=.5;S1=Math.min(S1-2.6,19);
+  if(S1>5){pad(X,6.7,8.2,2.75+n*.32,S1+2,'#c2bfb6',.05,1.2);
+   for(const[a,c]of[[-.6,6.6],[8.3,13.4]]){fence(X,a,S1,c,S1,1.95,{});const k=Math.round((c-a)/1.2);for(let i=0;i<k;i++){const q=a+(c-a)*i/k,e=a+(c-a)*(i+1)/k;if(X.ok((q+e)/2,S1-.06))Q4(G,X.p(q,S1-.06,X.g(q,S1)+.1),X.p(q,S1-.06,X.g(q,S1)+1.72),X.p(e,S1-.06,X.g(e,S1)+1.72),X.p(e,S1-.06,X.g(e,S1)+.1),X.n(0,1),hx('#1f4038'))}}
+   for(const r of[6.6,8.3])X.bx(r,S1,X.g(r,S1)-.1,.12,2.3,.12,'#1c1b1a')}}
+ for(const r of[3.0]){const y=X.g(r,1.2);for(let k=0;k<9;k++){const a=k/9*TAU;X.bx(r+Math.cos(a)*.4,1.3+Math.sin(a)*.4,y,.14,.8,.14,'#4c6a37',a)}}
+});
 /* 2500 Pearl. Chapter photo and City aerial both show the curved portico
    at the east face of the northern building wing. */
 run('Sigma Phi Epsilon',[-712.85,-436.9,1,0],(X,b)=>{
