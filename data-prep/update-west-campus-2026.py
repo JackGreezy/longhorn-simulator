@@ -3613,6 +3613,28 @@ def detail_parkside_and_west_mlk_office(records):
 
 def detail_leon_rio_and_west_side_housing(records):
     sites = [
+        ("Delta Delta Delta Parking Canopy", (-256.9, -577.5), "#989b97", "#b9bbb4",
+         (-311.4, -581.43), ((-322.8, -589.3), (-323., -587.2), (-323., -587.2),
+                            (-317.6, -586.55), (-311.4, -586.18))),
+        ("1109 West 22nd Half Street Rear House", (-1052.6, -7.1), "#c99e97", "#565455",
+         (-1056.6, -5.70), ((-1093.4, -3.37), (-1055.7, .04), (-1056.6, -.041))),
+        ("1107 West 22nd Half Street Rear Building", (-1034.6, -14.2), "#b7ab99", "#605a5c",
+         (-1039., -4.42), ((-1055.7, .04), (-981.9, 6.7), (-1039., 1.547))),
+        ("1105 West 22nd Half Street Garage", (-1026., -10.8), "#a5a194", "#4f4c51",
+         (-1030.7, -2.77), ((-1055.7, .04), (-981.9, 6.7), (-1030.7, 2.296))),
+        ("1103 West 22½ Street Garage Apartment", (-1002.8, -9.6), "#adb5b0", "#aeb2b6",
+         (-1008.4, -2.30), ((-1055.7, .04), (-981.9, 6.7), (-1008.4, 4.309))),
+        ("1101 West 22nd Half Street Rear Building", (-991.3, 1.9), "#a9a49d", "#615c60",
+         (-997.5, 2.13), ((-1055.7, .04), (-981.9, 6.7), (-997.5, 5.292))),
+        ("1102 West 22nd Street Rear Building", (-1013.6, 17.4), "#898e8c", "#595552",
+         (-1015.8, 6.90), ((-1055.7, .04), (-981.9, 6.7), (-1015.8, 3.641))),
+        ("1010 West 22nd Street Alley Apartment", (-939.5, 22.9), "#c3c0ad", "#6b6867",
+         (-930.4, 12.70), ((-981.9, 6.7), (-892.7, 15.3), (-930.4, 11.665))),
+        ("1012 West 22nd Street Rear Building", (-941.9, 20.), "#b7b0a3", "#4b484e",
+         (-945.3, 12.57), ((-981.9, 6.7), (-892.7, 15.3), (-945.3, 10.229))),
+        ("2308 Longview Street Detached Garage", (-1102.2, -146.7), "#b3a995", "#625c57",
+         (-1101.35, -148.95), ((-1076.53, -156.42), (-1082.4, -156.9), (-1082.4, -156.9),
+                              (-1082.31, -149.59), (-1086.08, -148.62), (-1096.3, -149.4))),
         ("2202 Leon Street", (-988.5, 16.), "#426276", "#525557",
          (-987.22, 9.38), ((-983.3, 23.9), (-981.9, 6.7), (-982.23, 10.8), (-985.0, 10.4))),
         ("2202 Leon Street Garage Apartment", (-989.3, 18.6), "#426276", "#646567",
@@ -3709,7 +3731,9 @@ def detail_leon_rio_and_west_side_housing(records):
          (-1015.53, 226.61), ((-1020.6, 230.3), (-975.6, 239.7), (-1015.53, 231.36))),
     ]
     for name, anchor, wall, roof, entry, connection in sites:
-        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building, = [row for row in records if row[0] == "b"
+                     and (tuple(row[7][0][:2]) == anchor or
+                          (name == "Delta Delta Delta Parking Canopy" and row[1] == name))]
         building[1] = name
         building.extend([None] * (15-len(building)))
         building[10], building[13], building[14] = wall, roof, list(entry)
@@ -3734,6 +3758,15 @@ def detail_leon_rio_and_west_side_housing(records):
             building[5] = 49.95
         if name == "University Presbyterian Garden Wing":
             building[5] = 40.45
+        if name == "Delta Delta Delta Parking Canopy":
+            # Keep the four surveyed corners of City roof footprint 567758.
+            building[7] = [[-256.09, -578.59, -256.51, -573.14, -318.83, -577.98, -318.40, -583.42]]
+            building[6] = "open-carport"
+            building[5] = 45.30
+        if name == "1105 West 22nd Half Street Garage":
+            building[5] = 39.20
+        if name == "1102 West 22nd Street Rear Building":
+            building[5] = 40.7
         if not connection:
             continue
         start, end, node, *bends = connection

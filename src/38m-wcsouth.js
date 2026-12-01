@@ -936,6 +936,26 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'rear1109',re:/^1109 West 22nd Half Street Rear House$/,house:{facing:[0,1],trim:'#ded5c8',door:'#897876',
+  stories:2,roof:'hip',rise:1.36,finish:'saladoLaps',balcony:true,garage:true,garageBays:2,
+  porch:{kind:'step',width:2.5,depth:.18}}},
+ {k:'rear1107',re:/^1107 West 22nd Half Street Rear Building$/,house:{facing:[0,1],trim:'#d3cbbb',door:'#6f655a',
+  stories:2,roof:'side',rise:1.48,finish:'saladoLaps',porch:{kind:'step',width:1.35,depth:.38}}},
+ {k:'rear1105',re:/^1105 West 22nd Half Street Garage$/,house:{facing:[0,1],trim:'#c7c1b2',door:'#6a6358',
+  stories:1,roof:'side',rise:1.16,finish:'saladoLaps',garage:true,porch:{kind:'step',width:1.72,depth:.14}}},
+ {k:'rear1103',re:/^1103 West 22½ Street Garage Apartment$/,house:{facing:[0,1],trim:'#d4d5ca',door:'#707b76',
+  stories:2,roof:'side',rise:.79,finish:'saladoLaps',garage:true,garageWidth:3.66,
+  porch:{kind:'step',width:1.58,depth:.15}}},
+ {k:'rear1101',re:/^1101 West 22nd Half Street Rear Building$/,house:{facing:[0,1],trim:'#cdc6bc',door:'#6c685c',
+  stories:1,roof:'front',rise:1.28,finish:'saladoLaps',porch:{kind:'step',width:1.26,depth:.39}}},
+ {k:'rear1102',re:/^1102 West 22nd Street Rear Building$/,house:{facing:[0,-1],trim:'#bfc3b8',door:'#62665e',
+  stories:1,roof:'side',rise:1.27,finish:'saladoLaps',porch:{kind:'step',width:1.28,depth:.39}}},
+ {k:'rear1010',re:/^1010 West 22nd Street Alley Apartment$/,house:{facing:[0,-1],trim:'#e2e1d6',door:'#746c5e',
+  stories:1,roof:'side',rise:.66,finish:'saladoLaps',columns:1,porch:{kind:'step',width:1.20,depth:.46}}},
+ {k:'rear1012',re:/^1012 West 22nd Street Rear Building$/,house:{facing:[0,-1],trim:'#d4cabb',door:'#7e7464',
+  stories:1,roof:'side',rise:1.26,finish:'saladoLaps',porch:{kind:'step',width:1.29,depth:.33}}},
+ {k:'rear2308',re:/^2308 Longview Street Detached Garage$/,house:{facing:[1,0],trim:'#c9c2b3',door:'#746751',
+  stories:1,roof:'side',rise:.82,finish:'saladoLaps',garage:true,porch:{kind:'step',width:1.42,depth:.16}}},
  {k:'leon2202',re:/^2202 Leon Street(?: Garage Apartment)?$/},
  {k:'seton2505',re:/^2505 Seton Avenue$/,sign:{t:'2505',c:'#f1efea'}},
  {k:'lowDesignOffice',re:/^Low Design Office$/},
@@ -1033,7 +1053,7 @@ const SP=[
  {k:'sanGabrielWest1905',re:/^San Gabriel West Condominiums$/,gallery:{siding:'#d6cdb0',rail:'#4c514b',door:'#31777b',floors:2}},
  {k:'theChimneys',re:/^The Chimneys$/},
  {k:'avalonPointe',re:/^Avalon Pointe$/},
- {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East|1902 David Street) Parking Canopy$|^Nueces Mosque Driveway Canopy$/},
+ {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Delta Delta Delta|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East|1902 David Street) Parking Canopy$|^Nueces Mosque Driveway Canopy$/},
  {k:'boardwalkLeonRear',re:/^Boardwalk Townhomes Rear Building$/,house:{facing:[1,0],trim:'#6b8178',door:'#47645e',stories:2,roof:'front',rise:1.65,finish:'saladoLaps',porch:{kind:'open',depth:.98,width:2.4}}},
  {k:'rioGrandeHalf',re:/^Rio Grande Condominiums$/},
  {k:'david1915',re:/^1915 David Street$/,house:{facing:[-1,0],trim:'#ded6c7',door:'#655e52',stories:2,roof:'side',rise:1.28,finish:'saladoLaps',porch:{kind:'open',depth:1.13,width:4.35,rail:'#a29b87'}}},
@@ -3464,9 +3484,13 @@ function surveyedHouseFront(b,s){
  const height=2.04,w=Math.min(front.L*.94,porch.width);
  const left=Math.max(.05,entry-w*.5),right=Math.min(front.L-.05,entry+w*.5),mid=(left+right)*.5,span=right-left;
  if(model.garage){
-  const width=Math.min(front.L*.74,model.garageWidth??2.75),u=front.L*.5;
-  part(u,floor,.08,width,2.14,.14,'#847c6c');
-  for(let i=1;i<=6;i++)part(u,floor+i*.29,.16,width-.08,.035,.020,'#a59b85');
+  const count=model.garageBays??1,span=front.L/count;
+  const width=Math.min(span*.74,model.garageWidth??2.75);
+  for(let bay=0;bay<count;bay++){
+   const u=(bay+.5)*span;
+   part(u,floor,.08,width,2.14,.14,'#847c6c');
+   for(let i=1;i<=6;i++)part(u,floor+i*.29,.16,width-.08,.035,.020,'#a59b85');
+  }
  }else{
   const doors=model.entries??1;
   for(let i=0;i<doors;i++)part(entry+(i-(doors-1)/2)*.98,floor,.065,.83,height,.12,door);
@@ -11004,6 +11028,33 @@ function surveyedResidentialWing(b,s){
 function openParkingCanopy(b){
  const G=gOf(GA,b.cx,b.cz),roof=b.roof,underside=roof-.23;
  const chi=b.name.startsWith('Chi Omega'),trim=chi?'#696962':'#a7a49c',post=chi?'#595956':'#87867e';
+ if(b.name==='Delta Delta Delta Parking Canopy'){
+  const edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+  const north=edges.find(e=>e.nz<-.92&&e.L>50);
+  if(!north)return false;
+  const rise=.065;
+  const at=(x,z)=>roof+rise*((x-north.ax)*north.nx+(z-north.az)*north.nz);
+  const ring=b.poly.map(([x,z])=>[x,at(x,z),z]);
+  qf(G,...ring,UP,CO(b.roofColor));
+  const lower=ring.map(([x,y,z])=>[x,y-.17,z]);
+  qf(G,...lower,[0,-1,0],CO('#888a83'));
+  for(const e of edges){
+   const a=PT(e,0,at(e.ax,e.az),0),c=PT(e,e.L,at(e.ax+e.ux*e.L,e.az+e.uz*e.L),0);
+   qf(G,a,c,[c[0],c[1]-.17,c[2]],[a[0],a[1]-.17,a[2]],[e.nx,0,e.nz],CO('#aaa9a0'));
+  }
+  // Paint the seams in the visible metal deck without closing the parking bays.
+  for(let u=.24;u<north.L-.12;u+=.43){
+   const A=PT(north,u,roof+.014,-.035),B=PT(north,u+.034,roof+.014,-.035);
+   const g=PT(north,u,roof,-5.19),h=PT(north,u+.034,roof,-5.19);
+   if(insideP(b.poly,g[0],g[2])&&insideP(b.poly,h[0],h[2])){
+    g[1]=at(g[0],g[2])+.014;h[1]=at(h[0],h[2])+.014;
+    qf(G,A,B,h,g,UP,CO('#969991'));
+   }
+  }
+  for(const [x,z] of b.openRoofPosts)
+   box(G,x,Y(x,z),z,2*OPEN_ROOF_POST_HALF,at(x,z)-.17-Y(x,z),2*OPEN_ROOF_POST_HALF,CO(post));
+  return true;
+ }
  if(/^(Nob Hill|606 West 28th|281[24] San Pedro)/.test(b.name)){
   const minZ=Math.min(...b.poly.map(p=>p[1])),maxZ=Math.max(...b.poly.map(p=>p[1]));
   const north=b.poly.filter(p=>p[1]<b.cz),south=b.poly.filter(p=>p[1]>=b.cz);
