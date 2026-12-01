@@ -577,6 +577,12 @@ const westCampusPaving = [
   },
   // Paved forecourt between West 23rd and the two houses at 909.
   { material: 'driveway', outline: [[-763.38,-133.75], [-731.0,-131.88], [-731.25,-129.25], [-733.25,-126.75], [-740.75,-126.75], [-745.88,-125.12], [-752.38,-126.0], [-756.88,-125.62], [-761.25,-126.38], [-763.5,-128.38]] },
+  // Concrete driveway at the 908 West 21st garage.
+  { material: 'driveway', outline: [[-784.56,133.5], [-772.44,134.25], [-772.88,136.5], [-774.75,138.25], [-784.0,138.0], [-784.81,136.81]] },
+  // Preservation Square parking pads on either side of the planted strip.
+  { material: 'asphalt', outline: [[-759.06,132.44], [-753.06,132.88], [-753.44,135.94], [-753.88,138.0], [-756.38,138.0], [-756.81,136.69], [-759.0,136.5]] },
+  // Sidewalk across the 908–906 frontage.
+  { material: 'concrete', outline: [[-787.0,137.44], [-772.88,138.31], [-759.5,138.81], [-749.12,139.69], [-749.19,140.62], [-759.62,139.81], [-773.12,139.31], [-787.06,138.38]] },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -597,7 +603,8 @@ function westCampusPavedAt(x,z) {
   const pedro = x >= -599 && x <= -586 && z >= -1031 && z <= -976;
   const west28Half = x >= -750 && x <= -590 && z >= -1040 && z <= -900;
   const west23 = x >= -766 && x <= -728 && z >= -138 && z <= -124;
-  if (!west23 && !west28Half && !north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill && !west28 && !pedro) return false;
+  const west21Garage = x >= -790 && x <= -743 && z >= 131 && z <= 143;
+  if (!west21Garage && !west23 && !west28Half && !north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill && !west28 && !pedro) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }
