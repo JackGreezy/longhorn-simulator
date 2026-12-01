@@ -31,8 +31,6 @@ const WC_LABELS=[];
  if(foodies&&!foodies.name)foodies.forceSt='fuelshop';
  /* 1. Noble 2500, 2500 San Gabriel (7 storeys, 2022): an unnamed 21 m box was mapped there */
  retall(-828,-394,HS(7),{name:'Noble 2500',st:'modC'});
- /* 2. Villas on 24th, 2313 Rio Grande: 30 storeys, opened 2025; the mapped box was the 18 m pre-construction state */
- retall(-477,-169,91.4);
  /* 3. Yugo Austin Waterloo (Waterloo Tower), 2400 Seton: 30 storeys, 300 ft, 2022 */
  retall(-454,-238,91.4);
  /* Muze, 2100 Nueces: OSM outline predates the 18-storey student tower. */

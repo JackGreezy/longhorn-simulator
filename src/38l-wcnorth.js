@@ -426,7 +426,6 @@ const SP=[
   pod:{n:1,pal:P_LS,kind:'stone'},up:{kind:'sg',pal:P_W},
   bal:{every:3,from:2,face:'street',slab:'#d4d6d6',rail:'#3a3e42'},
   court:{lift:'firstFloor',color:'#c6c0b5'},crown:'#e0dfd6',sign:['#3d4a54','#ffffff',10]},
- {at:[-477,-169],name:'VILLAS ON 24TH',pod:{n:4,pal:P_W,kind:'retail'},up:{kind:'v24',pal:P_W,crown:1},crown:'#8a6a50',pool:1,sign:['#2f5a63','#ffffff',13]},
  /* inferred from a tower aerial (dark panel, white-framed windows) */
  {at:[-454,-238],name:'YUGO WATERLOO',pod:{n:3,pal:P_CH,kind:'retail'},up:{kind:'waterloo',pal:P_CH},set:3,crown:'#2c4a66',sign:['#3a3a3c','#f2d24a',10]},
  /* text only (no usable photo): colours and rhythm are typical of the product */
