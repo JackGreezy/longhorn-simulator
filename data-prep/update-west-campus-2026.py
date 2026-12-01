@@ -3572,6 +3572,38 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_longview_and_mark_twain(records):
+    # Approach spurs meet Longview Street or the lane behind West 22nd.
+    sites = [
+        ("2309 Longview Street Duplex", (-1041, -134.9), "#d9d5c8", "#6b625a",
+         (-1073.2, -145), (-1070.9, -154.5), (-1073.2, -145),
+         [(-1062, -143.95), (-1055.35, -143.42)]),
+        ("2313 Longview Condominiums", (-1039, -187.8), "#bcb39c", "#55505a",
+         (-1069.96, -163.91), (-1061.4, -249.7), (-1068.10, -182.55),
+         [(-1056.3, -182.40), (-1045.15, -181.7)]),
+        ("Mark Twain Condominiums", (-1037.2, 9.8), "#9e8b78", "#bcbab0",
+         (-981.9, 6.7), (-1093.4, -3.37), (-1055.7, .04),
+         [(-1056.3, 10.5), (-1053.53, 18.9)]),
+    ]
+    for name, first, wall, roof, start, end, node, approach in sites:
+        row, = [r for r in records if r[0] == "b"
+                and (r[1] == name or (not r[1] and tuple(r[7][0][:2]) == first))]
+        row[1] = name
+        row.extend([None] * (15-len(row)))
+        row[10], row[11], row[13], row[14] = wall, "austin-2025-ortho", roof, list(approach[-1])
+        road, = [r for r in records if r[:3] in (["r", "r", 8], ["r", "r", 4.5])
+                 and {start, end} <= set(zip(r[3][::2], r[3][1::2]))]
+        vertices = list(zip(road[3][::2], road[3][1::2]))
+        if node not in vertices:
+            if vertices.index(end) != vertices.index(start) + 1:
+                raise ValueError(f"Unexpected route subdivision at {name}")
+            offset = 2*vertices.index(end)
+            road[3][offset:offset] = node
+        path = ["r", "f", 1.5, [v for point in [node, *approach] for v in point], ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_hole_in_the_wall(records):
     main_name, rear_name = "Hole in the Wall", "Calamity at Hole in the Wall"
     main = next((r for r in records if r[:2] == ["b", main_name]), None)
@@ -3718,6 +3750,7 @@ def main():
     detail_the_chimneys(records)
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
+    detail_longview_and_mark_twain(records)
     correct_avia_footprint(records)
     correct_nine_footprint(records)
     correct_standard_footprint(records)

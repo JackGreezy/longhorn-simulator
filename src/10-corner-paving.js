@@ -714,6 +714,25 @@ const westCampusPaving = [
              [[-248.16,-431.39],[-250.99,-427.83]],[[-245.06,-431.03],[-247.96,-427.48]]],
     cars: [[-252.46,-429.49,.66],[-246.15,-428.81,.66]],
   },
+  // Twin driveways at 2309 Longview flank the central lawn.
+  { material: 'driveway',
+    outline: [[-1075.85,-151.0],[-1066.45,-153.01],[-1052.25,-152.10],[-1048.63,-151.59],
+              [-1049.14,-148.23],[-1064.10,-149.27],[-1075.88,-147.6]],
+  },
+  { material: 'driveway',
+    outline: [[-1076.38,-142.17],[-1069.09,-139.13],[-1053.8,-139.70],[-1049.96,-138.98],
+              [-1050.28,-135.46],[-1064.06,-135.23],[-1077.28,-138.73]],
+  },
+  // 2313 Longview shared parking area and walk from Longview Street.
+  { material: 'asphalt',
+    outline: [[-1068.1,-185.6],[-1056.4,-184.04],[-1044.72,-185.17],[-1044.70,-177.3],
+              [-1050.85,-176.47],[-1056.78,-177.7],[-1068.74,-180.65]],
+  },
+  // Mark Twain parking court on the west side of the building.
+  { material: 'asphalt',
+    outline: [[-1057.88,2.2],[-1051.05,2.75],[-1051.19,9.05],[-1052.1,13.12],
+              [-1052.77,17.58],[-1056.05,17.35],[-1057.73,22.03],[-1059.40,21.78]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
