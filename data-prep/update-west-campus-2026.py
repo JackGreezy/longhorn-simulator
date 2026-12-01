@@ -3572,6 +3572,25 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_the_chimneys(records):
+    name = "The Chimneys"
+    row, = [r for r in records if r[0] == "b" and
+            (r[1] == name or (not r[1] and r[7][0][:2] == [-514.2, -334.5]))]
+    entry = (-523.7, -350.0)
+    row[1] = name
+    row.extend([None] * (15 - len(row)))
+    row[10], row[11], row[13], row[14] = "#b8ad98", "austin-2025-ortho", "#c8c6bc", list(entry)
+
+    sidewalk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                 and r[3][:2] == [-602, -357.5] and r[3][-2:] == [-501.6, -350.3]]
+    junction = (-523.7, -352.27)
+    if junction not in set(zip(sidewalk[3][::2], sidewalk[3][1::2])):
+        sidewalk[3][-2:-2] = junction
+    spur = ["r", "f", 1.3, list(junction + entry), ""]
+    if spur not in records:
+        records.append(spur)
+
+
 def add_avalon_pointe(records):
     # Georeferenced from the parcel corners on the first-floor plan (SP-2022-0218C.SH).
     outline = [
@@ -3615,6 +3634,7 @@ def main():
     outline = [coordinate for point in SINCLAIR for coordinate in point]
     records = remove_solid_shell_canopy(remove_obsolete_solids(records))
     add_avalon_pointe(records)
+    detail_the_chimneys(records)
     correct_avia_footprint(records)
     correct_nine_footprint(records)
     correct_standard_footprint(records)

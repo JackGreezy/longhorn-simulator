@@ -680,6 +680,12 @@ const westCampusPaving = [
       [-508.75,-330.12,1.55], [-508.75,-323.88,1.55]
     ],
   },
+  // The Chimneys driveway and the parking under the east wing.
+  { material: 'driveway',
+    outline: [[-521.12,-347.0],[-514.04,-347.12],[-513.80,-350.73],[-507.01,-350.38],
+              [-507.63,-345.25],[-508.36,-339.0],[-514.03,-338.6],[-514.00,-342.10],
+              [-521.10,-342.41]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

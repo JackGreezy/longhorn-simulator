@@ -938,6 +938,7 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'theChimneys',re:/^The Chimneys$/},
  {k:'avalonPointe',re:/^Avalon Pointe$/},
  {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East) Parking Canopy$/},
  {k:'boardwalkLeon',re:/^Boardwalk Townhomes$/,sign:{t:'BOARDWALK',c:'#4f473c'}},
@@ -3070,6 +3071,71 @@ function texan26(b,s){
   }
   qf(G,PT(facade,u+.94,y+.97,2.30),PT(facade,u-3.26,base+.81,2.30),
    PT(facade,u-3.26,base+.875,2.30),PT(facade,u+.94,y+1.035,2.30),[facade.nx,0,facade.nz],CO('#535957'));
+ }
+ return true;
+}
+
+function theChimneys(b){
+ const G=gOf(GA,b.cx,b.cz),stone='dosRiosStone',panel='#b4ab98',trim='#9b9282';
+ const west=[[-537.6,-337.1],[-537,-349.1],[-524.8,-348.4],[-524.9,-349.3],
+             [-521.2,-349.1],[-522.4,-336.2]];
+ const east=[[-521.2,-349.1],[-521.3,-347.4],[-513.5,-347.1],[-514.2,-334.5],
+             [-522.4,-335],[-522.4,-336.2]];
+ const beam=b.mid+1.42,lower=b.base-.15;
+ for(const e of edgesOf(chimneysGround,(x,z)=>insideP(chimneysGround,x,z))){
+  strip(G,e,lower,beam,2,stone,null,0,undefined,0);
+  if(e.L>5&&e.nz<-.65)historicSash(G,e,e.L*.51,b.mid+.18,.025,1.66,.55,2,1,'#877f72','#4d524d');
+ }
+ for(const [ring,top] of [[west,b.roof-1.52],[east,b.roof-.32]]){
+  const edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+  for(const e of edges){
+   strip(G,e,beam,top-.10,1,'cliffCypress',panel,0,undefined,0);
+   midrisePart(G,e,e.L/2,beam+.86,.035,e.L,.065,.09,trim);
+   midrisePart(G,e,e.L/2,top-.10,.045,e.L,.10,.16,'#666660');
+   if(e.L>5&&e.nz<-.75&&ring===west)
+    historicSash(G,e,e.L*.53,beam+1.25,.032,1.46,.72,2,2,'#82796b','#56635f');
+   if(e.L>4&&(e.nx>.8||e.nz>.8))
+    historicSash(G,e,e.L*.57,beam+1.05,.028,1.30,1.03,2,1,'#e0d9c8','#586362');
+  }
+  fillUp(G,[ring],top,CO('#c8c6bc'));
+  fillUp(G,[ring],beam,CO('#958d7c'),[0,-1,0]);
+ }
+ for(const [x,z] of chimneysPosts){
+  const grade=Y(x,z)-.05;
+  box(G,x,grade,z,.32,beam-grade,.32,CO('#b7af9d'));
+ }
+
+ // The limestone entry bay frames the open stair, with a shallow arch above the landing.
+ const front=edgesOf(west,(x,z)=>insideP(west,x,z)).find(e=>e.nz<-.75&&e.L>3&&e.L<5);
+ if(!front)return false;
+ const center=front.L*.51,[x,,z]=PT(front,center,0,1),grade=Y(x,z);
+ const split=b.mid+1.75,head=b.roof-.23,spring=head-1.63,radius=.79;
+ const part=(u,y,d,w,h,depth,color)=>midrisePart(G,front,u,y,d,w,h,depth,color);
+ for(const side of [-1,1]){
+  const pilaster=center+side*1.06;
+  part(pilaster,grade-.05,.48,.54,head-grade+.05,1.13,'#b7ad98');
+  const edge={...front,ax:front.ax+front.ux*(pilaster-.27),az:front.az+front.uz*(pilaster-.27),L:.54};
+  strip(G,edge,grade-.05,head,2,stone,null,0,undefined,1.055);
+ }
+ const normal=[front.nx,0,front.nz],face=1.055;
+ for(let i=0;i<14;i++){
+  const left=-radius+2*radius*i/14,right=left+2*radius/14;
+  const point=u=>spring+Math.sqrt(Math.max(0,radius*radius-u*u));
+  qf(G,PT(front,center+left,point(left),face),PT(front,center+right,point(right),face),
+     PT(front,center+right,head,face),PT(front,center+left,head,face),normal,CO(i%2?'#b4aa96':'#beb39f'));
+ }
+ part(center,head,.47,2.94,.16,1.38,'#77756c');
+ part(center,split-.14,.38,1.52,.14,.99,'#8b6b53');
+ for(let i=0;i<12;i++){
+  part(center,grade+(split-grade)*(i+1)/12-.12,1.04-i*.19,1.2,.12,.22,'#857567');
+ }
+ midriseRail(G,front,center-.73,center+.73,split,1.02,'#a29c87');
+ for(const [offset,width] of [[-2.74,1.31],[3.06,3.22]]){
+  const start=center+offset-width/2,steps=Math.ceil(width/.15);
+  for(let j=0;j<steps;j++){
+   const u=start+(j+.5)*width/steps,[px,,pz]=PT(front,u,0,1.93);
+   part(u,Y(px,pz)-.06,1.93,width/steps-.013,1.11,.075,'#c2b092');
+  }
  }
  return true;
 }
@@ -10136,6 +10202,7 @@ function build(b,s){
  if(s.k==='mark')return markAustin(b,s);
  if(s.k==='block25East'||s.k==='block25West')return blockOn25th(b,s);
  if(s.k==='loneStarLofts')return loneStarLofts(b,s);
+ if(s.k==='theChimneys')return theChimneys(b);
  if(s.k==='avalonPointe')return avalonPointe(b);
  if(s.k==='centennial')return centennialCondos(b,s);
  if(s.k==='coopGarage')return coopParkingGarage(b,s);
