@@ -3574,6 +3574,52 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_parcel_matched_west_campus_houses(records):
+    # Geometry anchors come from individual City outlines checked against the parcel and aerial.
+    sites = [
+        ("1914 David Street", (-1085.3, 86.3), "#b6aa91", "#858788",
+         (-1081.48, 80.35), 1.7, (-1076.6, 95.5), (-1074.2, 63.8), (-1075.45, 80.35), ()),
+        ("1914 David Street Garage Apartment", (-1121.3, 77.9), "#c1b7a5", "#77746a",
+         (-1125.30, 75.20), 4.5, (-1132.4, 87.6), (-1129.1, 54.9), (-1131.15, 75.20), ()),
+        ("1907 Cliff Street", (-1172.5, 115.7), "#c7bca4", "#717577",
+         (-1185.52, 123.17), 7, (-1195.2, 111), (-1197.1, 125.7), (-1196.77, 123.17), ()),
+        ("2305 Longview Street", (-1065, -104.7), "#dbd8c7", "#756b61",
+         (-1074.28, -108.94), 2.6, (-1098.6, -107.7), (-1090.5, -124.6), (-1095.43, -114.31),
+         ((-1084.90, -112.55),)),
+        ("2305 Longview Street Rear House", (-1036.3, -113), "#d2ccbb", "#666461",
+         (-1044.72, -108.27), 2.6, (-1098.6, -107.7), (-1090.5, -124.6), (-1092.96, -119.46),
+         ((-1079.3, -120.6), (-1074.2, -119.75), (-1060.3, -117.3), (-1048.9, -116.85))),
+        ("2309 Shoal Creek Boulevard", (-1174.9, -136.2), "#e5e3dc", "#5a605e",
+         (-1180.76, -133.68), 8, (-1201.5, -142), (-1191.3, -148.4), (-1196.63, -145.06),
+         ((-1188.14, -141.0),)),
+        ("2313 Shoal Creek Boulevard", (-1139.4, -170), "#657468", "#62695f",
+         (-1153.12, -173.23), 4.5, (-1169.2, -186.9), (-1125, -182.2), (-1151.81, -185.05),
+         ((-1155.27, -179.1),)),
+    ]
+    for name, anchor, wall, roof, entry, width, start, end, node, bends in sites:
+        house, = [row for row in records if row[0] == "b"
+                  and (row[1] == name or (not row[1] and tuple(row[7][0][:2]) == anchor))]
+        house[1] = name
+        house.extend([None] * (15-len(house)))
+        house[10], house[13], house[14] = wall, roof, list(entry)
+        paths = [row for row in records if row[0] == "r" and row[1] in ("r", "f") and row[2] == width
+                 and {start, end} <= set(zip(row[3][::2], row[3][1::2]))]
+        if not paths:
+            raise ValueError(f"No connecting street or sidewalk for {name}")
+        for path in paths:
+            vertices = list(zip(path[3][::2], path[3][1::2]))
+            if node in vertices:
+                continue
+            first, last = vertices.index(start), vertices.index(end)
+            if first > last:
+                first, last = last, first
+            ordered = sorted([*vertices[first+1:last], node], key=lambda point: dist(vertices[first], point))
+            path[3][2*first+2:2*last] = [c for point in ordered for c in point]
+        spur = ["r", "f", 1.2, [c for point in (node, *bends, entry) for c in point], ""]
+        if spur not in records:
+            records.append(spur)
+
+
 def detail_surveyed_west_campus_houses_and_shops(records):
     # Each approach meets a surveyed street frontage and an existing public walk.
     sites = [
@@ -3873,6 +3919,7 @@ def main():
     detail_the_chimneys(records)
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
+    detail_parcel_matched_west_campus_houses(records)
     detail_surveyed_west_campus_houses_and_shops(records)
     detail_san_gabriel_pearl_and_villas(records)
     detail_pizza_press_and_north_housing(records)

@@ -937,6 +937,13 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'david1914',re:/^1914 David Street$/,house:{facing:[1,0],trim:'#e0d7c5',door:'#cbbfa8',stories:1,roof:'hip',rise:1.77,finish:'saladoLaps',window:1.24,sill:.53,porch:{kind:'portico',depth:1.23,width:6.72,peak:1.50}}},
+ {k:'david1914Garage',re:/^1914 David Street Garage Apartment$/,house:{facing:[-1,0],trim:'#ddd4c0',door:'#756c5e',stories:2,roof:'front',rise:1.53,finish:'saladoLaps',garage:true,porch:{kind:'step',depth:.40,width:1.07}}},
+ {k:'cliff1907',re:/^1907 Cliff Street$/,house:{facing:[-1,0],trim:'#d4c8ad',door:'#72675c',stories:2,roof:'hip',rise:1.57,finish:'flat',sideGable:.54,porch:{kind:'open',depth:1.14,width:3.81}}},
+ {k:'longview2305',re:/^2305 Longview Street$/,house:{facing:[-1,0],trim:'#dad6c4',door:'#aaa58c',stories:2,roof:'side',rise:1.76,finish:'saladoLaps',sideGable:.72,stairSide:[0,-1],sill:.55,porch:{kind:'open',depth:1.22,width:4.05,rail:'#9b876d'}}},
+ {k:'longview2305Rear',re:/^2305 Longview Street Rear House$/,house:{facing:[-1,0],trim:'#dad1bb',door:'#aaa28a',stories:2,roof:'side',rise:1.40,finish:'saladoLaps',porch:{kind:'hood',depth:.56,width:1.60}}},
+ {k:'shoal2309',re:/^2309 Shoal Creek Boulevard$/,house:{facing:[-.59,-.81],trim:'#e7e3d5',door:'#47504b',stories:2,roof:'side',rise:1.22,finish:'saladoLaps',lowerFinish:'wedgewoodBrick',shutters:'#30383b',bays:[.18,.47,.82],porch:{kind:'step',depth:.80,width:1.60}}},
+ {k:'shoal2313',re:/^2313 Shoal Creek Boulevard$/,house:{facing:[-.94,-.36],trim:'#e0d8c4',door:'#d5d5c3',stories:2,roof:'hip',rise:1.69,finish:'saladoLaps',shutters:'#4a554b',bays:[.21,.74],sill:.65,porch:{kind:'hood',depth:.78,width:1.74}}},
  {k:'west22_1113',re:/^1113 West 22nd Street$/,house:{facing:[0,-1],trim:'#9d9c8f',door:'#86372f',stories:2,roof:'hip',rise:1.27,finish:'saladoLaps',bays:[.24,.72],porch:{kind:'hood',depth:.72,width:2.16}}},
  {k:'west22Half1208',re:/^1208 West 22½ Street$/,house:{facing:[0,1],trim:'#7a6657',door:'#4e544b',stories:2,roof:'front',rise:2.04,finish:'flat',bays:[.18,.49,.82],sideGable:.66,sill:.36,porch:{kind:'step',arched:true,depth:.79,width:1.84}}},
  {k:'pearl1900',re:/^1900 Pearl Street$/,house:{facing:[0,1],trim:'#dfd3b5',door:'#83715a',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',window:1.54,archTrim:true,sill:.60,plinth:'#986757',porch:{kind:'portico',arched:true,depth:1.56,width:3.40}}},
@@ -3155,7 +3162,9 @@ function surveyedHouseFront(b,s){
  const window=(e,u,y,w,h,cols=2)=>historicSash(G,e,u,y,.070,w,h,cols,2,trim,shade);
  for(const e of edges){
   strip(G,e,yMinAlong(e)-.20,floor,1,'flat',model.plinth||'#9b9587',0,undefined,0);
-  strip(G,e,floor,eave,stories,finish,wall,0,undefined,0);
+  const split=model.lowerFinish?floor+(eave-floor)/stories:floor;
+  if(model.lowerFinish)strip(G,e,floor,split,1,model.lowerFinish,wall,0,undefined,0);
+  strip(G,e,split,eave,stories-Number(Boolean(model.lowerFinish)),finish,wall,0,undefined,0);
   midrisePart(G,e,e.L/2,eave-.15,.058,e.L+.13,.17,.31,trim);
   if(e.L<2.35)continue;
   const bays=e===front&&model.bays?model.bays.length:Math.max(1,Math.round(e.L/3.7));
@@ -3166,7 +3175,10 @@ function surveyedHouseFront(b,s){
     if(f===0&&e===front&&Math.abs(u-entry)<1.27)continue;
     const y=floor+.77+f*(eave-floor)/stories;
     if(y+1.17>=eave-.11)continue;
+    if(model.garage&&f===0&&e===front)continue;
     window(e,u,y,width,1.18,model.columns??2);
+    if(model.shutters&&f===1&&e===front)for(const side of [-1,1])
+     midrisePart(G,e,u+side*(width*.53+.16),y+.055,.079,.23,1.18,.075,model.shutters);
     if(f===0&&model.awning&&e===front)
      midrisePart(G,e,u,y+1.17,.24,width+.36,.15,.48,'#ddd0ad');
     if(f===0&&model.archTrim&&faces.includes(e)){
@@ -3184,7 +3196,11 @@ function surveyedHouseFront(b,s){
  const part=(u,y,d,w,h,p,c)=>midrisePart(G,front,u,y,d,w,h,p,c);
  const height=2.04,w=Math.min(front.L*.94,porch.width);
  const left=Math.max(.05,entry-w*.5),right=Math.min(front.L-.05,entry+w*.5),mid=(left+right)*.5,span=right-left;
- part(entry,floor,.065,.94,height,.12,door);
+ if(model.garage){
+  const width=Math.min(front.L*.74,2.75),u=front.L*.5;
+  part(u,floor,.08,width,2.14,.14,'#847c6c');
+  for(let i=1;i<=6;i++)part(u,floor+i*.29,.16,width-.08,.035,.020,'#a59b85');
+ }else part(entry,floor,.065,.94,height,.12,door);
  if(porch.arched){
   const n=[front.nx,0,front.nz],r=.49;
   for(let i=0;i<10;i++){
@@ -3203,13 +3219,32 @@ function surveyedHouseFront(b,s){
   for(const u of [left+.13,right-.13])part(u,floor,depth-.07,porch.kind==='portico'?.25:.14,2.5,.23,trim);
   part(mid,y-.20,depth*.49,span+.22,.19,depth+.32,trim);
   if(porch.kind==='portico')
-   historicRoof(G,front,left-.15,right+.15,depth+.14,-.03,y,y+.53,0,[b.roofColor,b.roofColor,trim]);
+   historicRoof(G,front,left-.15,right+.15,depth+.14,-.03,y,y+(porch.peak??.53),0,[b.roofColor,b.roofColor,trim]);
+  if(porch.rail){
+   for(const [a,c] of [[left+.14,entry-.54],[entry+.54,right-.14]])
+    if(c-a>.25)midriseRail(G,front,a,c,floor,depth-.03,porch.rail);
+  }
  }
  if(porch.kind==='hood')part(entry,floor+2.16,depth*.51,span+.14,.17,depth,trim);
  if(model.sideGable){
   const u=front.L*model.sideGable,radius=Math.min(1.85,front.L*.24);
   historicRoof(G,front,u-radius,u+radius,.36,-3.0,eave-.03,Math.min(top,eave+1.40),0,
     [b.roofColor,b.roofColor,wall]);
+ }
+ if(model.stairSide){
+  const [sx,sz]=model.stairSide;
+  const side=edges.find(e=>e.L>5.4&&e.nx*sx+e.nz*sz>.87);
+  if(side){
+   const run=Math.min(side.L-.52,5.01),rise=(eave-floor)/2,from=.26;
+   for(let i=0;i<18;i++)
+    midrisePart(G,side,from+run*(i+.5)/18,floor+rise*i/18,.73,run/18+.026,.14,1.14,'#a39885');
+   const n=[side.nx,0,side.nz];
+   for(const d of [.17,1.29]){
+    for(let i=0;i<=5;i++)midrisePart(G,side,from+run*i/5,floor+rise*i/5,d,.056,1.05,.056,'#5c625e');
+    const a=PT(side,from,floor+1.04,d),c=PT(side,from+run,floor+rise+1.04,d);
+    qf(G,a,c,[c[0],c[1]-.047,c[2]],[a[0],a[1]-.047,a[2]],n,CO('#5c625e'));
+   }
+  }
  }
  return true;
 }
