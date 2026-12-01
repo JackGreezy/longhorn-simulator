@@ -1022,6 +1022,10 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-951.28,10.13],[-942.49,10.62],[-942.04,13.51],[-951.28,12.86]],
   },
+  // Covered parking at 2311 Shoal Creek. The City exhibit shows a concrete drive under the roof.
+  { material: 'driveway',
+    outline: [[-1153.7,-145.9],[-1151.5,-150.6],[-1160.6,-154.9],[-1162.8,-150.1]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
