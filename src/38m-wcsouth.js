@@ -1190,6 +1190,7 @@ const SP=[
  {k:'condos2207',re:/^2207 Leon Condominiums$/,sign:{t:'2207 LEON',c:'#742d2e'}},
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
+ {k:'ranchoRioTrailer',re:/^Rancho Rio Eatery$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
  {k:'westCampusCottages',re:/^West Campus Cottages$/},
  {k:'west22Cottages',re:/^West Campus Cottages, West 22nd (?:East Row|West Row|Courtyard Building)$/},
@@ -9407,6 +9408,66 @@ function neillCochranMuseum(b){
  return true;
 }
 
+function ranchoRioTrailer(b){
+ const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+ const front=edges.filter(e=>e.L>=2.3)
+  .sort((a,c)=>inward(c)-inward(a))[0];
+ function inward(e){
+  return (e.nx*(-514-e.mx)+e.nz*(-491-e.mz))/Math.max(1,Math.hypot(-514-e.mx,-491-e.mz))+.044*e.L;
+ }
+ if(!front)return false;
+ const grade=Y(b.cx,b.cz),base=grade+.55,roof=grade+3.05,trim='#727b76';
+ for(const edge of edges){
+  strip(G,edge,base,roof-.11,1,'flat',b.col,0,undefined,0);
+  midrisePart(G,edge,edge.L/2,base-.08,.016,edge.L+.06,.14,.08,trim);
+  midrisePart(G,edge,edge.L/2,roof-.18,.029,edge.L+.11,.18,.11,'#d4d1c7');
+  if(edge.L>3.35)for(const f of [.44,.67])
+   midrisePart(G,edge,edge.L*f,base-.38,-.13,.56,.46,.27,'#302e2b');
+ }
+ fillUp(G,[ring],roof,CO(b.roofColor));
+ const center=front.L*.52,width=Math.min(front.L-.27,2.45),counter=base+.73;
+ midrisePart(G,front,center,counter-.04,.061,width,1.17,.16,trim);
+ midrisePart(G,front,center,counter+.07,.158,width-.18,.95,.05,'#2e3938');
+ midrisePart(G,front,center,counter, .28,width+.07,.11,.45,'#b8b1a2');
+ midrisePart(G,front,center,counter+1.11,.37,width+.16,.12,.63,b.col);
+ if(b.entrance)ranchoRioCourt(G);
+ return true;
+}
+
+function ranchoRioCourt(G){
+ const sails=[
+  [[-523.28,-499.08,3.26],[-513.77,-490.08,3.91],[-522.77,-489.10,3.06]],
+  [[-517.17,-498.10,3.64],[-503.58,-494.58,4.04],[-513.26,-488.51,3.13]],
+  [[-505.45,-498.50,3.49],[-495.60,-496.34,3.88],[-500.02,-485.18,3.08]],
+  [[-510.55,-490.86,3.25],[-506.13,-495.56,3.84],[-498.83,-485.18,3.16]],
+ ];
+ const colors=['#d6c8a7','#cab693','#e0cfaa','#baab91'];
+ for(const [i,sail] of sails.entries()){
+  const corners=sail.map(([x,z,h])=>{
+   const grade=Y(x,z);
+   cyl(G,x,grade,z,.058,.058,h,CO('#5f625a'),8);
+   return [x,grade+h,z];
+  });
+  const center=corners.reduce((a,c)=>c.map((v,j)=>a[j]+v/3),[0,-.42,0]);
+  for(let j=0;j<3;j++){
+   const a=corners[j],b=corners[(j+1)%3];
+   tf(G,a,b,center,UP,CO(colors[i]));
+   tf(G,a,b,center,[0,-1,0],CO(colors[i]));
+  }
+ }
+ const tables=[[-525.83,-496.54],[-526.85,-493.01],[-521.24,-491.64],[-515.13,-494.19],
+  [-512.07,-492.82],[-507.66,-489.88],[-503.58,-490.66],[-499.85,-488.12]];
+ for(const [x,z] of tables){
+  if(!free(x,z))continue;
+  const grade=Y(x,z),wood=CO(x<-522?'#5c8189':'#967956'),frame=CO('#5b5748');
+  box(G,x,grade+.74,z,1.62,.070,.70,wood,.08);
+  for(const d of [-1,1]){
+   box(G,x,grade+.43,z+d*.59,1.63,.07,.25,wood,.08);
+   box(G,x+d*.55,grade,z,.11,.74,1.12,frame,.08);
+  }
+ }
+}
+
 function neillCochranOutbuilding(b,quarters){
  const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
  const front=edges.find(edge=>edge.nz>.9);
@@ -11542,6 +11603,7 @@ function build(b,s){
  if(s.k==="phiKappaPsiCourtDeck")return phiKappaPsiCourtDeck(b);
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
+ if(s.k==='ranchoRioTrailer')return ranchoRioTrailer(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.museumOutbuilding!==undefined)return neillCochranOutbuilding(b,s.museumOutbuilding);
  if(s.k==='pearl2800'||s.k==='pedro2816')return pearlSanPedroApartments(b,s);

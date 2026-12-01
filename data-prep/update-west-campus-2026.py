@@ -4044,6 +4044,48 @@ def detail_west_campus_midblock_outbuildings(records):
 
 
 
+def detail_rancho_rio_court(records):
+    # The former OSM outline enclosed the whole lot. City aerials show individual
+    # mobile units around its perimeter, with open space under shade sails.
+    former, = [row for row in records if row[:2] == ["b", "Rancho Rio Eatery"]]
+    base, grade = former[3:5]
+    trailers = [
+        ([(-521.46, -497.87), (-522.71, -498.73), (-524.11, -497.96), (-524.24, -497.89), (-524.35, -494.55), (-524.44, -491.87), (-521.66, -491.78)], "#deddd1", "#dedfd8"),
+        ([(-532.94, -493.91), (-535.94, -494.27), (-536.54, -489.34), (-533.54, -488.98)], "#c1c0b7", "#c8c8bf"),
+        ([(-527.51, -488.04), (-533.26, -488.4), (-533.42, -485.83), (-527.66, -485.48)], "#a56b52", "#92928b"),
+        ([(-520.1, -487.53), (-526.13, -487.96), (-526.32, -485.22), (-520.29, -484.79)], "#8e9f9a", "#aaa9a2"),
+        ([(-512.08, -486.86), (-517.69, -487.11), (-517.8, -484.68), (-512.19, -484.43)], "#c1a28a", "#bab4a6"),
+        ([(-504.65, -486.08), (-510.64, -486.35), (-510.75, -483.8), (-510.59, -483.79), (-504.76, -483.53)], "#dfd9cd", "#d7d8d3"),
+        ([(-495.53, -485.38), (-502.33, -485.55), (-502.38, -483.27), (-502.39, -483.0), (-495.6, -482.83)], "#b5c5cb", "#dadfd9"),
+        ([(-493.45, -489.84), (-494.2, -489.91), (-494.5, -486.79), (-494.01, -486.74), (-492.74, -486.62), (-492.43, -489.74)], "#b4ad95", "#ddd8c5"),
+        ([(-492.95, -496.21), (-494.15, -496.31), (-494.54, -491.85), (-493.28, -491.74), (-492.45, -491.67), (-492.06, -496.13)], "#909d95", "#c9c8b7"),
+        ([(-496.01, -498.65), (-495.96, -499.11), (-500.75, -499.62), (-500.81, -499.03), (-501.0, -497.3), (-499.95, -497.18), (-500.06, -496.11), (-498.29, -495.92), (-498.18, -496.93), (-496.22, -496.72)], "#b2aca0", "#c8c8bc"),
+        ([(-504.6, -499.33), (-510.03, -500.05), (-510.07, -499.76), (-510.37, -497.53), (-502.57, -496.52), (-502.24, -499.02)], "#ddd4bd", "#dfded0"),
+        ([(-511.76, -499.89), (-511.72, -500.39), (-516.98, -500.78), (-517.02, -500.31), (-517.11, -499.06), (-511.84, -498.68)], "#695f59", "#aba293"),
+        ([(-517.55, -497.16), (-519.79, -497.35), (-520.14, -493.31), (-517.9, -493.11)], "#b7bfbe", "#b8c1bc"),
+    ]
+    # Put the directory arrival in the open court and join the west sidewalk.
+    start, gate, end = (-490.6, -500.1), (-531.0, -503.04), (-559.2, -505.1)
+    for road in records:
+        if road[:3] != ["r", "f", 2.6]:
+            continue
+        points = list(zip(road[3][::2], road[3][1::2]))
+        for i, (a, b) in enumerate(zip(points, points[1:])):
+            if {a, b} == {start, end}:
+                road[3][2*i+2:2*i+2] = list(gate)
+                break
+    visit = [-515.5, -490.3]
+    records.append(["r", "f", 1.5, [*gate, -530.7, -497.5, -528.0, -491.4, *visit], ""])
+    units = [
+        ["b", "Rancho Rio Eatery", "", base, grade, grade+3.05, "rancho-rio-trailer",
+         [[v for point in ring for v in point]], [], [], wall, "austin-2025-ortho", None, roof,
+         visit if i == 0 else None]
+        for i, (ring, wall, roof) in enumerate(trailers)
+    ]
+    records[records.index(former)] = units[0]
+    records.extend(units[1:])
+
+
 def detail_west22_robbins_compound(records):
     # The corner house was previously assigned the address of the brick triplex behind it.
     sites = [
@@ -4426,6 +4468,7 @@ def main():
     detail_parcel_matched_accessory_buildings(records)
     detail_west_campus_small_roofs(records)
     detail_west_campus_midblock_outbuildings(records)
+    detail_rancho_rio_court(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)

@@ -777,23 +777,23 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 699835,-605.8,-1102.0,20.6,,,austin-2023,0.943,,West Campus,unreviewed,,
 735685,-258.6,-224.7,20.1,,,austin-2023,0.994,#635d63,West Campus,unreviewed,,
 724686,-649.3,165.5,20.0,,,austin-2023,0.994,,West Campus,unreviewed,,
-593639,-506.3,-498.3,19.9,701 W 26TH ST | 703 W 26TH ST,Rancho Rio Eatery,osm,1.0,#766f6e,West Campus,unreviewed,,
+593639,-506.3,-498.3,19.9,701 W 26TH ST | 703 W 26TH ST,Rancho Rio Eatery,austin-2025-ortho,0.999,#dfded0,West Campus,aerial,"Rancho Rio Eatery, 2512 Rio Grande",https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.bestfoodtrucks.com/lots/ranchorio | https://thailiciousaustin.com/
 551548,-488.1,-737.2,18.9,,,austin-2023,1.0,#514f54,West Campus,unreviewed,,
 527644,-609.2,32.5,18.6,,,austin-2023,0.989,,West Campus,unreviewed,,
-594282,-522.9,-495.1,18.1,,Rancho Rio Eatery,osm,1.0,#766f6e,West Campus,unreviewed,,
+594282,-522.9,-495.1,18.1,,Rancho Rio Eatery,austin-2025-ortho,0.998,#dedfd8,West Campus,aerial,"Rancho Rio Eatery, 2512 Rio Grande",https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.bestfoodtrucks.com/lots/ranchorio | https://thailiciousaustin.com/
 592864,-858.5,-1160.0,17.7,,2838 Shoal Crest Avenue Outbuilding,austin-2023,0.991,#595954,West Campus,aerial,2838 Shoal Crest Avenue Outbuilding,https://taxmaps.traviscountytx.gov/arcgis/rest/services/Parcels/FeatureServer/0/query?where=PROP_ID%3D211110&outFields=PROP_ID%2Csitus_address&returnGeometry=false&f=pjson | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 25449,-1134.4,-123.1,17.6,,2311 Shoal Creek Boulevard East Outbuilding,austin-2023,0.998,#686963,West Campus,aerial,2311 Shoal Creek Boulevard East Outbuilding,https://taxmaps.traviscountytx.gov/arcgis/rest/services/Parcels/FeatureServer/0/query?where=PROP_ID%3D112353&outFields=PROP_ID%2Csitus_address&returnGeometry=false&f=pjson | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 506345,-636.0,29.9,17.5,,,austin-2023,0.962,#2d3648,West Campus,unreviewed,,
-696399,-499.0,-484.2,17.3,,Rancho Rio Eatery,osm,1.0,#766f6e,West Campus,unreviewed,,
+696399,-499.0,-484.2,17.3,,Rancho Rio Eatery,austin-2025-ortho,0.999,#dadfd9,West Campus,aerial,"Rancho Rio Eatery, 2512 Rio Grande",https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.bestfoodtrucks.com/lots/ranchorio | https://thailiciousaustin.com/
 702817,-746.9,-1234.4,16.7,,,austin-2023,0.988,#b8bdb6,West Campus,unreviewed,,
 468129,-324.1,-175.2,16.6,,,austin-2023,0.984,#b6b3b4,West Campus,unreviewed,,
-597121,-523.2,-486.4,16.6,,Rancho Rio Eatery,osm,1.0,#766f6e,West Campus,unreviewed,,
+597121,-523.2,-486.4,16.6,,Rancho Rio Eatery,austin-2025-ortho,0.999,#aaa9a2,West Campus,aerial,"Rancho Rio Eatery, 2512 Rio Grande",https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.bestfoodtrucks.com/lots/ranchorio | https://thailiciousaustin.com/
 657520,-507.1,-1100.6,16.4,,2829 Salado Street Outbuilding,austin-2023,0.98,#707b7e,West Campus,aerial,2829 Salado Street Outbuilding,https://taxmaps.traviscountytx.gov/arcgis/rest/services/Parcels/FeatureServer/0/query?where=PROP_ID%3D210146&outFields=PROP_ID%2Csitus_address&returnGeometry=false&f=pjson | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-700279,-507.7,-484.9,15.3,,Rancho Rio Eatery,osm,1.0,#766f6e,West Campus,unreviewed,,
+700279,-507.7,-484.9,15.3,,Rancho Rio Eatery,austin-2025-ortho,0.999,#d7d8d3,West Campus,aerial,"Rancho Rio Eatery, 2512 Rio Grande",https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.bestfoodtrucks.com/lots/ranchorio | https://thailiciousaustin.com/
 592803,-869.7,-1129.7,15.2,,2834 Shoal Crest Avenue East Outbuilding,austin-2023,0.985,#666964,West Campus,aerial,2834 Shoal Crest Avenue East Outbuilding,https://taxmaps.traviscountytx.gov/arcgis/rest/services/Parcels/FeatureServer/0/query?where=PROP_ID%3D211111&outFields=PROP_ID%2Csitus_address&returnGeometry=false&f=pjson | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 718757,-602.7,-1132.5,15.2,,,austin-2023,0.993,#3e4048,West Campus,unreviewed,,
-501850,-534.7,-491.6,15.0,705 W 26TH ST,Rancho Rio Eatery,osm,1.0,#766f6e,West Campus,unreviewed,,
-596838,-530.5,-486.9,14.8,,Rancho Rio Eatery,osm,1.0,#766f6e,West Campus,unreviewed,,
+501850,-534.7,-491.6,15.0,705 W 26TH ST,Rancho Rio Eatery,austin-2025-ortho,1.0,#c8c8bf,West Campus,aerial,"Rancho Rio Eatery, 2512 Rio Grande",https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.bestfoodtrucks.com/lots/ranchorio | https://thailiciousaustin.com/
+596838,-530.5,-486.9,14.8,,Rancho Rio Eatery,austin-2025-ortho,0.998,#92928b,West Campus,aerial,"Rancho Rio Eatery, 2512 Rio Grande",https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://www.bestfoodtrucks.com/lots/ranchorio | https://thailiciousaustin.com/
 681729,-653.4,166.9,14.7,,,austin-2023,0.979,#3d3e3a,West Campus,unreviewed,,
 677327,-819.8,-581.4,14.6,,Escala Pool House,austin-city-footprint,0.999,#a09899,West Campus,partial-photo,"Escala at San Gabriel, 1000 W 26th",https://www.atproperties.com/4487842/1000-w-26th-st-114-austin-texas-78705-unlockmls | https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 550298,-657.6,-1075.7,14.2,,2828 Pearl Street Outbuilding,austin-2023,0.992,#94958f,West Campus,aerial,2828 Pearl Street Workshop and Outbuilding,https://data.austintexas.gov/resource/3syk-w9eu.json?permit_number=1994-009191%20BP | https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
