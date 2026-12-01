@@ -1125,6 +1125,36 @@ const SP=[
   yard:{facing:[0,1],roof:'side',rise:0.65}},
  {k:'rear592803',re:/^2834 Shoal Crest Avenue East Outbuilding$/,
   yard:{facing:[0,1],roof:'side',rise:0.63}},
+ {k:'rear508343',re:/^Zeta Beta Tau Southeast Court Building$/,
+  yard:{facing:[0,1],roof:'flat',rise:0.16}},
+ {k:'rear633851',re:/^Zeta Beta Tau Northwest Court Building$/,
+  yard:{facing:[0,1],roof:'flat',rise:0.16}},
+ {k:'rear424038',re:/^1107 West 22nd Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:1.06,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear676064',re:/^2101 Nueces Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:0.83,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear526398',re:/^San Gabriel Square South Outbuilding$/,
+  yard:{facing:[0,1],roof:'flat',rise:0.17}},
+ {k:'rear463420',re:/^2847 Shoal Crest Avenue Outbuilding$/,
+  yard:{facing:[0,-1],roof:'side',rise:0.7}},
+ {k:'rear463590',re:/^2401 Pearl Street Rear Building$/,
+  house:{facing:[0,1],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:0.94,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear633539',re:/^2305 Nueces Street Rear Building$/,
+  house:{facing:[0,1],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:0.95,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear464096',re:/^605 West 28th Street Outbuilding$/,
+  yard:{facing:[1,0],roof:'flat',rise:0.15}},
+ {k:'rear719826',re:/^408 West 21st Street Side Outbuilding$/,
+  yard:{facing:[1,0],roof:'side',rise:0.62}},
+ {k:'rear633641',re:/^407 West 27th Street Rear Building$/,
+  house:{facing:[-1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:1.03,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear654163',re:/^21st Street Co-op South Outbuilding$/,
+  yard:{facing:[1,0],roof:'hip',rise:0.61}},
+ {k:'rear527644',re:/^2206 Rio Grande Street East Outbuilding$/,
+  yard:{facing:[0,1],roof:'flat',rise:0.16}},
+ {k:'rear702817',re:/^913 West 29th Street Outbuilding$/,
+  yard:{facing:[0,-1],roof:'side',rise:0.56}},
+ {k:'rear468129',re:/^501 West 24th Street Parking-Side Outbuilding$/,
+  yard:{facing:[1,0],roof:'flat',rise:0.16}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -11614,7 +11644,18 @@ function build(b,s){
  if(s.k==='preservationWest')return preservationWest(b);
  if(s.k==='historicWest23')return historicWest23(b);
  if(s.k==='pearl2810Rear')return pearl2810Rear(b);
- if(s.yard)return pearlAccessory(b,s.yard);
+ if(s.yard){
+  const built=pearlAccessory(b,s.yard);
+  if(built&&s.k==='rear508343'){
+   const pool=[[-510.04,-850.96],[-499.0,-850.18],[-499.51,-845.48],[-510.04,-846.26]];
+   const G=gOf(GA,b.cx,b.cz);
+   const waterY=Y(...pool[0])+.11;
+   fillUp(G,[pool],waterY,CO('#469bb0'));
+   for(const edge of edgesOf(pool,(x,z)=>insideP(pool,x,z)))
+    midrisePart(G,edge,edge.L/2,waterY-.025,.065,edge.L+.12,.07,.17,'#bfb8a6');
+  }
+  return built;
+ }
  if(s.k==='pedroCottageC')return pedroCottageC(b,s);
  if(s.k==='gabriel2819')return gabriel2819(b,s);
  if(s.k==='sanPedroPlexes')return sanPedroPlexes(b);

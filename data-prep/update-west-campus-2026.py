@@ -4086,6 +4086,36 @@ def detail_rancho_rio_court(records):
     records.extend(units[1:])
 
 
+def detail_west_campus_courtyard_buildings(records):
+    sites = [
+        ("Zeta Beta Tau Southeast Court Building", (-495.1, -861.5), "#c4b9a3", "#bbc0c0", None),
+        ("Zeta Beta Tau Northwest Court Building", (-514.1, -882.7), "#c7bba4", "#b1b9b0", None),
+        ("1107 West 22nd Street Rear Building", (-1023.7, 63.8), "#b0a598", "#a1a1a0", (-1023.41, 67.5)),
+        ("2101 Nueces Street Rear Building", (-397.6, 211.5), "#a7a295", "#555b60", (-397.21, 215.05)),
+        ("San Gabriel Square South Outbuilding", (-892.1, -80.3), "#b3aea3", "#9c9b92", None),
+        ("2847 Shoal Crest Avenue Outbuilding", (-775.6, -1233.8), "#bcb6ac", "#aaa9a2", None),
+        ("2401 Pearl Street Rear Building", (-655.3, -302.2), "#b0a398", "#858886", (-652.25, -301.16)),
+        ("2305 Nueces Street Rear Building", (-378.5, -93.7), "#b9b7ab", "#c9cbc4", (-376.31, -87.06)),
+        ("605 West 28th Street Outbuilding", (-415.6, -787.3), "#b5b5a9", "#bbbdbe", None),
+        ("408 West 21st Street Side Outbuilding", (-299.9, 214.1), "#c3c3b3", "#c4c4b8", None),
+        ("407 West 27th Street Rear Building", (-249.5, -569.4), "#b6ad9b", "#8b918a", (-256.94, -568.3)),
+        ("21st Street Co-op South Outbuilding", (-616.8, 262.3), "#aca093", "#737875", None),
+        ("2206 Rio Grande Street East Outbuilding", (-607, 34.7), "#bdb5a8", "#b8c4c6", None),
+        ("913 West 29th Street Outbuilding", (-743.8, -1235.4), "#b3b3a3", "#aeb7b5", None),
+        ("501 West 24th Street Parking-Side Outbuilding", (-322.3, -177.8), "#b9b8ad", "#c6cbc5", None),
+    ]
+    for name, anchor, wall, roof, entry in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13] = wall, roof
+        if entry:
+            building[14] = list(entry)
+
+
+    records.append(["p", "pitch", "Zeta Beta Tau Basketball Court", [-512.92, -879.94, -502.91, -879.35, -503.42, -856.44, -514.28, -856.64], "basketball", "blue acrylic"])
+
+
 def detail_west22_robbins_compound(records):
     # The corner house was previously assigned the address of the brick triplex behind it.
     sites = [
@@ -4469,6 +4499,7 @@ def main():
     detail_west_campus_small_roofs(records)
     detail_west_campus_midblock_outbuildings(records)
     detail_rancho_rio_court(records)
+    detail_west_campus_courtyard_buildings(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)
