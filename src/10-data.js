@@ -117,7 +117,10 @@ function raster(rings,h,replace=false){let z0=1e9,z1=-1e9;for(const q of rings[0
 const APRON=(()=>{const c=[0,1].map(k=>FIELD.reduce((s,p)=>s+p[k],0)/4),ux=[FIELD[0][0]-FIELD[3][0],FIELD[0][1]-FIELD[3][1]],L=Math.hypot(...ux),e=[ux[0]/L,ux[1]/L],n=[-e[1],e[0]];return FIELD.map(p=>{const u=(p[0]-c[0])*e[0]+(p[1]-c[1])*e[1],v=(p[0]-c[0])*n[0]+(p[1]-c[1])*n[1],U=u+Math.sign(u)*7,V=v+Math.sign(v)*6;return[c[0]+e[0]*U+n[0]*V,c[1]+e[1]*U+n[1]*V]})})();
 const FC=[APRON.reduce((s,p)=>s+p[0],0)/4,APRON.reduce((s,p)=>s+p[1],0)/4];
 const onField=(x,z)=>{let k=false;for(let i=0,j=3;i<4;j=i++){const a=APRON[i],b=APRON[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])k=!k}return k};
-const GATES=[['West gate',527,250],['North gate',672,112],['East gate',792,262],['South gate',650,402]].map(([n,x,z])=>({n,x,z}));
+const GATES=[
+ ['W','West gate',527,250],['N','Gate 14',649,116],['E','East gate',792,262],
+ ['S','South gate',650,402],['N16','Gate 16',694,120],
+].map(([key,n,x,z])=>({key,n,x,z}));
 // Open roofs leave the covered parking navigable, with collision at the posts.
 const OPEN_ROOF_POST_HALF=.12;
 // Ground-level walls around the two photographed parking openings.

@@ -154,8 +154,13 @@ const stepBowl=(Z,R)=>{
 const lowNum=i=>i+1;
 /* ================= step: lower concourse (lv 1), gates, stands, lobbies, ramps ================= */
 const GW6=6;/* gate opening width */
-const GSR=[{n:'West gate',k:'W',s:VS+20,s2:null},{n:'North gate',k:'N',s:SWL+ARC/2},{n:'East gate',k:'E',s:SWL+ARC+22}];
-const gateSpot={W:{x:-(AX+DC1-4.6),z:-20,yaw:-PI/2},N:{x:0,z:-(AZ+DC1-4.6),yaw:0},E:{x:AX+DC1-4.6,z:-8,yaw:PI/2},S:{x:-9,z:AZ+DC1-4.6+.2,yaw:PI}};
+const GSR=[{n:'West gate',k:'W',s:VS+20,s2:null},{n:'Hall of Fame',k:'N',s:SWL+ARC/2},{n:'East gate',k:'E',s:SWL+ARC+22}];
+const hallGates=[{key:'N',x:-18,z:-141.5,yaw:0},{key:'N16',x:18,z:-141.5,yaw:0}];
+const gateSpot={
+ W:{x:-(AX+DC1-4.6),z:-20,yaw:-PI/2},E:{x:AX+DC1-4.6,z:-8,yaw:PI/2},
+ S:{x:-9,z:AZ+DC1-4.6+.2,yaw:PI},
+ ...Object.fromEntries(hallGates.map(g=>[g.key,g])),
+};
 const outDir={W:[-1,0],N:[0,-1],E:[1,0],S:[0,1]};
 const stepConc=(Z,R)=>{const G=Z.G,GF=Z.GF,L=Z.sg[1],cm=mul(col('#b9b3a6'),1);
  /* ring band floor, ceiling, outer wall with gates and window glass */
@@ -331,7 +336,19 @@ const stepHall=(Z,R)=>{const GH=Z.GH,G=Z.G,L=Z.sg[1],GF=Z.GF,H=5.2,Y=LCY;
  fl(GF,-3,-114,3,zv+.2,Y,WH,0,2,0,2);fl(G,-3,-114,3,zv+.2,Y+H,'#d8d4cb');wallV(G,L,-114,zv+.2,-3,Y,Y+H,'#e6dfcf');wallV(G,L,-114,zv+.2,3,Y,Y+H,'#e6dfcf');
  wallH(G,L,-26,26,-114,Y,Y+H,'#26262a',[[-1.6,1.6]]);plate2('HALL OF FAME','#bf5700','#ffffff',0,Y+4.4,-114.06,0,1,4.6,.7);plate2('FRANK DENIUS FAMILY UT ATHLETICS HALL OF FAME','#17120e','#ffd9a8',0,Y+3.6,-114.08,0,1,5.6,.4);
  fl(GF,-26,-140,26,-114,Y,col('#8d8b86'),-26/4,26/4,-140/4,-114/4);fl(GF,-6,-140,6,-114,Y+.01,col('#f4f1ea'),0,3,0,6);fl(G,-26,-140,26,-114,Y+H,'#0b0b0d');for(const z of[-120,-127,-134]){bx(G,0,Y+H-.12,z,50,.08,.12,'#2a2a2e');for(let x=-23;x<=23;x+=4.6)bx(Z.GL,x,Y+H-.3,z,.3,.18,.3,'#fff3d6')}
- wallV(G,L,-140,-114,-26,Y,Y+H,'#b5300f');wallV(G,L,-140,-114,26,Y,Y+H,'#26262a');wallH(G,L,-26,26,-140,Y,Y+H,'#26262a',[[-1.8,1.8]]);
+ wallV(G,L,-140,-114,-26,Y,Y+H,'#b5300f');
+ wallV(G,L,-140,-114,26,Y,Y+H,'#26262a');
+ wallH(G,L,-26,26,-140,Y,Y+H,'#26262a',[[-1.8,1.8],...hallGates.map(g=>[g.x-1.9,g.x+1.9])]);
+ for(const gate of hallGates){
+  const {key,x,z}=gate,name=GATES.find(g=>g.key===key).n;
+  fl(GF,x-1.9,-144,x+1.9,-140,Y,WH,0,1,0,1);
+  fl(G,x-1.9,-144,x+1.9,-140,Y+H,'#d8d4cb');
+  for(const offset of [-1.9,1.9])wallV(G,L,-144,-140,x+offset,Y,Y+H,'#d4cbbb');
+  wallH(G,L,x-1.9,x+1.9,-144,Y,Y+H,'#454953');
+  plate2(name.toUpperCase(),OR,'#ffffff',x,Y+3.6,-140,0,1,3.4,.65);
+  plate('HALL OF FAME  ·  CONCOURSE','#14233a','#ffffff',x,Y+2.9,-140.1,0,-1,3.4,.45);
+  Z.bld['gate'+key]={p:[x,z]};
+ }
 
  /* gallery A: black plinths with bronze figures, crystal footballs, glass cases, framed All-Americans, hanging Bevo banners, orange feature wall, benches */
  const bronze=(x,y,z,k=1)=>{const c='#8f5d2c';bx(GH,x-.12*k,y,z,.14*k,.5*k,.14*k,c);bx(GH,x+.12*k,y,z,.14*k,.5*k,.14*k,c);bx(GH,x,y+.5*k,z,.42*k,.55*k,.22*k,c);bx(GH,x,y+1.05*k,z,.2*k,.22*k,.2*k,c);bx(GH,x+.34*k,y+.9*k,z,.34*k,.1*k,.1*k,c);bx(GH,x-.32*k,y+.7*k,z,.3*k,.1*k,.1*k,c);bx(GH,x+.55*k,y+.86*k,z,.18*k,.16*k,.16*k,'#7a4a20')};
@@ -538,7 +555,7 @@ const seatAt=(kind,i,row,label)=>{let x,z,y,lv=0,ox,oz;
  S.lv=lv;S.sitT=0;S.run=null;ACT=null;S.seat={x,z,y,out:{x:ox,z:oz,lv},label};me.x=x;me.z=z;me.v=0;me.y=0;me.vy=0;me.yaw=camYaw=faceMid(x,z);S.H=y;S.sitOff=.34;S.world.position.y=-(y-.34);ins.segs=S.segs[lv];toast(label+'. Walk to stand up. Press E to make some noise.',4.5)};
 const standUp=()=>{const o=S.seat&&S.seat.out;S.seat=null;S.sitOff=0;if(o)put(o.x,o.z,me.yaw,o.lv)};
 const suiteAt=(num)=>{const sp=S.spots.find(q=>q.k==='suite'&&q.num===num);if(!sp)return;const w=sp.x<0?PI/2:-PI/2;put(sp.x,sp.z,w,2);toast('Suite '+num+'. Warm lights, a very big window. Walk out the door when you are ready.',4.5)};
-const gateOut=(k)=>{const nm={W:'West gate',N:'North gate',E:'East gate',S:'South gate'}[k],g=GATES.find(q=>q.n===nm);return g?{x:g.x,z:g.z,y:typeof Y==='function'?Y(g.x,g.z):0,yaw:Math.atan2(g.x-FC[0],-(g.z-FC[1]))}:{x:me.x,z:me.z,y:me.y,yaw:me.yaw}};
+const gateOut=(k)=>{const g=GATES.find(q=>q.key===k);return g?{x:g.x,z:g.z,y:typeof Y==='function'?Y(g.x,g.z):0,yaw:Math.atan2(g.x-FC[0],-(g.z-FC[1]))}:{x:me.x,z:me.z,y:me.y,yaw:me.yaw}};
 const leaveAt=(k)=>{ACT=null;ins.out=gateOut(k);leave()};
 const fire=()=>{const m=S.smk;if(!m||m.cd>0)return;m.cd=6;m.t=0;toast('Ready on the cannon. Cover your ears!',1.2);blip(520,.08);setTimeout(()=>blip(520,.08),380)};
 const boom=()=>{const m=S.smk;m.boom=1.6;m.rec=1;blip(70,.5);blip(48,.7);S.noise=1.05;S.noiseShow=4;S.game.h+=7;S.fx=3.4;S.fxText='TOUCHDOWN TEXAS';m.puffs.forEach((p,i)=>{p.userData={a:1,x:m.x+(i-4)*.25,y:1.5,z:m.z-2.6,vx:(R2()-.5)*2,vy:.6+R2()*.8,vz:-1-R2()*2.2};p.material.opacity=.7;p.visible=true});chime([392,523,659]);try{if(typeof roar==='function')roar()}catch{}};
@@ -611,7 +628,7 @@ function prompt(){
  if(ACT&&ACT.k==='kick'){if(ACT.fl>0)return null;return ACT.ph==='meter'?['E  Kick now',kickPress]:[`E  Line up the kick  (${ACT.made}/${ACT.n})`,kickPress]}
  if(ACT&&ACT.k==='pass'){if(ACT.fl>0)return null;return[`E  Throw  (${ACT.made}/${ACT.n})`,passPress]}
  const B=S.bld;
- if(S.lv===1)for(const k of['W','N','E','S']){const g=B['gate'+k];if(g&&hyp(g.p[0]-me.x,g.p[1]-me.z)<4.2)return['E  Leave through the '+({W:'West',N:'North',E:'East',S:'South'}[k])+' gate',()=>leaveAt(k)]}
+ if(S.lv===1)for(const {key,n} of GATES){const g=B['gate'+key];if(g&&hyp(g.p[0]-me.x,g.p[1]-me.z)<4.2)return['E  Exit • '+n,()=>leaveAt(key)]}
  if(S.lv===4){for(const sp of S.spots){if(sp.lv!==4)continue;if(hyp(sp.x-me.x,sp.z-me.z)<sp.r){if(sp.k==='run')return['E  Run out of the tunnel',runOut];if(sp.k==='tap')return['E  Tap the horns plaque',()=>{toast('You tap the plaque. Luck, speed, swagger.',2.6);chime([392,523]);S.noise=Math.min(1,S.noise+.3)}]}}}
  if(S.lv===0){for(const sp of S.spots){if(sp.lv!==0)continue;if(hyp(sp.x-me.x,sp.z-me.z)<sp.r){if(sp.k==='smokey')return S.smk.cd>0?null:['E  Fire Smokey the Cannon',fire];if(sp.k==='smokeyCard')return['E  Read about Smokey and the Cowboys',readSmokey];if(sp.k==='bevo')return['E  Say hello to Bevo',()=>toast('Bevo is the live mascot. Stay behind the handlers and keep your hands to yourself.',4)]}}
   if(hyp(me.x-0,me.z+18)<4)return['E  Kick a field goal',startKick];if(hyp(me.x-12,me.z-26)<4)return['E  Throw a pass',startPass];
@@ -628,9 +645,8 @@ function prompt(){
  return null}
 /* ================= enter / leave / hooks ================= */
 const nearGate=()=>{let b=null,bd=1e9;for(const g of GATES){const d=hyp(g.x-me.x,g.z-me.z);if(d<bd){bd=d;b=g}}return b};
-const gateKey=(g)=>g?({'West gate':'W','North gate':'N','East gate':'E','South gate':'S'}[g.n]||'W'):'W';
 function enter(opt){opt=opt||{};if(typeof T==='undefined'||!T.Scene)return false;
- const gk=opt.gate||gateKey(nearGate());
+ const gk=opt.gate||nearGate()?.key||'W';
  try{build()}catch(e){console.warn('DKR interior build failed',e);S=null;return false}
  const sc=S.scene,keep=ins?ins.out:gateOut(gk);if(ins)dispose();hideBubbles();st.fly=false;speedUi();
  GBB=[0,1].map(i=>({b:bubble(i?'#14233a':'#bf5700'),n:null,t:0}));for(const q of GBB){q.b.s.removeFromParent();sc.add(q.b.s);q.b.s.visible=false}
@@ -640,8 +656,8 @@ function enter(opt){opt=opt||{};if(typeof T==='undefined'||!T.Scene)return false
  st.ride=0;me.sc.visible=false;$('mini').hidden=true;
  if(opt.field)put(0,36,0,0);else{const g=gateSpot[gk]||gateSpot.W;put(g.x,g.z,g.yaw+PI,1)}
  drawBoard();toast(opt.field?'On the field at Darrell K Royal Texas Memorial Stadium. Walk to the wall and press E to pick a seat.':'Inside DKR. About 100,000 seats. Take a portal to your section, follow the ramps up, or press E at a portal for the full menu.',5);return true}
-function dkrAct(){if(ins||st.fly||st.leg)return null;const g=GATES.find(q=>Math.hypot(q.x-me.x,q.z-me.z)<6);if(!g)return null;
- return['E  Go inside DKR',()=>{mode='card';release();const k=gateKey(g);sheet('<h2>Darrell K Royal Texas Memorial Stadium</h2><p>Inside: concourses, portals into every section, suites, the press box, the Hall of Fame, the locker room and the tunnel.</p>',[['Concourse',()=>{mode='play';if(!DKRI.enter({gate:k}))goFld(g)}],['Field',()=>{mode='play';if(!DKRI.enter({gate:k,field:true}))goFld(g)}],['Never mind',()=>{mode='play'}]])}]}
+function dkrAct(){if(ins||st.fly||st.leg)return null;const g=nearGate();if(!g||hyp(g.x-me.x,g.z-me.z)>=6)return null;
+ return['E  Enter DKR • '+g.n,()=>{mode='card';release();const k=g.key;sheet('<h2>Darrell K Royal Texas Memorial Stadium</h2><p>Inside: concourses, portals into every section, suites, the press box, the Hall of Fame, the locker room and the tunnel.</p>',[[hallGates.some(h=>h.key===k)?'Enter Hall of Fame':'Enter concourse',()=>{mode='play';if(!DKRI.enter({gate:k}))goFld(g)}],['Field',()=>{mode='play';if(!DKRI.enter({gate:k,field:true}))goFld(g)}],['Never mind',()=>{mode='play'}]])}]}
 const goFld=(g)=>{/* fallback: the old outdoor 'Go onto the field' */const t=TUN.slice().sort((a,b)=>Math.hypot(a.x-g.x,a.z-g.z)-Math.hypot(b.x-g.x,b.z-g.z))[0];st.ride=0;me.sc.visible=false;place({x:t.x+t.nx*2,z:t.z+t.nz*2},Math.atan2(t.nx,-t.nz));toast('You are on the field at DKR. Press G for game day.',3.5);chime([392,523,659,784])};
 return{enter,tick,dkrAct,fyOf,ceilAt,nextLv,ringOf,RP,get S(){return S},build:()=>S,ent:{LCY,SLY,GATES:gateSpot,LB,UB,SB,RMP,TUNX,AX,AZ,DC0,DC1,DU0,CEIL2,f0,f2},test:{put,seatAt,menu}}
 })();
