@@ -3942,6 +3942,51 @@ def detail_upper_west_campus_rear_housing(records):
         alley[3][2*first+2:2*last] = [v for point in points for v in point]
 
 
+def detail_parcel_matched_accessory_buildings(records):
+    sites = [
+        ("Alpha Delta Pi Salado Side Building", (-541.3, -707.1), "#b4ad9d", "#686569", (-546.5, -697.86)),
+        ("French House Co-op Southwest Building", (-646.5, 176), "#a8a6a0", "#716c72", (-645.96, 179.8)),
+        ("2831 Pearl Street Garage Apartment", (-590.9, -1094.9), "#b5ac9e", "#514d53", (-590.56, -1089.8)),
+        ("1905 David Street Rear Building", (-1020.5, 173.3), "#aaa69f", "#7b7471", (-1029.54, 177.05)),
+        ("2840 Shoal Crest Avenue Garage and Workshop", (-862.8, -1180.4), "#a8a597", "#55574f", (-863.79, -1177.3)),
+        ("2304 Longview Street Rear Building", (-1127.5, -112.7), "#a2a397", "#57555c", (-1127.06, -108.75)),
+        ("1907 Pearl Street Rear Building", (-658.3, 261.3), "#b5aea5", "#777578", (-657.91, 265.65)),
+        ("2512 Pearl Street West Rear Building", (-727.5, -492.4), "#b4aba0", "#6f6b73", (-726.96, -488.2)),
+        ("1909 David Street Rear Building", (-1021.1, 142.5), "#a5a096", "#5e5758", (-1029.59, 146.3)),
+        ("2874 Shoal Crest Avenue Outbuilding", (-878.2, -1160.5), "#a9ab9f", "#9b9f9d", None),
+        ("2311 Shoal Creek Boulevard Rear Building", (-1154.6, -134.3), "#a3a294", "#555851", (-1160.28, -136.16)),
+        ("1202 West 22½ Street Rear Building", (-1143.3, -98.9), "#a2a297", "#555849", None),
+        ("1903 David Street West Outbuilding", (-1024.9, 191.3), "#b1a698", "#66574e", None),
+        ("2838 Shoal Crest Avenue Outbuilding", (-855.7, -1161.5), "#a6a194", "#595954", None),
+    ]
+    for name, anchor, wall, roof, entry in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13] = wall, roof
+        if entry:
+            building[14] = list(entry)
+
+    # The Alpha Delta Pi side building faces its Salado parking court.
+    parking_walk = ["r", "f", 1.4, [-550.7, -694.2, -546.2, -695.0, -546.5, -697.86], ""]
+    if parking_walk not in records:
+        records.append(parking_walk)
+
+    # Tie the 2831 Pearl garage drive into the alley shared with the Salado duplex.
+    start, end = (-591.3, -1050.7), (-580.6, -1172)
+    alley, = [row for row in records if row[:3] == ["r", "r", 4.5]
+              and {start, end} <= set(zip(row[3][::2], row[3][1::2]))]
+    points = list(zip(alley[3][::2], alley[3][1::2]))
+    node = (-587.85, -1089.8)
+    if node not in points:
+        first, last = sorted((points.index(start), points.index(end)))
+        revised = sorted([*points[first+1:last], node], key=lambda point: dist(points[first], point))
+        alley[3][2*first+2:2*last] = [value for point in revised for value in point]
+    garage_walk = ["r", "f", 1.2, [*node, -590.56, -1089.8], ""]
+    if garage_walk not in records:
+        records.append(garage_walk)
+
+
 def detail_west22_robbins_compound(records):
     # The corner house was previously assigned the address of the brick triplex behind it.
     sites = [
@@ -4321,6 +4366,7 @@ def main():
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
     detail_upper_west_campus_rear_housing(records)
+    detail_parcel_matched_accessory_buildings(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)
