@@ -3613,6 +3613,17 @@ def detail_parkside_and_west_mlk_office(records):
 
 def detail_leon_rio_and_west_side_housing(records):
     sites = [
+        ("2202 Leon Street", (-988.5, 16.), "#426276", "#525557",
+         (-987.22, 9.38), ((-983.3, 23.9), (-981.9, 6.7), (-982.23, 10.8), (-985.0, 10.4))),
+        ("2202 Leon Street Garage Apartment", (-989.3, 18.6), "#426276", "#646567",
+         (-988.99, 21.65), ((-983.3, 23.9), (-981.9, 6.7), (-983.09, 21.3))),
+        ("2505 Seton Avenue", (-394.1, -401.7), "#7e8386", "#514e4c",
+         (-397.8, -407.41), ((-408., -379.2), (-404.3, -423.), (-405.62, -407.4))),
+        ("Low Design Office", (-497.6, -1097.7), "#a39985", "#c7c7ca",
+         (-489.1, -1093.46), ((-485.4, -1110.2), (-496.3, -969.9), (-486.7, -1093.46))),
+        ("University Presbyterian Garden Wing", (-281.8, 11.2), "#b08f6c", "#9c5d48",
+         (-293.21, 21.8), ((-331.1, 107.2), (-318.2, -25.5), (-321.19, 5.25), (-314.25, 3.50),
+                          (-314.25, 6.61), (-304.6, 8.15), (-298.35, 11.45), (-297.4, 19.9))),
         ("1902 David Street Rear House", (-1128.9, 170.3), "#a49e8f", "#5d6366",
          (-1113.68, 165.12), ((-1081.2, 155.2), (-1082.2, 168.), (-1081.78, 162.68),
                              (-1102.9, 162.62), (-1112.8, 162.42), (-1113.24, 161.26))),
@@ -3714,6 +3725,15 @@ def detail_leon_rio_and_west_side_housing(records):
         if name == "ICC Austin Office":
             # The survey shows two full stories under the gable.
             building[5] = 44.0
+        if name == "2202 Leon Street":
+            building[5] = 43.90
+        if name == "2202 Leon Street Garage Apartment":
+            building[6] = "open-carport"
+            building[5] = 43.75
+        if name == "2505 Seton Avenue":
+            building[5] = 49.95
+        if name == "University Presbyterian Garden Wing":
+            building[5] = 40.45
         if not connection:
             continue
         start, end, node, *bends = connection

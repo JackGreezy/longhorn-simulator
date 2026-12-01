@@ -210,6 +210,13 @@ for(const b of blds){
    })
   : b.name==='San Gabriel Place Condominiums'?sanGabrielPlaceGround:[b.poly,...b.holes];
  for(const r of rings)r.forEach((p,i)=>addSeg(p,r[(i+1)%r.length]));
+ if(b.name==='2202 Leon Street Garage Apartment'){
+  const openX=Math.max(...b.poly.map(([x])=>x))-1;
+  b.poly.forEach((p,i)=>{
+   const q=b.poly[(i+1)%b.poly.length];
+   if(Math.min(p[0],q[0])<openX)addSeg(p,q);
+  });
+ }
 }
 for(const g of[LF,TP])if(g)g.p.forEach((p,i)=>addSeg(p,g.p[(i+1)%g.p.length]));
 APRON.forEach((p,i)=>addSeg(p,APRON[(i+1)%4]));

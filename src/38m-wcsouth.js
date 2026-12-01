@@ -936,6 +936,10 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'leon2202',re:/^2202 Leon Street(?: Garage Apartment)?$/},
+ {k:'seton2505',re:/^2505 Seton Avenue$/,sign:{t:'2505',c:'#f1efea'}},
+ {k:'lowDesignOffice',re:/^Low Design Office$/},
+ {k:'upcGarden',re:/^University Presbyterian Garden Wing$/},
  {k:'west22_1201',re:/^1201 West 22nd Street$/,house:{facing:[0,-1],trim:'#f0ecdd',door:'#b88c59',
   stories:2,roof:'side',rise:1.15,finish:'saladoLaps',frontGables:[.23,.74],bays:[.23,.74],
   columns:1,window:.98,porch:{kind:'open',width:3.72,depth:1.28,rail:'#e1decc',crossBrace:true}}},
@@ -3293,6 +3297,123 @@ function sanGabriel2846(b){
  return true;
 }
 
+function leonCottage2202(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=edges.find(e=>e.nx>.92&&e.L>5);
+ if(!front)return false;
+ const garage=b.name.endsWith('Garage Apartment');
+ const grade=Y(front.mx,front.mz),floor=grade+(garage?2.52:.13);
+ const trim='#e5e2d1',dark='#303a41',glass='#536b75',wall=b.col;
+ const eave=garage?b.roof-.92:floor+2.87;
+ for(const e of edges){
+  if(garage&&e!==front)strip(G,e,yMinAlong(e)-.14,floor,1,'saladoLaps','#3c505b',0,undefined,0);
+  strip(G,e,floor-.12,eave,1,'saladoLaps',wall,0,undefined,0);
+  midrisePart(G,e,e.L/2,eave-.15,.095,e.L+.10,.16,.26,trim);
+  if(e!==front&&e.L>4)for(const f of [.24,.70])
+   historicSash(G,e,e.L*f,floor+.82,.08,1.0,1.20,1,2,trim,glass);
+ }
+ surveyedRoof(G,b.poly,front,eave,b.roof,garage?'side':'hip',b.roofColor,wall);
+ if(garage){
+  for(const f of [.19,.51,.81])historicSash(G,front,front.L*f,floor+.61,.072,1.20,1.41,1,2,trim,glass);
+  for(const [x,z] of b.openRoofPosts)
+   box(G,x,Y(x,z)-.10,z,.23,floor-Y(x,z)+.11,.23,CO(wall));
+  return true;
+ }
+ const u=(b.entrance[0]-front.ax)*front.ux+(b.entrance[1]-front.az)*front.uz;
+ const fromNorth=f=>front.uz>0?front.L*f:front.L*(1-f);
+ for(const [fraction,width,height] of [[.40,.86,1.53],[.63,.93,1.55],[.86,.57,1.19]]){
+  const at=fromNorth(fraction),y=floor+(height<1.3?1.12:.58);
+  historicSash(G,front,at,y,.081,width,height,1,2,trim,glass);
+  for(const side of [-1,1])midrisePart(G,front,at+side*(width/2+.19),y,.11,.29,height,.06,dark);
+ }
+ midrisePart(G,front,u,floor,.065,.91,2.11,.12,trim);
+ midrisePart(G,front,u,floor+.04,.138,.75,1.99,.045,dark);
+ const radius=Math.min(1.45,u-.06,front.L-u-.06),peak=eave+2.02;
+ historicRoof(G,front,u-radius,u+radius,.23,-3.40,eave-.13,peak,0,[b.roofColor,b.roofColor,wall]);
+ const normal=[front.nx,0,front.nz],point=(x,y)=>PT(front,u+x,y,.254);
+ const trimLine=(x,y,z,h,w)=>qf(G,point(x,y),point(z,h),point(z,h-w),point(x,y-w),normal,CO(trim));
+ for(const side of [-1,1]){
+  trimLine(side*radius,eave-.09,0,peak+.022,.16);
+  trimLine(side*radius*.56,eave+.79,0,eave+.06,.10);
+ }
+ midrisePart(G,front,u,eave-.21,.262,radius*1.96,.18,.10,trim);
+ midrisePart(G,front,u,eave-.05,.27,.10,1.65,.06,trim);
+ historicSash(G,front,u,eave+.60,.307,.63,.72,1,2,trim,glass);
+ return true;
+}
+
+function setonFourplex(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=edges.find(e=>e.nx<-.94&&e.L>9);
+ if(!front)return false;
+ const grade=Y(front.mx,front.mz),base=grade+.13,eave=b.roof-2.49,landing=base+3.33;
+ const trim='#deddd5',red='#a65136',brick='#845845',roof=b.roofColor;
+ const u=front.L*.5,w=front.L*.44,left=u-w/2,right=u+w/2;
+ for(const e of edges){
+  strip(G,e,yMinAlong(e)-.13,eave,3,'saladoLaps',b.col,0,undefined,0);
+  midrisePart(G,e,e.L/2,eave-.15,.07,e.L+.08,.16,.16,'#5c5b56');
+  if(e!==front&&e.L>4)for(const f of [.23,.70])for(const y of [base+.63,base+3.61])
+   historicSash(G,e,e.L*f,y,.060,1.33,1.36,2,2,trim,'#52626a');
+ }
+ surveyedRoof(G,b.poly,front,eave,eave+.75,'side',roof,b.col);
+ for(const f of [.15,.85])for(const y of [base+.60,base+3.50])
+  historicSash(G,front,front.L*f,y,.068,1.47,1.39,2,2,trim,'#596773');
+ const center=facadeSpan(front,left,right);
+ strip(G,center,landing+2.02,eave+.86,2,'saladoLaps',red,0,undefined,.41);
+ midrisePart(G,front,u,landing+1.95,.21,w+.19,.19,.62,'#664d41');
+ historicRoof(G,front,left-.13,right+.13,.52,-3.9,eave+.84,b.roof,0,[roof,roof,red]);
+ const ventY=eave+1.34,normal=[front.nx,0,front.nz];
+ for(let i=0;i<8;i++){
+  const point=(angle,r)=>PT(front,u+Math.cos(angle)*r,ventY+Math.sin(angle)*r,.563);
+  tf(G,PT(front,u,ventY,.563),point(i*TAU/8,.30),point((i+1)*TAU/8,.30),normal,CO('#633d34'));
+ }
+ for(let i=-2;i<=2;i++)midrisePart(G,front,u,ventY+i*.086,.567,.43,.021,.018,'#c0856d');
+ historicSash(G,front,u,landing+2.68,.477,1.44,1.46,2,2,trim,'#57636d');
+ midrisePart(G,front,u,landing,.103,1.02,2.10,.17,'#464849');
+ for(const side of [-1,1]){
+  const centerU=u+side*(w*.28+.30),wallWidth=w*.48;
+  const wallEdge=facadeSpan(front,centerU-wallWidth/2,centerU+wallWidth/2);
+  midrisePart(G,front,centerU,base,.97,wallWidth,landing-base+.21,1.99,brick);
+  strip(G,wallEdge,base,landing+.20,2,'wedgewoodBrick','#caa09a',0,undefined,1.983);
+  midrisePart(G,front,centerU,landing+.16,1.94,wallWidth+.16,.13,.20,'#b07761');
+  historicSash(G,front,centerU,base+.91,2.006,.48,.78,2,3,'#bdab97','#4f5b53');
+  midriseRail(G,front,centerU-wallWidth/2,centerU+wallWidth/2,landing-.05,1.94,'#b9bbb2');
+ }
+ for(let i=0;i<18;i++)midrisePart(G,front,u,base,2.81-i*.142,1.02,(i+1)*(landing-base)/18,.17,'#aba497');
+ const [a,c]=[PT(front,u-.52,base+.86,2.87),PT(front,u-.52,landing+.86,.40)];
+ const rail=[front.ux,0,front.uz];
+ qf(G,a,c,[c[0],c[1]-.052,c[2]],[a[0],a[1]-.052,a[2]],rail,CO('#c1c4bb'));
+ const hoodY=landing+2.33,segments=10;
+ for(let i=0;i<segments;i++){
+  const at=t=>[u+w*.34*Math.cos(t),hoodY+.77*Math.sin(t)];
+  const [a,y]=at(i*Math.PI/segments),[b,h]=at((i+1)*Math.PI/segments);
+  qf(G,PT(front,a,y,1.34),PT(front,b,h,1.34),PT(front,b,h+.26,.15),PT(front,a,y+.26,.15),UP,CO('#62696c'));
+  tf(G,PT(front,u,hoodY,1.34),PT(front,a,y,1.34),PT(front,b,h,1.34),[front.nx,0,front.nz],CO('#65696d'));
+ }
+ s._sign=sign(front,u,hoodY+.41,.27,s.sign.i,s.sign.c,1.372);
+ return true;
+}
+
+function lowDesignOffice(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const alley=edges.find(e=>e.nx>.91&&e.L>4);
+ if(!alley)return false;
+ const grade=Y(alley.mx,alley.mz),eave=b.roof-.53;
+ for(const e of edges){
+  strip(G,e,yMinAlong(e)-.20,eave,1,'saladoLaps',b.col,0,undefined,0);
+  midrisePart(G,e,e.L/2,eave-.10,.09,e.L+.18,.14,.23,'#a6a39a');
+ }
+ // The repair permit describes a sliding replacement for the roll-up door.
+ const u=alley.L*.51,dark='#5f5d54';
+ midrisePart(G,alley,u,grade+.05,.071,2.52,2.42,.14,'#c4b5a0');
+ midrisePart(G,alley,u,grade+.11,.149,2.36,2.25,.046,dark);
+ midrisePart(G,alley,u,grade+2.39,.18,3.13,.094,.19,'#8e8a7f');
+ midrisePart(G,alley,u+.36,grade+.23,.19,.05,1.96,.037,'#999586');
+ const roofEdge=edges.filter(e=>e.nz<-.8).sort((a,c)=>c.L-a.L)[0];
+ surveyedRoof(G,b.poly,roofEdge||alley,eave,b.roof,'side',b.roofColor,b.col);
+ return true;
+}
+
 function surveyedHouseFront(b,s){
  const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
  const model=s.house,[nx,nz]=model.facing;
@@ -5642,6 +5763,46 @@ function universityPresbyterian(b){
   for(let i=0;i<4;i++)midrisePart(G,arcade,arcade.L*.65,grade-.49,3.45+i*.25,6.05,.49-i*.111,.32,'#94775c');
   for(const u of [arcade.L*.53,arcade.L*.77])
    midrisePart(G,arcade,u,grade+.13,3.34,.055,.81,.056,'#92968a');
+ }
+ return true;
+}
+
+function universityPresbyterianGarden(b){
+ const G=gOf(GA,b.cx,b.cz),sorted=[...b.poly].sort((a,c)=>a[1]-c[1]);
+ const north=sorted.slice(0,2).sort((a,c)=>a[0]-c[0]),south=sorted.slice(2).sort((a,c)=>a[0]-c[0]);
+ const at=(side,t)=>north[side].map((v,k)=>lerp(v,south[side][k],t));
+ const grade=Y(-293.5,21.8),tile=b.roofColor,brick='#a88969',rail='#dad1b8';
+ for(const [a,c,eave,rise,form] of [[0,.24,grade+2.44,1.24,'hip'],[.43,1,b.roof-1.64,1.64,'side']]){
+  const ring=[at(0,a),at(1,a),at(1,c),at(0,c)],edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+  for(const e of edges){
+   strip(G,e,yMinAlong(e)-.22,eave,1,'upcBrick',null,0,undefined,0);
+   midrisePart(G,e,e.L/2,eave-.14,.045,e.L+.04,.17,.18,'#7e6552');
+  }
+  surveyedRoof(G,ring,edges[1],eave,eave+rise,form,tile,brick);
+ }
+ const screen=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z)).find(e=>e.nx>.85);
+ if(screen){
+  const middle=facadeSpan(screen,screen.L*.25,screen.L*.43);
+  strip(G,middle,yMinAlong(middle)-.14,grade+1.69,1,'upcBrick',null,0,undefined,0);
+ }
+ // The 2012 garden has low curved brick walls and pale guardrails on its terrace.
+ const edge=[[-315.75,4.54],[-312.75,5.03],[-309.73,5.11],[-306.26,4.90],[-303.91,5.35],
+  [-301.25,6.68],[-298.86,6.87],[-295.80,6.79],[-290.50,7.33]];
+ for(let i=1;i+1<edge.length;i++){
+  const [a,c]=[edge[i],edge[i+1]],L=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L;
+  const e={ax:a[0],az:a[1],mx:(a[0]+c[0])/2,mz:(a[1]+c[1])/2,ux,uz,nx:-uz,nz:ux,L};
+  const base=yMinAlong(e)-.09,top=Y(e.mx,e.mz)+1.30;
+  addSeg(a,c);
+  for(const d of [-.17,.17])strip(G,e,base,top,1,'upcBrick',null,0,undefined,d);
+  midrisePart(G,e,L/2,top-.055,0,L+.025,.09,.43,'#bda084');
+ }
+ const walk=[[-313.4,25.4],[-310.44,23.1],[-306.8,22.47],[-303.6,22.49],[-300.31,23.51],[-298.38,25.72],[-297.79,28.55]];
+ for(let i=0;i+1<walk.length;i++){
+  const [a,c]=[walk[i],walk[i+1]],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;
+  const e={ax:a[0],az:a[1],ux,uz,nx:-uz,nz:ux,L};
+  const y=Y((a[0]+c[0])/2,(a[1]+c[1])/2)+.42;
+  midrisePart(G,e,L/2,y-.21,0,L+.05,.24,1.65,'#bcb09c');
+  midriseRail(G,e,.01,L,y,-.76,rail);
  }
  return true;
 }
@@ -11304,6 +11465,10 @@ function build(b,s){
  if(s.k==='zta')return zetaTauAlpha(b,s);
  if(s.k==='pearl21')return pearl21(b,s);
  if(s.k==='upc')return universityPresbyterian(b);
+ if(s.k==='upcGarden')return universityPresbyterianGarden(b);
+ if(s.k==='leon2202')return leonCottage2202(b);
+ if(s.k==='seton2505')return setonFourplex(b,s);
+ if(s.k==='lowDesignOffice')return lowDesignOffice(b);
  if(s.k==='regents26')return regentsWest26(b,s);
  if(s.k==='texanTower'||s.k==='galileo25')return sanGabrielCondos(b,s);
  if(s.profile==='block')return blockCourtyards(b,s);

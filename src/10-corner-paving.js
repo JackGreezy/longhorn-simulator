@@ -919,6 +919,23 @@ const westCampusPaving = [
       [-844.25,-440.75],[-844.48,-438.95],[-865.47,-439.20],
       [-869.77,-439.50],[-880.80,-440.86]],
   },
+  // Brick parking court and driveway at the rear of the Seton fourplex lot.
+  { material: 'brick',
+    outline: [[-405.45,-413.91],[-393.92,-414.13],[-394.75,-401.81],
+      [-405.76,-402.40],[-406.49,-406.73],[-406.02,-410.65]],
+  },
+  // Shared parking apron at 2202 Leon and the garage apartment.
+  { material: 'driveway',
+    outline: [[-987.56,7.29],[-982.48,7.68],[-983.15,16.69],[-982.32,20.85],
+      [-984.71,25.17],[-990.05,24.73],[-989.70,18.74],[-988.64,16.16]],
+  },
+  // West 29th studio access along the north wall and side alley.
+  { material: 'asphalt',
+    outline: [[-504.83,-1106.31],[-497.47,-1104.75],[-492.42,-1102.89],
+      [-485.86,-1100.67],[-486.73,-1094.18],[-489.76,-1094.54],
+      [-489.62,-1097.09],[-499.54,-1098.00],[-504.41,-1098.38]],
+    cars: [[-496.21,-1101.39,.16]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
