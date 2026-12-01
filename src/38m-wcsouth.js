@@ -936,6 +936,10 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'parksideOne',re:/^Parkside Residences Unit 1$/,parkside:1},
+ {k:'parksideTwo',re:/^Parkside Residences Unit 2$/,parkside:2},
+ {k:'parksideThree',re:/^Parkside Residences Unit 3$/,parkside:3},
+ {k:'waltersOffice',re:/^Walters Southwest Offices$/,sign:{t:'1010',c:'#565f60'}},
  {k:'sanGabriel2846',re:/^2846 San Gabriel Street$/},
  {k:'sanGabriel2846Garage',re:/^2846 San Gabriel Street Garage Apartment$/,house:{facing:[-1,0],trim:'#c7c5b9',door:'#626967',stories:2,roof:'side',rise:1.29,finish:'flat',garage:true,garageWidth:3.15,porch:{kind:'step',depth:.39,width:3.4}}},
  {k:'salado2834Rear',re:/^2834 Salado Street Rear Duplex$/,house:{facing:[1,0],trim:'#cbc4b1',door:'#676459',stories:2,roof:'side',rise:1.07,finish:'saladoLaps',entries:2,porch:{kind:'hood',depth:.65,width:2.64}}},
@@ -10831,7 +10835,85 @@ function boardwalkLeon(b,s){
  return true;
 }
 
+function parksideResidence(b,unit){
+ const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+ const street=edges.filter(e=>e.nz>.78).sort((a,c)=>c.L-a.L)[0];
+ if(!street)return false;
+ const base=b.mid,level=base+2.68,roof=b.roof;
+ const dark='#454741',wood='#78624c',glass='#53686a',wall=b.col;
+ for(const e of edges){
+  const grade=yMinAlong(e)-.23,front=e===street;
+  const lower=front?(unit===2?-.60:-1.46):0;
+  strip(G,e,grade,level,1,'flat',unit===2?dark:'#a59d90',0,undefined,lower);
+  strip(G,e,level,roof,2,'flat',wall,0,undefined,0);
+  if(e.L>2.7&&e.nz>.7){
+   const h=Math.min(2.31,roof-level-1.0),w=Math.min(e.L*.76,7.8),u=e.L*(unit===2?.47:.52);
+   historicSash(G,e,u,level+.63,.07,w,h,Math.min(5,Math.ceil(w/1.06)),1,dark,glass);
+   if(front){
+    midrisePart(G,e,e.L/2,level-.18,-.73,e.L,.18,1.45,'#d7d1c5');
+    const column=e.L*.19;
+    midrisePart(G,e,column,grade,.02,.13,level-grade,.15,dark);
+    const screenStart=e.L*.68,screenEnd=e.L*.93;
+    for(let u=screenStart;u<screenEnd;u+=.12)
+     midrisePart(G,e,u,level+.61,.165,.053,h+.10,.14,wood);
+   }
+  }else if(e.L>4.0&&e.nx>.7){
+   historicSash(G,e,e.L*.62,level+.87,.068,1.23,2.23,1,1,dark,glass);
+   if(unit===2)for(let u=.16;u<e.L-.12;u+=.39)
+    midrisePart(G,e,u,level+.06,.068,.049,roof-level-.13,.045,'#565850');
+  }
+ }
+ fillUp(G,[ring],roof,CO(b.roofColor));
+ for(const e of edges){
+  midrisePart(G,e,e.L*.5,roof-.15,.05,e.L+.08,.31,.13,wall);
+  if(e.L<4||e.nz<.78)continue;
+  midriseRail(G,e,.17,e.L-.17,roof+.13,-.16,wood);
+  for(const u of [e.L*.18,e.L*.79])
+   midrisePart(G,e,u,roof+.045,-.62,Math.min(1.66,e.L*.24),.52,.88,wood);
+ }
+ return true;
+}
+
+function waltersOffice(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const fronts=edges.filter(e=>e.nz>.89&&e.L>4);
+ const door=fronts.sort((a,c)=>c.mx-a.mx)[0];
+ if(!door)return false;
+ const roof=b.roof,entryGrade=Y(door.mx,door.mz);
+ const trim='#72868b',glass='#414d4d';
+ for(const e of edges){
+  const base=yMinAlong(e)-.19;
+  strip(G,e,base,roof,1,'flat',b.col,0,undefined,0);
+  midrisePart(G,e,e.L*.5,roof-.37,.14,e.L+.11,.32,.36,'#babdbc');
+  if(e.L<3)continue;
+  if(e===door){
+   historicSash(G,e,e.L*.46,entryGrade+.025,.07,2.5,2.47,2,1,'#929a95',glass);
+   midrisePart(G,e,e.L*.46,entryGrade-.13,.42,3.2,.15,1.58,'#a6a39a');
+  }else if(fronts.includes(e)){
+   historicSash(G,e,e.L*.53,base+.62,.046,e.L*.74,2.17,5,1,trim,glass);
+   for(const f of [.17,.47,.79]){
+    const width=.94,u=e.L*f;
+    for(let i=0;i<8;i++)midrisePart(G,e,u-width/2+i*.128,base,.42,.042,roof-base-.52,.094,trim);
+    for(let y=base+.34;y<roof-.52;y+=.29)
+     midrisePart(G,e,u,y,.42,width,.045,.09,trim);
+   }
+  }else if(e.L>7)historicSash(G,e,e.L*.54,base+.95,.055,e.L*.63,1.63,4,1,trim,glass);
+ }
+ fillUp(G,[b.poly],roof,CO(b.roofColor));
+ const u=door.L*.46,n=18,r=1.46,y=entryGrade+1.7;
+ for(let i=0;i<n;i++){
+  const a=i*Math.PI/n,c=(i+1)*Math.PI/n;
+  const at=(t,d)=>PT(door,u+Math.cos(t)*r,y+Math.sin(t)*r,d);
+  qf(G,at(a,.21),at(c,.21),at(c,1.30),at(a,1.30),[Math.cos((a+c)/2)*door.ux,Math.sin((a+c)/2),Math.cos((a+c)/2)*door.uz],CO(trim));
+ }
+ for(const edge of [u-r,u+r])midrisePart(G,door,edge,entryGrade,.74,.16,1.76,1.16,trim);
+ s._sign=sign(door,door.L*.8,entryGrade+2.16,.22,s.sign.i,s.sign.c,.18);
+ return true;
+}
+
 function build(b,s){
+ if(s.parkside)return parksideResidence(b,s.parkside);
+ if(s.k==='waltersOffice')return waltersOffice(b,s);
  if(s.k==='openParkingCanopy')return openParkingCanopy(b);
  if(s.k==='boardwalkLeon')return boardwalkLeon(b,s);
  if(s.k==='rioGrandeHalf')return rioGrandeHalf(b);

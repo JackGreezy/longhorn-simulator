@@ -10,6 +10,8 @@ import re
 EVIDENCE_TYPES = {'street-photo', 'partial-photo', 'storefront-photo', 'permit-elevation', 'aerial', 'address-only'}
 # Include modeled storefronts just beyond the approximate survey boundary.
 CORRIDOR_FOOTPRINTS = {
+    219566: 'Old 19th corridor',
+    421767: 'Old 19th corridor',
     733863: 'Guadalupe corridor',
     698307: 'Guadalupe corridor',
     466306: 'Guadalupe corridor',

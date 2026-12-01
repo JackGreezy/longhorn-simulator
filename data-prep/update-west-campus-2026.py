@@ -3574,6 +3574,40 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_parkside_and_west_mlk_office(records):
+    buildings = [
+        ("Parkside Residences Unit 1", (-1245.2, 111.9), "#dedbd0", "#c2beb0"),
+        ("Parkside Residences Unit 2", (-1243.1, 140.7), "#777771", "#b9b8ae"),
+        ("Parkside Residences Unit 3", (-1231.8, 142.8), "#d5d2c7", "#c6c4b5"),
+        ("Walters Southwest Offices", (-943, 240), "#d0d0ca", "#626364"),
+    ]
+    for name, anchor, wall, roof in buildings:
+        row, = [r for r in records if r[0] == "b" and tuple(r[7][0][:2]) == anchor]
+        row[1] = name
+        row.extend([None] * (14-len(row)))
+        row[10], row[13] = wall, roof
+    office, = [r for r in records if r[:2] == ["b", "Walters Southwest Offices"]]
+    entry = [-939.4, 242.0]
+    office.extend([None] * (15-len(office)))
+    office[14] = entry
+    sidewalk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                 and {-961.8, -914.7} <= set(r[3][::2])]
+    node = [-940.7, 251.08]
+    if node[0] not in sidewalk[3][::2]:
+        i = sidewalk[3][::2].index(-961.8)
+        j = sidewalk[3][::2].index(-914.7)
+        sidewalk[3][2*max(i,j):2*max(i,j)] = node
+    spur = ["r", "f", 1.40, node + entry, ""]
+    if spur not in records:
+        records.append(spur)
+    # Only the east end of Old 19th is inside the terrain. The Lamar junction
+    # is west of the map. Cliff Street is uphill without a connecting road here.
+    street = ["r", "r", 6.6, [-1270, 155.1, -1258.1, 157.7, -1246.6, 161.2,
+                            -1235.2, 164.6, -1225.6, 167.1, -1223.1, 166.4], "Old 19th Street"]
+    if street not in records:
+        records.append(street)
+
+
 def detail_leon_rio_and_west_side_housing(records):
     sites = [
         ("Boardwalk Townhomes Rear Building", (-886.1, -299.6), "#bcb08f", "#5b5453",
@@ -4034,6 +4068,7 @@ def main():
     detail_hole_in_the_wall(records)
     detail_upper_west_campus_rear_housing(records)
     detail_leon_rio_and_west_side_housing(records)
+    detail_parkside_and_west_mlk_office(records)
     detail_west22_robbins_compound(records)
     detail_parcel_matched_west_campus_houses(records)
     detail_surveyed_west_campus_houses_and_shops(records)

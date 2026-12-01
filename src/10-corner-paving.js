@@ -775,6 +775,18 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-1012.01,88.1],[-1005.65,88.51],[-1007.79,111.51],[-1013.14,111.04]],
   },
+  // The service lane and shared Parkside driveway are truncated at the terrain edge.
+  { material: 'driveway',
+    outline: [[-1258.7,155.0],[-1253.3,155.4],[-1253.4,120.1],[-1248.2,114.4],
+              [-1246.3,119.4],[-1248.0,148.9],[-1213.5,154.0],[-1214.7,157.7],[-1253.6,151.7]],
+  },
+  // Walters Southwest forecourt, including the five stalls off West MLK.
+  { material: 'concrete',
+    outline: [[-956.3,242.8],[-954.0,238.0],[-936.4,242.3],[-936.8,250.1],[-940.2,250.0],[-952.6,246.3]],
+    stalls: [[[-953.0,239.5],[-954.0,243.1]],[[-950.3,240.2],[-951.3,243.8]],
+             [[-947.6,240.9],[-948.6,244.6]],[[-944.9,241.6],[-945.9,245.3]],
+             [[-942.2,242.4],[-943.2,246.1]]],
+  },
   // Boardwalk Townhomes' Leon Street ramp to the parking level.
   { material: 'driveway',
     outline: [[-950.1,-306.2],[-934.81,-305.6],[-935.28,-298.26],[-950.70,-299.48]],
