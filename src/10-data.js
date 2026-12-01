@@ -128,7 +128,14 @@ const sanPedro2800Ground=[[-641.0,-832.3],[-632.1,-831.4],[-631.9,-832.8],[-621.
 const sanPedro2800Posts=[[-649.05,-829.75],[-649.44,-825.48],[-644.90,-832.47],[-644.90,-825.12]];
 const rioHeightsGround=[[-396.0,-923.5],[-383.9,-922.7],[-384.47,-913.65],[-396.55,-914.62]];
 const rioHeightsPosts=[[-409.42,-922.66],[-410.06,-916.13],[-401.48,-923.39],[-401.75,-915.15]];
-const northHousingGround=new Map([
+// The west half of the Cliff Street duplex spans the approach to its carport.
+const cliffDuplexGround=[
+ [-1179.1,75.9],[-1174.2,76.2],[-1174.5,82],[-1165.4,82.7],[-1165.5,83.9],
+ [-1159.4,84.3],[-1159.8,88.9],[-1175.5,87.74],[-1175.16,82.86],[-1179.52,82.52]
+];
+const cliffDuplexPosts=[[-1179.39,86.83],[-1175.71,87.13]];
+const coveredParkingGround=new Map([
+ ['1913 Cliff Street West Home',{ring:cliffDuplexGround,posts:cliffDuplexPosts,half:.15}],
  ['2800 San Pedro Street Duplex',{ring:sanPedro2800Ground,posts:sanPedro2800Posts,half:.17}],
  ['Rio Heights Condominiums',{ring:rioHeightsGround,posts:rioHeightsPosts,half:.20}],
 ]);
@@ -175,7 +182,7 @@ for(const b of blds)if(b.kind==='open-carport'){
    b.openRoofPosts.push([x+(farX-x)*inset,z+(farZ-z)*inset]);
  }
 }
-for(const b of blds){if(b.openRoofPosts)continue;const housing=northHousingGround.get(b.name);if(housing){raster([housing.ring],b.roof);continue}if(b.name==='Continental Flats'){for(const ring of continentalGround)raster([ring],b.roof);continue}raster(b.name==='Wynn Wood Condominiums'?[wynnWoodGround]:b.name==='2309 Longview Street Duplex'?[longview2309Ground]:b.name==='The Chimneys'?[chimneysGround]:b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
+for(const b of blds){if(b.openRoofPosts)continue;const housing=coveredParkingGround.get(b.name);if(housing){raster([housing.ring],b.roof);continue}if(b.name==='Continental Flats'){for(const ring of continentalGround)raster([ring],b.roof);continue}raster(b.name==='Wynn Wood Condominiums'?[wynnWoodGround]:b.name==='2309 Longview Street Duplex'?[longview2309Ground]:b.name==='The Chimneys'?[chimneysGround]:b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
 const inTrees=(()=>{const q=new Map();for(const w of ways){const sp=w.name==='Speedway'&&w.cls==='p';if(!sp&&w.cls!=='r')continue;const r=sp?w.w/2+.9:w.w/2-.2;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1];for(let u=Math.floor((Math.min(a[0],c[0])-r)/30);u<=Math.floor((Math.max(a[0],c[0])+r)/30);u++)for(let v=Math.floor((Math.min(a[1],c[1])-r)/30);v<=Math.floor((Math.max(a[1],c[1])+r)/30);v++){const k=u+'|'+v;(q.get(k)||q.set(k,[]).get(k)).push([a,c,r])}}}
  const sd=(x,z,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1e-9)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
  return trees.filter(t=>free(t[0],t[1])&&!pmaOpenPavement(t[0],t[1])&&!westCampusPavedAt(t[0],t[1])&&!(q.get(Math.floor(t[0]/30)+'|'+Math.floor(t[1]/30))||[]).some(([a,c,r])=>sd(t[0],t[1],a,c)<r))})();for(const t of inTrees)t[4]=Math.max(t[4],t[2]/2.5);
@@ -185,7 +192,7 @@ const addSeg=(a,b)=>{const i0=Math.floor((Math.min(a[0],b[0])-1)/CS),i1=Math.flo
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*4096+j;(segs.get(k)||segs.set(k,[]).get(k)).push([a[0],a[1],b[0],b[1]])}};
 for(const b of blds){
  const posts=b.openRoofPosts||b.undercroftPosts;
- const housing=northHousingGround.get(b.name);
+ const housing=coveredParkingGround.get(b.name);
  const rings=housing
   ? [housing.ring,...housing.posts.map(([x,z])=>{const d=housing.half;return [[x-d,z-d],[x+d,z-d],[x+d,z+d],[x-d,z+d]]})]
   : b.name==='Wynn Wood Condominiums'

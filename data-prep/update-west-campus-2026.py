@@ -3610,6 +3610,12 @@ def detail_parkside_and_west_mlk_office(records):
 
 def detail_leon_rio_and_west_side_housing(records):
     sites = [
+        ("1913 Cliff Street East Home", (-1139.1, 79.4), "#b1a394", "#d0cfc8",
+         (-1138.67, 81.88), ((-1132.4, 87.6), (-1131.15, 75.2), (-1131.82, 81.88))),
+        ("1913 Cliff Street West Home", (-1174.2, 76.2), "#a69b88", "#c0b9aa",
+         (-1179.88, 84.68), ((-1196.7, 62), (-1196.2, 92.8), (-1196.33, 84.68))),
+        ("Nueces Mosque Driveway Canopy", (-488.2, 307.1), "#7e7e7d", "#8b8b90",
+         (-465.48, 311.42), ((-461.72, 324.09), (-455.38, 251.85), (-460.61, 311.42))),
         ("1201 West 22nd Street", (-1144.5, 55.6), "#647976", "#50534f",
          (-1145.59, 54.71), ((-1133., 53.4), (-1175., 49.7), (-1145.59, 52.29))),
         ("1203 West 22nd Street", (-1158.9, 57.7), "#707986", "#625f5a",
@@ -3676,6 +3682,10 @@ def detail_leon_rio_and_west_side_housing(records):
         building[1] = name
         building.extend([None] * (15-len(building)))
         building[10], building[13], building[14] = wall, roof, list(entry)
+        if name == "Nueces Mosque Driveway Canopy":
+            # The street photograph shows a roof over the drive beside the house.
+            building[6] = "open-carport"
+            building[5] = 34.85
         if name == "1201 West 22nd Street":
             # The matching street photo and final permit show two stories up to the gables.
             building[5] = 38.65

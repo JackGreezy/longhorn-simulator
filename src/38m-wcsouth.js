@@ -1019,7 +1019,7 @@ const SP=[
  {k:'sanGabrielWest1905',re:/^San Gabriel West Condominiums$/,gallery:{siding:'#d6cdb0',rail:'#4c514b',door:'#31777b',floors:2}},
  {k:'theChimneys',re:/^The Chimneys$/},
  {k:'avalonPointe',re:/^Avalon Pointe$/},
- {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East) Parking Canopy$/},
+ {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East) Parking Canopy$|^Nueces Mosque Driveway Canopy$/},
  {k:'boardwalkLeonRear',re:/^Boardwalk Townhomes Rear Building$/,house:{facing:[1,0],trim:'#6b8178',door:'#47645e',stories:2,roof:'front',rise:1.65,finish:'saladoLaps',porch:{kind:'open',depth:.98,width:2.4}}},
  {k:'rioGrandeHalf',re:/^Rio Grande Condominiums$/},
  {k:'david1915',re:/^1915 David Street$/,house:{facing:[-1,0],trim:'#ded6c7',door:'#655e52',stories:2,roof:'side',rise:1.28,finish:'saladoLaps',porch:{kind:'open',depth:1.13,width:4.35,rail:'#a29b87'}}},
@@ -1105,6 +1105,7 @@ const SP=[
  ...[...WEST_22_SURVEY_FRONTAGES,...GRAHAM_SURVEY_FRONTAGES,...SAN_GABRIEL_RESIDENCES,...LONGVIEW_SURVEY_FRONTAGES,...ROBBINS_DAVID_SURVEY,...SHOAL_AREA_SURVEY,...NORTH_SURVEY_HOMES,...RECENT_SURVEY_FRONTAGES].map(([name,facade])=>({k:name,re:new RegExp(`^${name}$`),
   residence:{...facade,facing:facade.facing??[0,Number(name.split(' ')[0])%2?-1:1]}})),
  {k:'cranfillHouse',re:/^Cranfill House$/},
+ {k:'cliffDuplex',re:/^1913 Cliff Street (?:East|West) Home$/},
  {k:'cliff1911',re:/^1911 Cliff Street$/},
  {k:'sanGabriel1907',re:/^1907 San Gabriel Street$/},
  {k:'sanGabriel2101',re:/^2101 San Gabriel Street$/},
@@ -8415,6 +8416,56 @@ function southSanGabrielApartments(b,s){
  return true;
 }
 
+function cliffStreetDuplex(b){
+ const G=gOf(GA,b.cx,b.cz),west=b.name==='1913 Cliff Street West Home';
+ const outline=b.poly,roof=b.roof,upper=roof-2.87;
+ const sill=b.mid-.10,cedar='#815b47',trim='#4a4948',glass='#677e7d';
+ const walls=(ring,emit)=>edgesOf(ring,(x,z)=>insideP(ring,x,z)).forEach(emit);
+
+ walls(west?cliffDuplexGround:outline,e=>{
+  const bottom=yMinAlong(e)-.12;
+  strip(G,e,bottom,west?upper:roof-.19,1,'cliffCypress',west?cedar:'#a09588',0,undefined,0);
+  if(e.L<3.25) return;
+  if(!west&&e.nz>.93){
+   const count=Math.max(1,Math.round(e.L/3.65)),bay=e.L/count;
+   for(let i=0;i<count;i++)
+    historicSash(G,e,(i+.5)*bay,sill+.14,.06,bay*.77,roof-sill-.67,2,2,trim,glass);
+  }else if(west&&e.nz<-.92){
+   historicSash(G,e,e.L*.51,sill+.13,.06,Math.min(e.L*.66,3.35),2.22,2,1,trim,glass);
+  }
+ });
+ if(west){
+  for(const [x,z] of cliffDuplexPosts){
+   const bottom=Y(x,z)-.08;
+   box(G,x,bottom,z,.30,upper-.14-bottom,.30,CO(trim));
+  }
+  fillUp(G,[outline],upper-.13,CO('#746b5e'),[0,-1,0]);
+ }
+ walls(outline,e=>{
+  const end=west?e.nx<-.93:e.nx>.93;
+  if(west||end){
+   strip(G,e,upper-.12,roof-.12,1,'cliffCypress','#b0a498',0,undefined,.018);
+   for(let y=upper+.40;y<roof-.3;y+=.49)
+    midrisePart(G,e,e.L*.5,y,.029,e.L,.022,.039,'#827b71');
+  }
+  midrisePart(G,e,e.L*.5,roof-.13,0,e.L+.08,.14,.14,'#bcb4a6');
+  if(!end||e.L<4)return;
+  const u=e.L*.5,w=Math.min(e.L*.62,3.4);
+  historicSash(G,e,u,upper+.55,.073,w,1.28,2,1,trim,glass);
+  if(west){
+   midrisePart(G,e,u,upper-.17,.64,w+.18,.18,1.29,'#b3a593');
+   midrisePart(G,e,u,upper+.02,1.20,w,.91,.055,'#799b9f');
+   for(const at of [u-w/2,u,u+w/2])midrisePart(G,e,at,upper,1.23,.05,.97,.062,'#d0c7b8');
+  }else{
+   const doorY=Y(e.mx,e.mz)+.05;
+   midrisePart(G,e,u,doorY,.050,1.29,2.19,.11,cedar);
+   historicSash(G,e,u+1.23,doorY+.21,.048,1.15,2.05,1,1,trim,glass);
+  }
+ });
+ fillUp(G,[outline],roof-.012,CO(b.roofColor));
+ return true;
+}
+
 function cliffModernHouses(b,s){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const cranfill=s.k==='cranfillHouse',roof=b.roof,base=b.mid-.10;
@@ -11043,6 +11094,7 @@ function build(b,s){
  if(s.k==='sanRemo'||s.k==='sanGabriel2217'||s.k==='sanAntonio2008')return centralWestCampusFlats(b,s);
  if(s.k==='lowerDragRetail')return lowerDragRetail(b);
  if(s.k==='west23Congregational')return west23Congregational(b);
+ if(s.k==='cliffDuplex')return cliffStreetDuplex(b);
  if(s.k==='cranfillHouse'||s.k==='cliff1911')return cliffModernHouses(b,s);
  if(s.k==='sanGabriel2846')return sanGabriel2846(b);
  if(s.house)return surveyedHouseFront(b,s);
