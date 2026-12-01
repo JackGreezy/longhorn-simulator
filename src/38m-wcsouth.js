@@ -953,6 +953,22 @@ const SP=[
   stories:2,roof:'hip',rise:.91,finish:'flat',stairSide:[1,0],porch:{kind:'step',width:1.54,depth:.54}}},
  {k:'gerhardSchochRear',re:/^Gerhard-Schoch House Rear Building$/,house:{facing:[-1,0],trim:'#c6bdad',
   door:'#6c6255',stories:1,roof:'hip',rise:.72,finish:'saladoLaps',porch:{kind:'step',width:1.2,depth:.41}}},
+ {k:'david1902Rear',re:/^1902 David Street Rear House$/,house:{facing:[1,0],trim:'#ccc7b8',door:'#815f47',
+  stories:2,roof:'side',rise:1.32,finish:'saladoLaps',sill:.18,porch:{kind:'step',width:1.41,depth:.53}}},
+ {k:'frenchHouseRear',re:/^French House Co-op Rear Building$/,house:{facing:[0,1],trim:'#c1bbab',
+  door:'#68615b',stories:1,roof:'side',rise:.84,finish:'saladoLaps',porch:{kind:'step',width:1.38,depth:.51}}},
+ {k:'pearl1900Rear',re:/^1900 Pearl Street Rear Building$/,house:{facing:[1,0],trim:'#c3b9a9',door:'#6d5b50',
+  stories:1,roof:'hip',rise:.71,finish:'flat',porch:{kind:'step',width:1.44,depth:.39}}},
+ {k:'west22_702',re:/^702 West 22nd Street$/,house:{facing:[0,1],trim:'#c0b8a6',door:'#685b4b',
+  stories:2,roof:'hip',rise:1.22,finish:'saladoLaps',porch:{kind:'open',width:2.26,depth:.91}}},
+ {k:'west22_702Rear',re:/^702 West 22nd Street Garage Apartment$/,house:{facing:[1,0],trim:'#c4b9a7',
+  door:'#686154',stories:2,roof:'side',rise:.89,finish:'saladoLaps',porch:{kind:'step',width:1.27,depth:.45}}},
+ {k:'rio2200',re:/^2200 Rio Grande Street$/,house:{facing:[1,0],trim:'#e0d7c9',door:'#64493d',
+  stories:2,roof:'hip',rise:1.06,finish:'wedgewoodBrick',bays:[.2,.48,.79],
+  porch:{kind:'open',width:3.32,depth:1.14,upperSash:true}}},
+ {k:'rio2204',re:/^2204 Rio Grande Street$/,house:{facing:[1,0],trim:'#999c9b',door:'#555b59',
+  stories:2,roof:'hip',rise:1.44,finish:'wedgewoodBrick',window:1.13,shutters:'#929491',
+  porch:{kind:'open',width:4.30,depth:.89}}},
  {k:'stocktonNueces',re:/^Stockton Apartments$/,house:{facing:[1,0],trim:'#d5cbbb',windowTrim:'#c0b39f',
   door:'#5a4b42',stories:2,roof:'hip',rise:1.19,finish:'wedgewoodBrick',bays:[.2,.49,.79],
   sill:.58,stepRail:'#343630',porch:{kind:'open',depth:.73,width:1.76}}},
@@ -1019,7 +1035,7 @@ const SP=[
  {k:'sanGabrielWest1905',re:/^San Gabriel West Condominiums$/,gallery:{siding:'#d6cdb0',rail:'#4c514b',door:'#31777b',floors:2}},
  {k:'theChimneys',re:/^The Chimneys$/},
  {k:'avalonPointe',re:/^Avalon Pointe$/},
- {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East) Parking Canopy$|^Nueces Mosque Driveway Canopy$/},
+ {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East|1902 David Street) Parking Canopy$|^Nueces Mosque Driveway Canopy$/},
  {k:'boardwalkLeonRear',re:/^Boardwalk Townhomes Rear Building$/,house:{facing:[1,0],trim:'#6b8178',door:'#47645e',stories:2,roof:'front',rise:1.65,finish:'saladoLaps',porch:{kind:'open',depth:.98,width:2.4}}},
  {k:'rioGrandeHalf',re:/^Rio Grande Condominiums$/},
  {k:'david1915',re:/^1915 David Street$/,house:{facing:[-1,0],trim:'#ded6c7',door:'#655e52',stories:2,roof:'side',rise:1.28,finish:'saladoLaps',porch:{kind:'open',depth:1.13,width:4.35,rail:'#a29b87'}}},
@@ -3365,6 +3381,16 @@ function surveyedHouseFront(b,s){
   const y=floor+2.49;
   for(const u of [left+.13,right-.13])part(u,floor,depth-.07,porch.kind==='portico'?.25:.14,2.5,.23,trim);
   part(mid,y-.20,depth*.49,span+.22,.19,depth+.32,trim);
+  if(porch.upperSash){
+   const roofline=Math.min(eave+.54,top),upper=floor+(eave-floor)/stories;
+   part(mid,upper-.15,depth*.45,span,.20,depth+.24,trim);
+   part(mid,upper,depth-.02,span,.63,.16,trim);
+   for(const u of [left+.14,mid,right-.14])part(u,upper+.62,depth-.045,.11,1.60,.15,trim);
+   for(const u of [(left+mid)/2,(mid+right)/2])
+    historicSash(G,front,u,upper+.64,depth-.036,span*.37,1.35,3,1,trim,shade);
+   historicRoof(G,front,left-.11,right+.11,depth+.12,-.05,eave-.2,roofline,.49,
+    [b.roofColor,b.roofColor,trim]);
+  }
   if(porch.kind==='portico')
    historicRoof(G,front,left-.15,right+.15,depth+.14,-.03,y,y+(porch.peak??.53),0,[b.roofColor,b.roofColor,trim]);
   if(porch.rail){
@@ -8416,6 +8442,33 @@ function southSanGabrielApartments(b,s){
  return true;
 }
 
+function davidRearHouse(b,s){
+ if(!surveyedHouseFront(b,s))return false;
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const side=edges.find(e=>e.nx<-.93&&e.L>6.2);
+ if(!side)return false;
+ const y=b.mid+2.32,left=.43,right=side.L-.37,depth=4.48,width=right-left,u=(left+right)*.5;
+ const rail='#828882',wood='#565953',glass='#58666a',cedar='#956647';
+ const part=(x,h,d,w,t,p,c)=>midrisePart(G,side,x,h,d,w,t,p,c);
+ part(u,y-.22,depth*.50,width,.22,depth,wood);
+ for(let d=.15;d<depth-.07;d+=.16)part(u,y,d,width,.022,.126,'#656960');
+ for(const x of [left+.1,u,right-.1])for(const d of [.34,depth-.18]){
+  const [px,,pz]=PT(side,x,0,d),grade=Y(px,pz);
+  part(x,grade-.09,d,.18,y-grade+.09,.18,'#786c59');
+ }
+ const outer=depth-.09;
+ for(let h=.23;h<1;h+=.25)part(u,y+h,outer,width,.052,.077,rail);
+ for(const x of [left+.05,u,right-.05])part(x,y,outer,.094,1.02,.095,rail);
+ for(const x of [left+.05,right-.05]){
+  for(let h=.23;h<1;h+=.25)part(x,y+h,depth*.5,.063,.052,depth,rail);
+  part(x,y,.13,.092,1.02,.095,rail);
+ }
+ historicSash(G,side,u-.91,y+.033,.069,1.65,1.98,2,1,cedar,glass);
+ historicSash(G,side,u+1.02,y+.70,.074,1.96,1.14,2,1,'#bdbaad',glass);
+ part(u,y+1.98,.42,width+.46,.14,.96,'#636c6c');
+ return true;
+}
+
 function cliffStreetDuplex(b){
  const G=gOf(GA,b.cx,b.cz),west=b.name==='1913 Cliff Street West Home';
  const outline=b.poly,roof=b.roof,upper=roof-2.87;
@@ -8444,7 +8497,7 @@ function cliffStreetDuplex(b){
  walls(outline,e=>{
   const end=west?e.nx<-.93:e.nx>.93;
   if(west||end){
-   strip(G,e,upper-.12,roof-.12,1,'cliffCypress','#b0a498',0,undefined,.018);
+   strip(G,e,upper-.12,roof-.12,1,'flat','#b0a498',0,undefined,.018);
    for(let y=upper+.40;y<roof-.3;y+=.49)
     midrisePart(G,e,e.L*.5,y,.029,e.L,.022,.039,'#827b71');
   }
@@ -11094,6 +11147,7 @@ function build(b,s){
  if(s.k==='sanRemo'||s.k==='sanGabriel2217'||s.k==='sanAntonio2008')return centralWestCampusFlats(b,s);
  if(s.k==='lowerDragRetail')return lowerDragRetail(b);
  if(s.k==='west23Congregational')return west23Congregational(b);
+ if(s.k==='david1902Rear')return davidRearHouse(b,s);
  if(s.k==='cliffDuplex')return cliffStreetDuplex(b);
  if(s.k==='cranfillHouse'||s.k==='cliff1911')return cliffModernHouses(b,s);
  if(s.k==='sanGabriel2846')return sanGabriel2846(b);

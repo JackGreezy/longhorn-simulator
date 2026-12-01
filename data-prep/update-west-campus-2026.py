@@ -3610,6 +3610,23 @@ def detail_parkside_and_west_mlk_office(records):
 
 def detail_leon_rio_and_west_side_housing(records):
     sites = [
+        ("1902 David Street Rear House", (-1128.9, 170.3), "#a49e8f", "#5d6366",
+         (-1113.68, 165.12), ((-1081.2, 155.2), (-1082.2, 168.), (-1081.78, 162.68),
+                             (-1102.9, 162.62), (-1112.8, 162.42), (-1113.24, 161.26))),
+        ("1902 David Street Parking Canopy", (-1103.8, 162.5), "#777870", "#80847b",
+         (-1103.15, 165.38), None),
+        ("French House Co-op Rear Building", (-635., 169.2), "#a5a49a", "#817c83",
+         (-641.53, 173.04), None),
+        ("1900 Pearl Street Rear Building", (-749.5, 308.4), "#a09483", "#635d5b",
+         (-748.94, 300.83), None),
+        ("702 West 22nd Street", (-563.7, 79), "#aea89b", "#544a4a",
+         (-566.07, 79.74), ((-606.2, 83.7), (-540.5, 89.1), (-566.07, 87.00))),
+        ("702 West 22nd Street Garage Apartment", (-560.8, 55.2), "#aaa295", "#5a5250",
+         (-560.22, 58.77), None),
+        ("2200 Rio Grande Street", (-548.1, 78.8), "#96624c", "#5c5957",
+         (-546.11, 74.55), ((-537.1, 49.4), (-540.5, 89.1), (-539.25, 74.55))),
+        ("2204 Rio Grande Street", (-544.8, 49.2), "#666975", "#605d57",
+         (-539.24, 54.47), ((-537.1, 49.4), (-540.5, 89.1), (-537.53, 54.47))),
         ("1913 Cliff Street East Home", (-1139.1, 79.4), "#b1a394", "#d0cfc8",
          (-1138.67, 81.88), ((-1132.4, 87.6), (-1131.15, 75.2), (-1131.82, 81.88))),
         ("1913 Cliff Street West Home", (-1174.2, 76.2), "#a69b88", "#c0b9aa",
@@ -3682,6 +3699,8 @@ def detail_leon_rio_and_west_side_housing(records):
         building[1] = name
         building.extend([None] * (15-len(building)))
         building[10], building[13], building[14] = wall, roof, list(entry)
+        if name == "1902 David Street Parking Canopy":
+            building[6] = "open-carport"
         if name == "Nueces Mosque Driveway Canopy":
             # The street photograph shows a roof over the drive beside the house.
             building[6] = "open-carport"
@@ -3694,7 +3713,7 @@ def detail_leon_rio_and_west_side_housing(records):
             building[5] = 44.0
         if not connection:
             continue
-        start, end, node = connection
+        start, end, node, *bends = connection
         matches = []
         for way in records:
             if way[0] != "r":
@@ -3710,7 +3729,7 @@ def detail_leon_rio_and_west_side_housing(records):
             first, last = sorted((vertices.index(start), vertices.index(end)))
             points = sorted([*vertices[first+1:last], node], key=lambda point: dist(vertices[first], point))
             way[3][2*first+2:2*last] = [value for point in points for value in point]
-        spur = ["r", "f", 1.25, list(node+entry), ""]
+        spur = ["r", "f", 1.25, [v for point in (node, *bends, entry) for v in point], ""]
         if spur not in records:
             records.append(spur)
 
