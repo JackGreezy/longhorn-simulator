@@ -1063,6 +1063,38 @@ const SP=[
   yard:{facing:[0,-1],roof:'side',rise:0.54}},
  {k:'rear592864',re:/^2838 Shoal Crest Avenue Outbuilding$/,
   yard:{facing:[0,-1],roof:'side',rise:0.53}},
+ {k:'rear676414',re:/^Neill-Cochran Museum Storage Building$/,
+  museumOutbuilding:false},
+ {k:'rear611798',re:/^Neill-Cochran Museum Slave Quarters$/,
+  museumOutbuilding:true},
+ {k:'rear549669',re:/^2823 Salado Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:0.8,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear357820',re:/^2307 Shoal Creek Boulevard Rear Building$/,
+  house:{facing:[-0.79,0.61],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:1.02,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear462746',re:/^2831 San Gabriel Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:0.91,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear589372',re:/^2829 San Gabriel Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:0.93,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear614080',re:/^2834 San Gabriel Street Rear Building$/,
+  house:{facing:[-1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:1.05,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear502573',re:/^2830 San Gabriel Street Rear Building$/,
+  house:{facing:[-1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:1.23,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear503762',re:/^807 West 28½ Street Rear Building$/,
+  house:{facing:[1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:1.06,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear548330',re:/^2813 Salado Street Rear Building$/,
+  house:{facing:[-1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'hip',rise:0.92,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear570375',re:/^2820 Salado Street Rear Building$/,
+  yard:{facing:[0,1],roof:'side',rise:0.84}},
+ {k:'rear589665',re:/^2826 San Gabriel Street Rear Building$/,
+  house:{facing:[-1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:0.79,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear462854',re:/^2811 Salado Street Rear Building$/,
+  house:{facing:[-1,0],trim:'#c7c1b4',door:'#716c5d',stories:1,roof:'side',rise:1.07,finish:'saladoLaps',porch:{kind:'step',depth:.36,width:1.42}}},
+ {k:'rear526069',re:/^2825 Salado Street Outbuilding$/,
+  yard:{facing:[1,0],roof:'side',rise:0.62}},
+ {k:'rear25449',re:/^2311 Shoal Creek Boulevard East Outbuilding$/,
+  yard:{facing:[0.82,0.57],roof:'side',rise:0.55}},
+ {k:'rear657520',re:/^2829 Salado Street Outbuilding$/,
+  yard:{facing:[0,1],roof:'side',rise:0.47}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -9345,6 +9377,55 @@ function neillCochranMuseum(b){
  return true;
 }
 
+function neillCochranOutbuilding(b,quarters){
+ const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+ const front=edges.find(edge=>edge.nz>.9);
+ if(!front)return false;
+ const grade=Y(front.mx,front.mz),eave=b.roof-(quarters?.89:.85);
+ const stone=quarters?'#eeeae3':'#e9e0cc',trim='#e1dfd6',door='#4d4f48';
+ for(const edge of edges)
+  strip(G,edge,yMinAlong(edge)-.16,eave,quarters?2:1,'dosRiosStone',stone,0,()=>0,0);
+ surveyedRoof(G,ring,front,eave,b.roof,quarters?'hip':'front',b.roofColor,stone);
+ const part=(u,y,d,w,h,p,color)=>midrisePart(G,front,u,y,d,w,h,p,color);
+ if(!quarters){
+  const center=front.L*.50;
+  part(center,grade+.04,.066,2.63,2.12,.16,'#c7baa1');
+  part(center,grade+.09,.16,2.34,1.93,.07,'#58544a');
+  part(center,grade+.09,.205,.042,1.93,.028,'#a09a8c');
+  return true;
+ }
+
+ const lower=grade+.12,landing=Math.min(grade+2.63,eave-2.09);
+ const entry=front.L*.29,n=[front.nx,0,front.nz];
+ part(entry,landing,.065,1.04,1.88,.16,trim);
+ part(entry,landing+.051,.153,.80,1.73,.07,door);
+ part(front.L*.73,lower,.074,.83,1.73,.13,door);
+ historicSash(G,front,front.L*.77,landing+.44,.07,.50,.86,2,2,'#7d796c','#535b58');
+ const side=edges.find(edge=>edge.nx>.9);
+ if(side)historicSash(G,side,side.L*.52,landing+.45,.078,.55,.91,2,2,'#7d796c','#535b58');
+
+ const out=1.23,stair=entry+.55,run=Math.min(3.67,front.L-stair-.05),steps=16;
+ part(entry,landing-.11,out*.47,1.10,.16,out,trim);
+ for(let i=0;i<steps;i++){
+  const height=lerp(landing,lower,i/(steps-1));
+  part(stair+run*(i+.50)/steps,height-.11,out*.50,run/steps+.025,.11,1.02,trim);
+ }
+ for(const depth of [.18,1.18]){
+  for(let i=0;i<=4;i++){
+   const at=i/4;
+   part(stair+run*at,lerp(landing,lower,at),depth,.068,1.01,.068,trim);
+  }
+  for(const offset of [.48,.93]){
+   const a=PT(front,stair,landing+offset,depth),c=PT(front,stair+run,lower+offset,depth);
+   qf(G,a,c,[c[0],c[1]-.065,c[2]],[a[0],a[1]-.065,a[2]],n,CO(trim));
+  }
+ }
+ midriseRail(G,front,Math.max(.12,entry-.52),stair,landing+.05,1.18,trim);
+ box(G,b.cx-.95,b.roof-.46,b.cz-.62,.68,1.03,.66,CO(stone));
+ box(G,b.cx-.95,b.roof+.53,b.cz-.62,.78,.11,.77,CO('#817b71'));
+ return true;
+}
+
 function surveyedOffsetWings(G,b,eave,divide,profile){
  for(const direction of [-1,1]){
   const ring=[];
@@ -11431,6 +11512,7 @@ function build(b,s){
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
+ if(s.museumOutbuilding!==undefined)return neillCochranOutbuilding(b,s.museumOutbuilding);
  if(s.k==='pearl2800'||s.k==='pedro2816')return pearlSanPedroApartments(b,s);
  if(s.k==='westCampusCottages')return westCampusCottages(b);
  if(s.k==='west22Cottages')return west22Cottages(b);

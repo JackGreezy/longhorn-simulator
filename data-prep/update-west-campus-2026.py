@@ -3987,6 +3987,35 @@ def detail_parcel_matched_accessory_buildings(records):
         records.append(garage_walk)
 
 
+def detail_west_campus_small_roofs(records):
+    sites = [
+        ("Neill-Cochran Museum Storage Building", (-871, -171.4), "#b9af97", "#8b6150", (-875.6, -164.21)),
+        ("Neill-Cochran Museum Slave Quarters", (-865.4, -163), "#ccc5b5", "#aca698", (-868.4, -162.56)),
+        ("2823 Salado Street Rear Building", (-492.5, -1053.7), "#a6a298", "#626361", (-491.96, -1049.6)),
+        ("2307 Shoal Creek Boulevard Rear Building", (-1189.7, -116.1), "#ae9b88", "#745c51", (-1188.23, -112.95)),
+        ("2831 San Gabriel Street Rear Building", (-699.6, -1106.2), "#b09479", "#875b46", (-692.96, -1101.25)),
+        ("2829 San Gabriel Street Rear Building", (-692.2, -1082.6), "#a7a195", "#635950", (-691.21, -1086.4)),
+        ("2834 San Gabriel Street Rear Building", (-778.1, -1141.7), "#b4b4a7", "#60665f", (-779.19, -1138.35)),
+        ("2830 San Gabriel Street Rear Building", (-770.2, -1103.1), "#b5b1a8", "#838481", (-778.44, -1100.6)),
+        ("807 West 28½ Street Rear Building", (-619.2, -999.1), "#bdb5a1", "#8d8778", (-618.81, -995.75)),
+        ("2813 Salado Street Rear Building", (-506.3, -951.4), "#a6a59d", "#585656", (-512.19, -947.5)),
+        ("2820 Salado Street Rear Building", (-572.2, -990), "#ac9c89", "#645147", None),
+        ("2826 San Gabriel Street Rear Building", (-778, -1081.4), "#9f9b91", "#676055", (-785.29, -1079.1)),
+        ("2811 Salado Street Rear Building", (-498.6, -920.6), "#b5b9ad", "#828785", (-504.94, -923.7)),
+        ("2825 Salado Street Outbuilding", (-493.4, -1065.4), "#a8a8a0", "#6e7377", None),
+        ("2311 Shoal Creek Boulevard East Outbuilding", (-1131.5, -124.7), "#a29f94", "#686963", None),
+        ("2829 Salado Street Outbuilding", (-505.2, -1099.3), "#a19e94", "#707b7e", None),
+    ]
+    for name, anchor, wall, roof, entry in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13] = wall, roof
+        if entry:
+            building[14] = list(entry)
+
+
+
 def detail_west22_robbins_compound(records):
     # The corner house was previously assigned the address of the brick triplex behind it.
     sites = [
@@ -4367,6 +4396,7 @@ def main():
     detail_hole_in_the_wall(records)
     detail_upper_west_campus_rear_housing(records)
     detail_parcel_matched_accessory_buildings(records)
+    detail_west_campus_small_roofs(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)
