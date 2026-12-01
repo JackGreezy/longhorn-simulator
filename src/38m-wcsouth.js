@@ -10903,7 +10903,8 @@ function waltersOffice(b,s){
  const u=door.L*.46,n=18,r=1.46,y=entryGrade+1.7;
  for(let i=0;i<n;i++){
   const a=i*Math.PI/n,c=(i+1)*Math.PI/n;
-  const at=(t,d)=>PT(door,u+Math.cos(t)*r,y+Math.sin(t)*r,d);
+  const at=(t,d,radius=r)=>PT(door,u+Math.cos(t)*radius,y+Math.sin(t)*radius,d);
+  qf(G,at(a,1.30),at(c,1.30),at(c,1.30,r-.15),at(a,1.30,r-.15),[door.nx,0,door.nz],CO(trim));
   qf(G,at(a,.21),at(c,.21),at(c,1.30),at(a,1.30),[Math.cos((a+c)/2)*door.ux,Math.sin((a+c)/2),Math.cos((a+c)/2)*door.uz],CO(trim));
  }
  for(const edge of [u-r,u+r])midrisePart(G,door,edge,entryGrade,.74,.16,1.76,1.16,trim);

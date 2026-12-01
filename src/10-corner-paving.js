@@ -777,8 +777,8 @@ const westCampusPaving = [
   },
   // The service lane and shared Parkside driveway are truncated at the terrain edge.
   { material: 'driveway',
-    outline: [[-1258.7,155.0],[-1253.3,155.4],[-1253.4,120.1],[-1248.2,114.4],
-              [-1246.3,119.4],[-1248.0,148.9],[-1213.5,154.0],[-1214.7,157.7],[-1253.6,151.7]],
+    outline: [[-1258.7,155.0],[-1253.4,120.1],[-1248.2,114.4],[-1246.3,119.4],
+              [-1248.0,148.9],[-1213.5,154.0],[-1214.7,157.7],[-1252.2,152.8]],
   },
   // Walters Southwest forecourt, including the five stalls off West MLK.
   { material: 'concrete',
