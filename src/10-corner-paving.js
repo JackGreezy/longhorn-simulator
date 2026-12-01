@@ -184,6 +184,10 @@ const westCampusPaving = [
   { material: 'gravel',
     outline: [[-892.89,-161.57],[-882.36,-162.95],[-872.0,-162.16],[-868.26,-156.48],[-869.28,-144.54],[-873.7,-140.62],[-878.96,-138.86],[-890.85,-140.43],[-893.4,-148.45]],
   },
+  // Pavement below the west end of the Nueces Mosque driveway canopy.
+  { material: 'driveway',
+    outline: [[-497.18,307.56],[-488.18,308.15],[-488.18,314.61],[-492.08,314.41],[-497.68,312.65]],
+  },
   // Drive into the covered bay behind 2512 Pearl Street.
   { material: 'driveway',
     outline: [[-723.69,-493.4],[-718.25,-493.0],[-718.76,-485.17],[-723.52,-485.17]],

@@ -3489,6 +3489,7 @@ REMOVED_FOOTPRINTS = {
     592281: ("Former house at 2821 Salado", "demolished", (-519.1, -1021.1), 179),
     732942: ("Former garage at 2821 Salado", "demolished", (-496.7, -1027.6), 33),
     715150: ("Former apartments at 2610 Hume Place", "redeveloped", (-240.95, -550.65), 329.7),
+    720468: ("Former rear roof at 2829 Salado", "demolished", (-506.6, -1095.5), 35.59),
     716217: ("Former accessory roof at 2406 Guadalupe", "demolished", (-264.8, -224.7), 32.43),
     697425: ("Tree strip east of Sterling House", "vegetation", (-607.3, 143.1), 132.47),
     719569: ("Former cottage at 1915 Robbins Place", "relocated", (-933.2, 123.2), 178),
@@ -4155,6 +4156,34 @@ def detail_remaining_parcel_outbuildings(records):
     sparq[7] = [ring for ring in sparq[7] if tuple(ring[:2]) not in glazed_openings]
 
 
+def detail_historic_aerial_rear_roofs(records):
+    sites = [
+        ("2311 Longview Street Rear Building", (-1032, -152.8), "#a69c8c", "#82766b", (-1024.31, -155.75)),
+        ("Rear Roof between 2828 and 2832 Salado Street", (-567.7, -1067.6), "#b1ab9e", "#626462", (-572.1, -1067.21)),
+        ("2839 Shoal Crest Avenue Alley Outbuilding", (-779.3, -1174.7), "#aaa596", "#78756b", None),
+        ("2831 Shoal Crest Avenue North Rear Building", (-785.6, -1127.9), "#b0a79a", "#77736a", (-785.16, -1124.05)),
+        ("2831 Shoal Crest Avenue South Outbuilding", (-785.6, -1118.3), "#b6b6a9", "#a0aaa9", None),
+        ("2833 Shoal Crest Avenue Rear Outbuilding", (-785, -1133.8), "#aca191", "#7b675c", None),
+        ("2813 Salado Street Side Roof", (-510.9, -937.3), "#aca69a", "#adb1af", None),
+        ("Hardin House West Outbuilding", (-637.9, 32.1), "#b2b3a8", "#9badaf", None),
+        ("2833 Pearl Street Outbuilding", (-608.7, -1100.6), "#a39c8c", "#62594f", None),
+    ]
+    for name, anchor, wall, roof, entry in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13] = wall, roof
+        if entry:
+            building[14] = list(entry)
+
+
+    canopy, = [row for row in records if row[0] == "b" and row[7][0][:2] == [-488.7, 308.9]]
+    canopy[1] = "Nueces Mosque West Canopy"
+    canopy[5] = 34.85
+    canopy[6] = "open-carport"
+    canopy[13] = "#8b8b90"
+
+
 def detail_west22_robbins_compound(records):
     # The corner house was previously assigned the address of the brick triplex behind it.
     sites = [
@@ -4540,6 +4569,7 @@ def main():
     detail_rancho_rio_court(records)
     detail_west_campus_courtyard_buildings(records)
     detail_remaining_parcel_outbuildings(records)
+    detail_historic_aerial_rear_roofs(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)
