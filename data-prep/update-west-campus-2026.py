@@ -4171,6 +4171,10 @@ def detail_historic_aerial_rear_roofs(records):
         ("1206 West 22½ Street Detached Studio", (-1179, -90.5), "#b6ac9d", "#666762", (-1172.31, -93.75)),
         ("2313 Shoal Creek Boulevard Detached Garage", (-1134.5, -161.9), "#aca493", "#6b655e", (-1139.33, -167.39)),
         ("713 Graham Place Detached Garage", (-607.2, -416.9), "#aca598", "#666460", (-606.56, -415.25)),
+        ("909 West 23rd Street Northwest Rear Building", (-769.8, -102.2), "#a9a59d", "#6c6f65", None),
+        ("909 West 23rd Street North Outbuilding", (-761.2, -84.5), "#b1aba0", "#77756b", None),
+        ("2313 Shoal Creek Boulevard East Outbuilding", (-1124.3, -166.9), "#a9a69d", "#727778", None),
+        ("2837 Pearl Street North Outbuilding", (-613.7, -1149.5), "#afafa2", "#92948b", None),
     ]
     for name, anchor, wall, roof, entry in sites:
         building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
@@ -4186,6 +4190,13 @@ def detail_historic_aerial_rear_roofs(records):
     canopy[5] = 34.85
     canopy[6] = "open-carport"
     canopy[13] = "#8b8b90"
+
+
+    carport, = [row for row in records if row[0] == "b" and row[7][0][:2] == [-1153.8, -146.3]]
+    carport[1] = "2311 Shoal Creek Boulevard Parking Canopy"
+    carport[6] = "open-carport"
+    carport.extend([None] * (14-len(carport)))
+    carport[13] = "#5e5c54"
 
 
 def detail_west22_robbins_compound(records):
