@@ -771,6 +771,10 @@ const westCampusPaving = [
   { material: 'concrete',
     outline: [[-731.68,306.68],[-730.04,306.80],[-730.04,316.81],[-731.70,316.26]],
   },
+  // Alley access to the garages behind 1101 West 22nd Street.
+  { material: 'driveway',
+    outline: [[-1012.01,88.1],[-1005.65,88.51],[-1007.79,111.51],[-1013.14,111.04]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

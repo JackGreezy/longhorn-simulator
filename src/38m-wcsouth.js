@@ -885,7 +885,6 @@ const ROBBINS_DAVID_SURVEY=[
  ['1902 Robbins Place',{wall:'#c4bca8',trim:'#e1dece',door:'#656c69',roof:'front',porch:.12,offset:.59,bays:[.30,.82],facing:[1,0]}],
  ['1907 Robbins Place',{wall:'#c4ad85',trim:'#dfdacf',door:'#71746a',roof:'cap',stories:2,finish:'masonry',offset:.21,bays:[.17,.73],balconyEnd:true,facing:[-1,0]}],
  ['1913 Robbins Place',{wall:'#a97b64',trim:'#e0ded4',door:'#654139',roof:'front',gableColor:'#dedcd0',finish:'brick',porch:.28,offset:.21,bays:[.47,.59],arch:true,porchArch:.82,facing:[-1,0]}],
- ['1918 Robbins Place',{wall:'#bcb5a0',trim:'#d0cbb9',door:'#6d6a58',roof:'hip',stories:2,porch:.36,posts:3,flatPorch:true,offset:.54,bays:[.22,.76],facing:[1,0]}],
  ['1905 David Street',{wall:'#acaa93',trim:'#dedac9',door:'#803f32',roof:'front',porch:.54,posts:2,entryGable:true,offset:.70,bays:[.22,.36],balustrade:true,facing:[-1,0]}],
  ['1913 David Street',{wall:'#b9b8ad',trim:'#dedbd1',door:'#777d6a',roof:'hip',porch:.39,posts:2,flatPorch:true,offset:.24,bays:[.57,.82],facing:[-1,0]}],
  ['1909 Cliff Street Bungalow',{wall:'#ccc7b5',trim:'#e1dfd4',door:'#6d726b',roof:'hip',porch:.67,posts:3,flatPorch:true,piers:'#978b79',offset:.48,bays:[.18,.77,.89],facing:[-1,0]}],
@@ -937,6 +936,11 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
+ {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
+ {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
+ {k:'robbins1918Aux',re:/^1918 Robbins Place Garage Apartment$/,house:{facing:[1,0],trim:'#c6c2ae',door:'#7b7565',stories:1,roof:'side',rise:1.10,finish:'saladoLaps',bays:[.20,.81],window:.78,porch:{kind:'hood',depth:.51,width:1.22}}},
+ {k:'robbinsGarageRow',re:/^Robbins Place Garage Row$/},
  {k:'david1914',re:/^1914 David Street$/,house:{facing:[1,0],trim:'#e0d7c5',door:'#cbbfa8',stories:1,roof:'hip',rise:1.77,finish:'saladoLaps',window:1.24,sill:.53,porch:{kind:'portico',depth:1.23,width:6.72,peak:1.50}}},
  {k:'david1914Garage',re:/^1914 David Street Garage Apartment$/,house:{facing:[-1,0],trim:'#ddd4c0',door:'#756c5e',stories:2,roof:'front',rise:1.53,finish:'saladoLaps',garage:true,porch:{kind:'step',depth:.40,width:1.07}}},
  {k:'cliff1907',re:/^1907 Cliff Street$/,house:{facing:[-1,0],trim:'#d4c8ad',door:'#72675c',stories:2,roof:'hip',rise:1.57,finish:'flat',sideGable:.54,porch:{kind:'open',depth:1.14,width:3.81}}},
@@ -3147,6 +3151,28 @@ function westCampusLoftGallery(b,profile){
  return true;
 }
 
+function robbinsGarageRow(b){
+ const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+ const front=edges.find(e=>e.nx<-.9&&e.L>20);
+ if(!front)return false;
+ const eave=b.roof-1.03,trim='#a4a18e',panel='#bdb7a0';
+ for(const e of edges){
+  strip(G,e,yMinAlong(e)-.16,eave,1,'saladoLaps',b.col,64,undefined,0);
+  midrisePart(G,e,e.L/2,eave-.15,.07,e.L+.13,.18,.27,trim);
+ }
+ surveyedRoof(G,ring,front,eave,b.roof,'side',b.roofColor,b.col);
+ const span=front.L/7;
+ for(let bay=0;bay<7;bay++){
+  const u=span*(bay+.5),[x,,z]=PT(front,u,0,.59);
+  const grade=Y(x,z),height=Math.min(2.15,eave-grade-.20);
+  if(height<1.35)continue;
+  midrisePart(G,front,u,grade+.035,.08,span-.41,height,.15,panel);
+  for(let k=1;k<5;k++)midrisePart(G,front,u,grade+height*k/5,.16,span-.48,.033,.034,'#888572');
+  for(const d of [-1,1])midrisePart(G,front,u+d*(span-.37)/2,grade,.16,.08,height+.13,.09,trim);
+ }
+ return true;
+}
+
 function surveyedHouseFront(b,s){
  const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
  const model=s.house,[nx,nz]=model.facing;
@@ -3200,7 +3226,10 @@ function surveyedHouseFront(b,s){
   const width=Math.min(front.L*.74,2.75),u=front.L*.5;
   part(u,floor,.08,width,2.14,.14,'#847c6c');
   for(let i=1;i<=6;i++)part(u,floor+i*.29,.16,width-.08,.035,.020,'#a59b85');
- }else part(entry,floor,.065,.94,height,.12,door);
+ }else{
+  const doors=model.entries??1;
+  for(let i=0;i<doors;i++)part(entry+(i-(doors-1)/2)*.98,floor,.065,.83,height,.12,door);
+ }
  if(porch.arched){
   const n=[front.nx,0,front.nz],r=.49;
   for(let i=0;i<10;i++){
@@ -10771,6 +10800,7 @@ function build(b,s){
  if(s.k==='block25East'||s.k==='block25West')return blockOn25th(b,s);
  if(s.k==='loneStarLofts')return loneStarLofts(b,s);
  if(s.house)return surveyedHouseFront(b,s);
+ if(s.k==='robbinsGarageRow')return robbinsGarageRow(b);
  if(s.k==='shops915West24')return shopsWest24th915(b);
  if(s.k==='sanGabriel2110')return sanGabriel2110(b);
  if(s.k==='pearl1907')return pearl1907(b,s);

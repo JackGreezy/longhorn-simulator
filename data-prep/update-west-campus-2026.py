@@ -3574,6 +3574,39 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_west22_robbins_compound(records):
+    # The corner house was previously assigned the address of the brick triplex behind it.
+    sites = [
+        ("1101 West 22nd Street House", (-970.4, 84), "#e4dfca", "#68655e",
+         (-976.43, 72.85), "f", 2.6, (-998.1, 64.8), (-959.4, 68.3), (-976.43, 66.76), ()),
+        ("1101 West 22nd Street Triplex", (-1006.8, 70.5), "#949790", "#575956",
+         (-1001.27, 70.40), "f", 2.6, (-1008.4, 64.2), (-998.1, 64.8), (-1001.27, 64.62), ()),
+        ("1918 Robbins Place", (-972.6, 110.9), "#a78c69", "#54524d",
+         (-971.27, 104.50), "f", 2.6, (-962.2, 102.3), (-959.4, 68.3), (-962.05, 100.48),
+         ((-964.52, 104.50),)),
+        ("Robbins Place Garage Row", (-999.2, 112), "#c7c2aa", "#596454",
+         (-1007.15, 100.55), "r", 4.5, (-1024.7, 239.9), (-1007.8, 57.8), (-1011.77, 100.55), ()),
+        ("1918 Robbins Place Garage Apartment", (-985.5, 90.2), "#d1cbb7", "#645f58",
+         (-985.12, 93.00), "f", 2.6, (-962.2, 102.3), (-959.4, 68.3), (-961.08, 88.70),
+         ((-978.16, 88.70),)),
+    ]
+    for name, anchor, wall, roof, entry, kind, width, start, end, node, bends in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13], building[14] = wall, roof, list(entry)
+        sidewalk, = [row for row in records if row[:3] == ["r", kind, width]
+                     and {start, end} <= set(zip(row[3][::2], row[3][1::2]))]
+        vertices = list(zip(sidewalk[3][::2], sidewalk[3][1::2]))
+        if node not in vertices:
+            first, last = sorted((vertices.index(start), vertices.index(end)))
+            points = sorted([*vertices[first+1:last], node], key=lambda point: dist(vertices[first], point))
+            sidewalk[3][2*first+2:2*last] = [value for point in points for value in point]
+        spur = ["r", "f", 1.2, [value for point in (node, *bends, entry) for value in point], ""]
+        if spur not in records:
+            records.append(spur)
+
+
 def detail_parcel_matched_west_campus_houses(records):
     # Geometry anchors come from individual City outlines checked against the parcel and aerial.
     sites = [
@@ -3919,6 +3952,7 @@ def main():
     detail_the_chimneys(records)
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
+    detail_west22_robbins_compound(records)
     detail_parcel_matched_west_campus_houses(records)
     detail_surveyed_west_campus_houses_and_shops(records)
     detail_san_gabriel_pearl_and_villas(records)
