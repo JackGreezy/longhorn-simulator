@@ -976,6 +976,13 @@ const SP=[
  {k:'theChimneys',re:/^The Chimneys$/},
  {k:'avalonPointe',re:/^Avalon Pointe$/},
  {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East) Parking Canopy$/},
+ {k:'boardwalkLeonRear',re:/^Boardwalk Townhomes Rear Building$/,house:{facing:[1,0],trim:'#6b8178',door:'#47645e',stories:2,roof:'front',rise:1.65,finish:'saladoLaps',porch:{kind:'open',depth:.98,width:2.4}}},
+ {k:'rioGrandeHalf',re:/^Rio Grande Condominiums$/},
+ {k:'david1915',re:/^1915 David Street$/,house:{facing:[-1,0],trim:'#ded6c7',door:'#655e52',stories:2,roof:'side',rise:1.28,finish:'saladoLaps',porch:{kind:'open',depth:1.13,width:4.35,rail:'#a29b87'}}},
+ {k:'david1915Guest',re:/^1915 David Street Guest House$/,house:{facing:[1,0],trim:'#d3cdba',door:'#706e5e',stories:1,roof:'hip',rise:1.4,finish:'saladoLaps',porch:{kind:'open',depth:1.1,width:2.9}}},
+ {k:'west22Half1205',re:/^1205 West 22½ Street$/,house:{facing:[0,-1],trim:'#cdc6b4',door:'#6a6356',stories:2,roof:'hip',rise:1.68,finish:'saladoLaps',porch:{kind:'hood',depth:.75,width:1.51}}},
+ {k:'west22Half1207',re:/^1207 West 22½ Street$/,house:{facing:[0,-1],trim:'#d7d3c6',door:'#666762',stories:2,roof:'front',rise:1.2,finish:'saladoLaps',porch:{kind:'hood',depth:.66,width:1.62}}},
+ {k:'west22Half1209',re:/^1209 West 22½ Street$/,house:{facing:[0,-1],trim:'#d8d6cb',door:'#66665d',stories:2,roof:'clipped',rise:1.44,finish:'flat',porch:{kind:'hood',depth:1.0,width:2.34}}},
  {k:'boardwalkLeon',re:/^Boardwalk Townhomes$/,sign:{t:'BOARDWALK',c:'#4f473c'}},
  {k:'hardinGrant',re:/^Hardin House Grant House$/,wing:{facade:'wedgewoodBrick',wall:'#ad925e',trim:'#b5a279',rail:'#5a6759',levels:1,rise:1.42,frontDirection:[0,-1]},sign:{t:'GRANT HOUSE',c:'#4c473b'}},
  {k:'hardinApartments',re:/^Hardin House Apartments$/,wing:{facade:'wedgewoodBrick',wall:'#bfad90',trim:'#b6aa91',rail:'#4e5246',levels:2,rise:.19,frontDirection:[1,0]}},
@@ -10726,15 +10733,69 @@ function robbinsBoardwalkPair(b,s){
  return true;
 }
 
+function rioGrandeHalf(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const west=edges.find(e=>e.nx<-.9&&e.L>7);
+ const court=edges.find(e=>e.nz>.93&&e.L>7);
+ if(!west||!court)return false;
+ const grade=Y(...b.entrance),deck=grade+2.75,eave=b.roof-1.32;
+ const trim='#637c73',door='#41645d',stone='#ba9c77';
+ for(const e of edges){
+  strip(G,e,yMinAlong(e)-.20,grade+.12,1,'flat','#a19581',0,undefined,0);
+  strip(G,e,grade+.12,eave,2,'saladoLaps',b.col,0,undefined,0);
+  midrisePart(G,e,e.L*.5,eave-.14,.15,e.L+.20,.20,.48,'#626557');
+  if(e.L<2.9)continue;
+  const bays=Math.max(1,Math.round(e.L/3.38)),w=e.L/bays;
+  for(let i=0;i<bays;i++)for(const y of [grade+.96,deck+.72])
+   historicSash(G,e,(i+.53)*w,y,.063,Math.min(w*.60,1.34),1.38,2,2,'#546762','#485652');
+ }
+ surveyedRoof(G,b.poly,west,eave,b.roof,'side',b.roofColor,b.col);
+ const end=court.L-.22,start=.24,depth=1.48,width=end-start;
+ const part=(u,y,d,w,h,p,c)=>midrisePart(G,court,u,y,d,w,h,p,c);
+ part((start+end)/2,deck-.18,.70,width,.18,1.51,'#706b60');
+ for(const at of [start+.14,start+width*.58,end-.16]){
+  part(at,grade-.12,1.18,.34,eave-grade,.38,stone);
+  for(let y=grade+.2,r=0;y<eave-.1;y+=.21,r++)
+   part(at,y,1.38,.26,.024,.035,r%2?'#b7a588':'#e4cdad');
+ }
+ const leaves=court.L>9?[.29,.72]:[.35,.76];
+ for(const f of leaves){
+  part(court.L*f,grade+.06,.12,.82,2.04,.19,door);
+  part(court.L*f,deck+.04,.12,.82,2.04,.19,door);
+ }
+ const landing=start+width*.42;
+ midriseRail(G,court,start,landing-.38,deck,depth-.06,trim);
+ midriseRail(G,court,landing+.73,end,deck,depth-.06,trim);
+ // Run the outdoor stair parallel to the porch on the photographed south elevation.
+ const from=Math.max(start,landing-3.0),run=landing+.43-from;
+ for(let i=0;i<16;i++){
+  const u=from+run*(i+.5)/16,y=grade+.12+(deck-grade-.12)*i/16;
+  part(u,y,1.96,run/16+.045,.15,1.02,'#787065');
+  for(const d of [1.49,2.43])part(u,y+.12,d,.048,.93,.057,trim);
+ }
+ for(const d of [1.49,2.43]){
+  const a=PT(court,from,grade+1.12,d),c=PT(court,landing+.43,deck+1.0,d);
+  qf(G,a,c,[c[0],c[1]-.07,c[2]],[a[0],a[1]-.07,a[2]],[court.nx,0,court.nz],CO(trim));
+ }
+ return true;
+}
+
 function boardwalkLeon(b,s){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
- const front=edges.filter(e=>e.nx>.92).sort((a,c)=>c.L-a.L)[0];
+ const front=edges.filter(e=>e.nx<-.92).sort((a,c)=>c.L-a.L)[0];
  if(!front)return false;
  const [x,,z]=PT(front,front.L*.49,0,.65),grade=Y(x,z),deck=grade+2.86;
- const cap=b.roof-2.13,cladding='#c5b894',trim='#657e79',wall='#a69983';
+ const cap=b.roof-2.13,cladding='#d4c092',trim='#427677',wall='#a69983';
+ const u=front.L*.49,w=Math.min(6.06,front.L*.62),left=u-w/2,right=u+w/2;
+ const [garageX,,garageZ]=PT(front,u,0,-.6),openingFloor=Y(garageX,garageZ);
+
  for(const e of edges){
   const y=yMinAlong(e)-.22;
-  strip(G,e,y,deck-.10,1,'dosRiosStone',wall,0,()=>0,0);
+  if(e===front){
+   towerStorey(G,e,0,left,y,deck-.10,'dosRiosStone',wall,0);
+   towerStorey(G,e,right,e.L,y,deck-.10,'dosRiosStone',wall,0);
+   towerStorey(G,e,left,right,y,deck-.10,'flat','#403f36',-6.8);
+  }else strip(G,e,y,deck-.10,1,'dosRiosStone',wall,0,()=>0,0);
   strip(G,e,deck-.10,cap,2,'saladoLaps',cladding,0,()=>0,0);
   midrisePart(G,e,e.L/2,cap-.16,.086,e.L+.10,.16,.28,trim);
   if(e.L<2.5)continue;
@@ -10746,9 +10807,14 @@ function boardwalkLeon(b,s){
   }
  }
  surveyedRoof(G,b.poly,front,cap,b.roof,'front',b.roofColor||'#5b5453',cladding);
- const u=front.L*.49,e=front,w=Math.min(5.52,e.L*.62);
- midrisePart(G,e,u,grade+.055,.085,w,2.52,.16,'#474c49');
- for(let row=0;row<11;row++)midrisePart(G,e,u,grade+.18+row*.197,.177,w-.10,.038,.043,'#656960');
+ const e=front;
+ midrisePart(G,e,u,deck-.24,.21,w+.30,.13,.16,'#dab742');
+ midrisePart(G,e,u,openingFloor-.07,-3.35,w,.10,7.14,'#77736b');
+ midrisePart(G,e,u,deck-.18,-3.35,w,.14,7.14,'#806e55');
+ for(const d of [-3.0,-5.5])for(const edge of [left+.17,right-.17])
+  midrisePart(G,e,edge,openingFloor,d,.24,deck-openingFloor,.28,wall);
+ for(const d of [.70,1.76])
+  midrisePart(G,e,u,grade+.025,d,w*.65,.074,.18,'#383831');
  for(const a of [-w*.49,w*.49])midrisePart(G,e,u+a,grade,.15,.14,2.63,.20,'#969587');
  midrisePart(G,e,e.L/2,deck-.19,.67,e.L-.15,.18,1.38,'#7e7568');
  midriseRail(G,e,.10,e.L-.09,deck,1.28,trim);
@@ -10768,6 +10834,7 @@ function boardwalkLeon(b,s){
 function build(b,s){
  if(s.k==='openParkingCanopy')return openParkingCanopy(b);
  if(s.k==='boardwalkLeon')return boardwalkLeon(b,s);
+ if(s.k==='rioGrandeHalf')return rioGrandeHalf(b);
  if(s.wing)return surveyedResidentialWing(b,s);
  if(s.k==='maverickHouse')return maverickMillerHouse(b);
  if(s.k==='maverickWest'||s.k==='maverickEast')return maverickMillerApartments(b,s);

@@ -3574,6 +3574,53 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_leon_rio_and_west_side_housing(records):
+    sites = [
+        ("Boardwalk Townhomes Rear Building", (-886.1, -299.6), "#bcb08f", "#5b5453",
+         (-879., -298.7), None),
+        ("Boardwalk Townhomes", (-935.5, -296.5), "#c5b894", "#44404c",
+         (-937.0, -302.7), ((-953.5, -289.2), (-950.9, -320), (-952.3, -303.4))),
+        ("Rio Grande Condominiums", (-399.1, -930), "#aab0a1", "#424547",
+         (-428.0, -936.1), ((-429.8, -1049.1), (-447.8, -820.7), (-438.7, -936.1))),
+        ("1915 David Street", (-1037.1, 95.9), "#b2a999", "#5f5857",
+         (-1057.1, 98.2), ((-1063.9, 85.2), (-1065.8, 108.9), (-1064.94, 98.2))),
+        ("1915 David Street Guest House", (-1021.3, 109.2), "#aaa799", "#655c5b",
+         (-1019.3, 104.1), ((-1024.7, 239.9), (-1011.77, 100.55), (-1012.10, 104.1))),
+        ("1205 West 22½ Street", (-1169.9, -45.5), "#b5ad9c", "#595650",
+         (-1172.6, -47.1), ((-1156.2, -53.47), (-1176.3, -55), (-1172.6, -54.72))),
+        ("1207 West 22½ Street", (-1186.1, -45.9), "#bcbab0", "#65615b",
+         (-1190, -47.8), ((-1176.3, -55), (-1214.5, -58.21), (-1190, -56.15))),
+        ("1209 West 22½ Street", (-1199.1, -49.5), "#d3cfc2", "#555759",
+         (-1202.6, -51.45), ((-1176.3, -55), (-1214.5, -58.21), (-1202.6, -57.21))),
+    ]
+    for name, anchor, wall, roof, entry, connection in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13], building[14] = wall, roof, list(entry)
+        if not connection:
+            continue
+        start, end, node = connection
+        matches = []
+        for way in records:
+            if way[0] != "r":
+                continue
+            vertices = list(zip(way[3][::2], way[3][1::2]))
+            if start in vertices and end in vertices:
+                matches.append((way, vertices))
+        if not matches:
+            raise ValueError(f"No approach route for {name}")
+        # Prefer the widest mapped walk or road when coincident lines share endpoints.
+        way, vertices = max(matches, key=lambda match: match[0][2])
+        if node not in vertices:
+            first, last = sorted((vertices.index(start), vertices.index(end)))
+            points = sorted([*vertices[first+1:last], node], key=lambda point: dist(vertices[first], point))
+            way[3][2*first+2:2*last] = [value for point in points for value in point]
+        spur = ["r", "f", 1.25, list(node+entry), ""]
+        if spur not in records:
+            records.append(spur)
+
+
 def detail_upper_west_campus_rear_housing(records):
     sites = [
         ("2846 San Gabriel Street", (-738.4, -1226.1), "#e0ddd1", "#b2b6b4",
@@ -3986,6 +4033,7 @@ def main():
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
     detail_upper_west_campus_rear_housing(records)
+    detail_leon_rio_and_west_side_housing(records)
     detail_west22_robbins_compound(records)
     detail_parcel_matched_west_campus_houses(records)
     detail_surveyed_west_campus_houses_and_shops(records)

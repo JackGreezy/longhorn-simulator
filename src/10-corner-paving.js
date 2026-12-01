@@ -775,6 +775,15 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-1012.01,88.1],[-1005.65,88.51],[-1007.79,111.51],[-1013.14,111.04]],
   },
+  // Boardwalk Townhomes' Leon Street ramp to the parking level.
+  { material: 'driveway',
+    outline: [[-950.1,-306.2],[-934.81,-305.6],[-935.28,-298.26],[-950.70,-299.48]],
+  },
+  // Short parking pull-in at 2813½ Rio Grande.
+  { material: 'asphalt',
+    outline: [[-441.5,-945.5],[-426.28,-944.35],[-427.37,-930.92],[-442.52,-932.10]],
+    stalls: [[[-431.2,-941.64],[-426.7,-941.31]],[[-431.4,-938.85],[-426.9,-938.50]]],
+  },
   // Front gravel garden and stepping stones at 2846 San Gabriel.
   { material: 'gravel',
     outline: [[-738.16,-1226.00],[-730.98,-1226.46],[-731.55,-1218.00],[-738.75,-1218.17]],
