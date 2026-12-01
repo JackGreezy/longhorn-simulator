@@ -20,7 +20,7 @@ CORRIDOR_FOOTPRINTS = {
     466933: 'Hemphill Park corridor',
     733660: 'Hemphill Park corridor',
 }
-SHARED_FOOTPRINTS = {591065: .10, 621958: .08, 502047: .03, 613672: .20, 734384: .12}  # Abutting buildings the City represents as one footprint.
+SHARED_FOOTPRINTS = {568500: .08, 591065: .10, 621958: .08, 502047: .03, 613672: .20, 734384: .12}  # Abutting buildings the City represents as one footprint.
 
 
 def exterior_references():

@@ -575,6 +575,8 @@ const westCampusPaving = [
     outline: [[-684.48,-997.09],[-681.81,-997.15],[-679.84,-995.67],[-679.09,-992.14],
               [-680.62,-989.78],[-684.36,-989.26],[-685.03,-990.61]],
   },
+  // Paved forecourt between West 23rd and the two houses at 909.
+  { material: 'driveway', outline: [[-763.38,-133.75], [-731.0,-131.88], [-731.25,-129.25], [-733.25,-126.75], [-740.75,-126.75], [-745.88,-125.12], [-752.38,-126.0], [-756.88,-125.62], [-761.25,-126.38], [-763.5,-128.38]] },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -594,7 +596,8 @@ function westCampusPavedAt(x,z) {
   const west28 = x >= -411 && x <= -383 && z >= -865 && z <= -786;
   const pedro = x >= -599 && x <= -586 && z >= -1031 && z <= -976;
   const west28Half = x >= -750 && x <= -590 && z >= -1040 && z <= -900;
-  if (!west28Half && !north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill && !west28 && !pedro) return false;
+  const west23 = x >= -766 && x <= -728 && z >= -138 && z <= -124;
+  if (!west23 && !west28Half && !north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill && !west28 && !pedro) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }

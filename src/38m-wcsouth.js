@@ -964,6 +964,7 @@ const SP=[
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
+ {k:'historicWest23',re:/^909 West 23rd Street (?:Building [AB]|Rear Wing)$/},
  {k:'pearl2810Rear',re:/^2810 Pearl Street Rear Apartments$/},
  {k:'pearlAccessory',re:/^2824 Pearl Street Rear Building$/,yard:{facing:[1,0],roof:'front',rise:1.22}},
  {k:'pearlAccessory',re:/^2828 Pearl Street Workshop$/,yard:{facing:[-1,0],roof:'front',rise:2.05,wideEntry:true}},
@@ -8170,6 +8171,62 @@ function surveyedOffsetWings(G,b,eave,divide,profile){
  }
 }
 
+function historicWest23(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=edges.filter(e=>e.nz<-.86&&e.L>5).sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const cottageA=b.name.endsWith('Building A'),cottageB=b.name.endsWith('Building B');
+ const rear=!cottageA&&!cottageB,wall=b.col,trim='#cdc6b1',dark='#4e574c',glass='#53615e';
+ const floor=Y(front.mx,front.mz)+.21,top=b.roof,eave=top-(rear?1.20:cottageB?1.83:1.57);
+ for(const e of edges){
+  const ground=yMinAlong(e)-.17;
+  strip(G,e,ground,eave,2,'flat',wall,0,()=>0,0);
+  midrisePart(G,e,e.L/2,eave-.19,.05,e.L+.10,.17,.24,dark);
+  if(e.L<2.7||e===front&&!rear)continue;
+  const bays=Math.max(1,Math.round(e.L/(rear?3.6:4.1)));
+  for(let j=0;j<bays;j++)for(const off of (rear?[.69,2.98,5.22]:[.77,3.51])){
+   const y=floor+off;
+   if(y+1.06<eave)
+    historicSash(G,e,(j+.5)*e.L/bays,y,.057,Math.min(1.21,e.L/bays*.61),1.08,2,2,trim,glass);
+  }
+ }
+ surveyedRoof(G,b.poly,front,eave,top,cottageB?'front':'hip',b.roofColor,wall);
+ if(rear)return true;
+ const L=front.L,at=f=>L*(front.ux>0?f:1-f);
+ const u=at(cottageA?.69:.53),width=Math.min(L*.86,7.1),depth=cottageA?1.08:1.48;
+ midrisePart(G,front,u,floor-.14,depth*.44,Math.min(width,3.0),.17,depth,'#aca99b');
+ midrisePart(G,front,u,floor,.075,1.31,2.41,.12,trim);
+ historicSash(G,front,u,floor+.20,.181,1.01,2.11,2,3,dark,glass);
+ for(const side of [.25,.74]){
+  const w=cottageA?1.77:1.06;
+  historicSash(G,front,at(side),floor+3.23,.075,w,1.55,cottageA?3:2,2,dark,glass);
+  if(Math.abs(at(side)-u)>1.7)
+   historicSash(G,front,at(side),floor+.68,.059,w,1.38,2,2,trim,glass);
+ }
+ if(cottageA){
+  const normal=[front.nx,0,front.nz],y=floor+2.30;
+  const arc=(j,d)=>PT(front,u+Math.cos(j*Math.PI/12)*1.04,y+Math.sin(j*Math.PI/12)*.43,d);
+  for(let j=0;j<12;j++){
+   qf(G,arc(j,.045),arc(j+1,.045),arc(j+1,depth),arc(j,depth),UP,CO('#345f50'));
+   tf(G,PT(front,u,y,depth),arc(j,depth),arc(j+1,depth),normal,CO('#345f50'));
+  }
+ }else{
+  const center=L/2,y=floor+2.73;
+  midrisePart(G,front,center,y,depth*.44,width,.22,depth,'#646e60');
+  midriseRail(G,front,center-width/2+.13,center+width/2-.13,y+.23,depth*.88,dark);
+  for(const side of [-1,1])
+   midrisePart(G,front,center+side*(width*.47),floor,depth*.89,.18,y-floor,.22,trim);
+  const span=L*.78,ridge=eave+(top-eave)*.82,normal=[front.nx,0,front.nz];
+  const brace=(a,b)=>qf(G,PT(front,a[0],a[1],.062),PT(front,b[0],b[1],.062),
+    PT(front,b[0],b[1]+.105,.062),PT(front,a[0],a[1]+.105,.062),normal,CO(dark));
+  brace([center-span/2,eave+.01],[center+span/2,eave+.01]);
+  for(const side of [-1,1])brace([center+side*span/2,eave+.01],[center,ridge]);
+  for(const f of [-.29,-.14,0,.14,.29])
+   midrisePart(G,front,center+span*f,eave,.057,.103,(ridge-eave)*(1-2*Math.abs(f)),.08,dark);
+ }
+ return true;
+}
+
 function pearlAccessory(b,s){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const [nx,nz]=s.facing;
@@ -9765,6 +9822,7 @@ function build(b,s){
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.k==='pearl2800'||s.k==='pedro2816')return pearlSanPedroApartments(b,s);
+ if(s.k==='historicWest23')return historicWest23(b);
  if(s.k==='pearl2810Rear')return pearl2810Rear(b);
  if(s.yard)return pearlAccessory(b,s.yard);
  if(s.k==='pedroCottageC')return pedroCottageC(b,s);
