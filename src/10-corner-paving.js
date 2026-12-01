@@ -595,30 +595,114 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-662.2,242.95],[-656.55,243.46],[-657.31,256.99],[-663.08,256.78]],
   },
+  // JuiceLand storefront walk, including the connection to Guadalupe
+  { material: 'concrete',
+    outline: [
+      [-357.29,-1012.02], [-356.04,-1011.92], [-356.14,-997.56], [-348.65,-997.45],
+      [-347.09,-1000.26], [-333.77,-999.33], [-331.68,-999.43], [-330.02,-998.18],
+      [-328.98,-996.0], [-328.98,-993.6], [-330.33,-992.56], [-330.75,-994.23],
+      [-331.58,-995.58], [-355.0,-996.83], [-357.7,-996.93]
+    ],
+  },
+  // JuiceLand’s parking row along the storefront
+  { material: 'asphalt',
+    outline: [
+      [-346.98,-1000.06], [-343.55,-999.85], [-339.07,-999.54], [-334.81,-999.22],
+      [-332.73,-999.12], [-331.48,-998.18], [-330.54,-996.31], [-331.68,-995.69],
+      [-334.08,-995.58], [-340.43,-996.0], [-343.86,-996.21], [-347.61,-996.62],
+      [-348.75,-997.45]
+    ],
+    stalls: [
+      [[-345.84,-999.01],[-346.05,-996.93]], [[-343.13,-998.91],[-343.34,-996.73]],
+      [[-340.43,-998.7],[-340.64,-996.41]], [[-337.62,-998.49],[-337.83,-996.21]],
+      [[-335.02,-998.18],[-335.22,-996.0]]
+    ],
+    cars: [
+      [-338.45,-997.35,0.1]
+    ],
+  },
+  // Out of the Closet parking along the north side of the store
+  { material: 'asphalt',
+    outline: [
+      [-258.84,-1123.9], [-254.69,-1131.22], [-250.06,-1131.95], [-242.49,-1128.78],
+      [-235.17,-1125.86], [-225.9,-1121.95], [-221.51,-1119.51], [-223.95,-1113.17],
+      [-226.39,-1104.39], [-229.8,-1102.2], [-235.17,-1105.86], [-243.71,-1110.0],
+      [-251.76,-1112.2], [-257.38,-1113.17], [-261.77,-1111.71]
+    ],
+    stalls: [
+      [[-237.37,-1112.2],[-239.08,-1108.78]], [[-233.95,-1110.73],[-235.66,-1107.32]],
+      [[-231.02,-1108.78],[-232.73,-1105.37]]
+    ],
+  },
+  // North of Buffalo Exchange, Guadalupe storefront parking
+  { material: 'asphalt',
+    outline: [
+      [-299.34,-1100.49], [-302.52,-1100.0], [-304.47,-1102.2], [-299.34,-1109.27],
+      [-297.15,-1113.42], [-294.71,-1117.81], [-291.05,-1123.42], [-287.63,-1127.32],
+      [-284.22,-1129.03], [-282.26,-1128.05], [-284.46,-1124.39], [-287.39,-1119.51],
+      [-289.58,-1114.64], [-292.76,-1109.03], [-295.2,-1104.39], [-297.64,-1100.74]
+    ],
+    stalls: [
+      [[-300.81,-1104.64],[-296.9,-1102.69]], [[-298.61,-1108.3],[-295.2,-1106.35]],
+      [[-296.66,-1111.95],[-293.24,-1110.25]], [[-294.71,-1115.61],[-291.29,-1114.15]],
+      [[-292.76,-1119.27],[-289.58,-1117.81]], [[-290.56,-1122.93],[-287.63,-1121.47]],
+      [[-288.36,-1126.34],[-285.44,-1125.12]]
+    ],
+    cars: [
+      [-298.86,-1106.1,1.02], [-294.71,-1113.42,1.02], [-290.32,-1121.47,1.02]
+    ],
+  },
+  // West 25th apartment parking at the west edge of the block
+  { material: 'asphalt',
+    outline: [
+      [-560.0,-353.5], [-556.88,-353.38], [-553.62,-352.88], [-549.25,-352.75],
+      [-546.75,-352.38], [-546.25,-350.75], [-546.75,-347.5], [-547.62,-345.88],
+      [-547.88,-345.12], [-550.25,-345.12], [-554.62,-345.5], [-558.38,-346.38],
+      [-560.0,-346.5]
+    ],
+    stalls: [
+      [[-557.12,-353.12],[-557.5,-347.62]], [[-554.12,-352.88],[-554.5,-347.38]],
+      [[-551.5,-352.5],[-551.75,-347.25]], [[-548.75,-352.25],[-549.12,-347.0]]
+    ],
+    cars: [
+      [-555.38,-350.0,0.04], [-552.62,-349.5,0.04]
+    ],
+  },
+  // West 25th apartment parking and curb cut on the east side of the block
+  { material: 'driveway',
+    outline: [
+      [-515.5,-334.75], [-512.12,-334.75], [-508.0,-334.0], [-506.0,-333.88],
+      [-505.38,-334.75], [-504.25,-334.62], [-504.38,-332.75], [-505.5,-332.0],
+      [-505.88,-328.88], [-506.0,-324.38], [-506.12,-322.12], [-507.62,-321.5],
+      [-511.25,-321.25], [-515.62,-322.0], [-515.75,-327.38]
+    ],
+    cars: [
+      [-508.75,-330.12,1.55], [-508.75,-323.88,1.55]
+    ],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
 });
 
+// Index every surface for the terrain, tree placement, and parking passes.
+const westCampusPavingCellSize = 64;
+const westCampusPavingRows = new Map();
+for (const surface of westCampusPaving) {
+  for (let z = Math.floor(surface.minZ / westCampusPavingCellSize); z <= Math.floor(surface.maxZ / westCampusPavingCellSize); z++) {
+    let row = westCampusPavingRows.get(z);
+    if (!row) westCampusPavingRows.set(z, row = new Map());
+    for (let x = Math.floor(surface.minX / westCampusPavingCellSize); x <= Math.floor(surface.maxX / westCampusPavingCellSize); x++) {
+      let cell = row.get(x);
+      if (!cell) row.set(x, cell = []);
+      cell.push(surface);
+    }
+  }
+}
+
 function westCampusPavedAt(x,z) {
-  const north = x >= -611 && x <= -219 && z >= -1110 && z <= -806;
-  const westMlk = x >= -1183 && x <= -1168 && z >= 232 && z <= 245;
-  const west21 = x >= -741 && x <= -689 && z >= 105 && z <= 126;
-  const coop21 = x >= -612 && x <= -581 && z >= 270 && z <= 280;
-  const west27 = x >= -275 && x <= -263 && z >= -716 && z <= -675;
-  const robbins = x >= -966 && x <= -929 && z >= 192 && z <= 223;
-  const kappa = x >= -864 && x <= -790 && z >= -606 && z <= -544;
-  const sanGabriel = x >= -824 && x <= -793 && z >= -517 && z <= -482;
-  const leon = x >= -976 && x <= -918 && z >= -396 && z <= -356;
-  const nobHill = x >= -1075 && x <= -1010 && z >= -555 && z <= -509;
-  const west28 = x >= -411 && x <= -383 && z >= -865 && z <= -786;
-  const pedro = x >= -599 && x <= -586 && z >= -1031 && z <= -976;
-  const west28Half = x >= -750 && x <= -590 && z >= -1040 && z <= -900;
-  const west23 = x >= -766 && x <= -728 && z >= -138 && z <= -124;
-  const west21Garage = x >= -790 && x <= -743 && z >= 131 && z <= 143;
-  const west21Courts = (x >= -824 && x <= -810 && z >= 145 && z <= 156) ||
-    (x >= -690 && x <= -655 && z >= 228 && z <= 258);
-  if (!west21Courts && !west21Garage && !west23 && !west28Half && !north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill && !west28 && !pedro) return false;
-  return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
-    z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
+  const row = westCampusPavingRows.get(Math.floor(z / westCampusPavingCellSize));
+  const surfaces = row?.get(Math.floor(x / westCampusPavingCellSize));
+  return surfaces?.some(surface => x >= surface.minX && x <= surface.maxX &&
+    z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z)) ?? false;
 }
