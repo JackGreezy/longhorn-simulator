@@ -583,6 +583,18 @@ const westCampusPaving = [
   { material: 'asphalt', outline: [[-759.06,132.44], [-753.06,132.88], [-753.44,135.94], [-753.88,138.0], [-756.38,138.0], [-756.81,136.69], [-759.0,136.5]] },
   // Sidewalk across the 908–906 frontage.
   { material: 'concrete', outline: [[-787.0,137.44], [-772.88,138.31], [-759.5,138.81], [-749.12,139.69], [-749.19,140.62], [-759.62,139.81], [-773.12,139.31], [-787.06,138.38]] },
+  // West Campus Cottages parking court and the Wynn Wood north parking aisle.
+  { material: 'asphalt',
+    outline: [[-822.0,145.65],[-811.32,146.25],[-811.62,154.78],[-822.33,154.4]],
+    cars: [[-820.8,152.9,0.13],[-813.3,153.4,0.13]],
+  },
+  { material: 'asphalt',
+    outline: [[-688.85,228.60],[-673.93,230.04],[-660.94,231.02],[-657.64,234.18],
+              [-657.91,240.12],[-669.96,239.15],[-684.57,238.95],[-684.18,233.25],[-689.08,232.50]],
+  },
+  { material: 'driveway',
+    outline: [[-662.2,242.95],[-656.55,243.46],[-657.31,256.99],[-663.08,256.78]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -604,7 +616,9 @@ function westCampusPavedAt(x,z) {
   const west28Half = x >= -750 && x <= -590 && z >= -1040 && z <= -900;
   const west23 = x >= -766 && x <= -728 && z >= -138 && z <= -124;
   const west21Garage = x >= -790 && x <= -743 && z >= 131 && z <= 143;
-  if (!west21Garage && !west23 && !west28Half && !north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill && !west28 && !pedro) return false;
+  const west21Courts = (x >= -824 && x <= -810 && z >= 145 && z <= 156) ||
+    (x >= -690 && x <= -655 && z >= 228 && z <= 258);
+  if (!west21Courts && !west21Garage && !west23 && !west28Half && !north && !westMlk && !west21 && !coop21 && !west27 && !robbins && !kappa && !sanGabriel && !leon && !nobHill && !west28 && !pedro) return false;
   return westCampusPaving.some(surface => x >= surface.minX && x <= surface.maxX &&
     z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z));
 }

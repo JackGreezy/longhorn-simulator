@@ -115,6 +115,14 @@ const sanGabrielPlaceGround=[
  [[-821.23,-515.54],[-822.07,-504.2],[-815.8,-503.74],[-815.8,-515.14]],
  [[-807.38,-483.73],[-799.17,-483.12],[-798.9,-486.66],[-799.69,-486.72],[-799.68,-486.85],[-807.14,-486.85]]
 ];
+// Upper floors span the parking aisle under the north side of Wynn Wood.
+const wynnWoodGround=[[-670.8,239.65],[-661.79,240.2],[-663.3,257.3],[-672.9,256.5],
+ [-673,257.2],[-681.6,255.7],[-681.7,256.5],[-689.1,255.5],[-688.7,251],[-687.5,251.1],
+ [-687.2,247.7],[-685,248],[-685,247.3],[-683.4,247.4],[-683.5,248],[-681.2,248.2],
+ [-681,246.2],[-677,246.5],[-677.1,248.6],[-672,249.1],[-671.3,241.5],[-675.8,241.2],
+ [-676,243.3],[-680.8,242.9],[-680.6,240.8],[-686.7,240.2],[-686.5,238],[-687.5,237.9],
+ [-687,232.6],[-684.25,232.83],[-684.57,239.2]];
+const wynnWoodPosts=[[-682.5,234.1],[-678,234.43],[-673.5,234.84],[-668.9,235.14],[-663.45,235.59]];
 const leon2410Posts=[
  [-973.35,-369.88],[-968.27,-369.35],[-963.25,-368.88],[-957.94,-368.43],
  [-974.03,-361.16],[-969.13,-360.72],[-964.13,-360.30],[-958.58,-359.71],
@@ -140,7 +148,7 @@ for(const b of blds)if(b.kind==='open-carport'){
    b.openRoofPosts.push([x+(farX-x)*inset,z+(farZ-z)*inset]);
  }
 }
-for(const b of blds){if(b.openRoofPosts)continue;raster(b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
+for(const b of blds){if(b.openRoofPosts)continue;raster(b.name==='Wynn Wood Condominiums'?[wynnWoodGround]:b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
 const inTrees=(()=>{const q=new Map();for(const w of ways){const sp=w.name==='Speedway'&&w.cls==='p';if(!sp&&w.cls!=='r')continue;const r=sp?w.w/2+.9:w.w/2-.2;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1];for(let u=Math.floor((Math.min(a[0],c[0])-r)/30);u<=Math.floor((Math.max(a[0],c[0])+r)/30);u++)for(let v=Math.floor((Math.min(a[1],c[1])-r)/30);v<=Math.floor((Math.max(a[1],c[1])+r)/30);v++){const k=u+'|'+v;(q.get(k)||q.set(k,[]).get(k)).push([a,c,r])}}}
  const sd=(x,z,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1e-9)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
  return trees.filter(t=>free(t[0],t[1])&&!pmaOpenPavement(t[0],t[1])&&!westCampusPavedAt(t[0],t[1])&&!(q.get(Math.floor(t[0]/30)+'|'+Math.floor(t[1]/30))||[]).some(([a,c,r])=>sd(t[0],t[1],a,c)<r))})();for(const t of inTrees)t[4]=Math.max(t[4],t[2]/2.5);
@@ -150,7 +158,9 @@ const addSeg=(a,b)=>{const i0=Math.floor((Math.min(a[0],b[0])-1)/CS),i1=Math.flo
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*4096+j;(segs.get(k)||segs.set(k,[]).get(k)).push([a[0],a[1],b[0],b[1]])}};
 for(const b of blds){
  const posts=b.openRoofPosts||b.undercroftPosts;
- const rings=posts
+ const rings=b.name==='Wynn Wood Condominiums'
+  ? [wynnWoodGround,...wynnWoodPosts.map(([x,z])=>[[x-.17,z-.17],[x+.17,z-.17],[x+.17,z+.17],[x-.17,z+.17]])]
+  : posts
   ? posts.map(([x,z])=>{
      const d=OPEN_ROOF_POST_HALF;
      return [[x-d,z-d],[x+d,z-d],[x+d,z+d],[x-d,z+d]];

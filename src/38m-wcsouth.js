@@ -938,7 +938,7 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
- {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel) Parking Canopy$/},
+ {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East) Parking Canopy$/},
  {k:'boardwalkLeon',re:/^Boardwalk Townhomes$/,sign:{t:'BOARDWALK',c:'#4f473c'}},
  {k:'hardinGrant',re:/^Hardin House Grant House$/,wing:{facade:'wedgewoodBrick',wall:'#ad925e',trim:'#b5a279',rail:'#5a6759',levels:1,rise:1.42,frontDirection:[0,-1]},sign:{t:'GRANT HOUSE',c:'#4c473b'}},
  {k:'hardinApartments',re:/^Hardin House Apartments$/,wing:{facade:'wedgewoodBrick',wall:'#bfad90',trim:'#b6aa91',rail:'#4e5246',levels:2,rise:.19,frontDirection:[1,0]}},
@@ -964,6 +964,9 @@ const SP=[
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
+ {k:'westCampusCottages',re:/^West Campus Cottages$/},
+ {k:'wynnWood',re:/^Wynn Wood Condominiums$/,sign:{t:'WynnWood',c:'#e6e4d8'},
+  entryLabel:{t:'709 WEST 21ST',c:'#e5e3d8'}},
  {k:'west21GarageApartments',re:/^908 West 21st Street Apartments$/},
  {k:'preservationWest',re:/^Preservation Square West (?:End|Porch Wing)$/},
  {k:'historicWest23',re:/^909 West 23rd Street (?:Building [AB]|Rear Wing)$/},
@@ -8173,6 +8176,101 @@ function surveyedOffsetWings(G,b,eave,divide,profile){
  }
 }
 
+function westCampusCottages(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const street=edges.filter(e=>e.nz<-.88).sort((a,c)=>c.L-a.L)[0];
+ if(!street)return false;
+ const court=(e)=>e.mx>-823&&e.mx<-811&&e.mz<157&&e.mz>148;
+ const center=Y(-817,153)+.19,eave=b.roof-1.72,wall='#777b79',trim='#d8d7cb',door='#507e74';
+ for(const e of edges){
+  const inner=court(e),grade=yMinAlong(e)-.16;
+  strip(G,e,grade,eave,2,'saladoShingles',wall,0,()=>0,0);
+  const bays=Math.max(1,Math.round(e.L/2.78));
+  for(let j=0;j<bays;j++)for(const y of [center,center+2.58]){
+   const u=(j+.5)*e.L/bays;
+   if(inner){
+    midrisePart(G,e,u,y,.05,.93,1.97,.08,trim);
+    midrisePart(G,e,u,y+.055,.112,.80,1.86,.042,door);
+   }else historicSash(G,e,u,y+.59,.049,Math.min(1.11,e.L/bays*.62),1.25,2,2,trim,'#5c6561');
+  }
+  if(!inner)continue;
+  const span=e.L-.10,depth=.91,upper=center+2.58;
+  midrisePart(G,e,e.L/2,upper-.13,depth/2,span,.15,depth,trim);
+  midriseRail(G,e,.09,e.L-.09,upper,depth-.052,trim);
+  for(let j=0;j<=bays;j++)
+   midrisePart(G,e,clamp(e.L*j/bays,.11,e.L-.11),center,depth-.07,.12,eave-center,.13,trim);
+  if(Math.abs(e.nx)>.87&&e.L>5){
+   const n=13,run=Math.min(e.L-.35,4.42),dir=e.uz<0?-1:1;
+   for(let j=0;j<n;j++){
+    const t=.35+run*(j+.5)/n,u=dir>0?t:e.L-t,y=center+j*2.59/n;
+    midrisePart(G,e,u,y,depth*.77,run/n+.023,.12,.75,'#a6a69b');
+    if(j%3===0)midrisePart(G,e,u,y+.05,depth+ .25,.05,.77,.06,trim);
+   }
+  }
+ }
+ surveyedRoof(G,b.poly,street,eave,b.roof,'hip',b.roofColor,wall);
+ for(const e of edges.filter(e=>e.nz<-.88&&e.mz<150&&e.L>5))
+  historicRoof(G,e,.11,e.L-.11,.075,-4.5,eave-.11,b.roof+.01,0,[b.roofColor,b.roofColor,wall]);
+ return true;
+}
+
+function wynnWood(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const gables=edges.filter(e=>e.nx<-.85&&e.mx<-686&&e.L>3.6);
+ if(gables.length<2)return false;
+ const grade=Y(-685,243),first=grade+.37,upper=first+2.84,top=b.roof,eave=top-1.93;
+ const wall='#cdbf9e',stone='#cabfa7',trim='#dfd5ba',blue='#364c5b',glass='#52646a';
+ const parkingCeiling=upper-.14;
+ for(const e of edges){
+  const y=yMinAlong(e)-.19,open=e.mz<236.4&&e.mx>-683&&e.nx>-.82;
+  const frontage=gables.includes(e);
+  strip(G,e,open?parkingCeiling:y,eave,open?2:3,frontage?'wedgewoodBrick':'saladoLaps',frontage?stone:wall,0,()=>0,0);
+  const bays=Math.max(1,Math.round(e.L/3.29));
+  if(e.L<2.5||frontage)continue;
+  for(let j=0;j<bays;j++)for(const z of [first,upper,upper+2.84]){
+   if(open&&z<parkingCeiling)continue;
+   const u=(j+.5)*e.L/bays;
+   historicSash(G,e,u,z+.66,.066,Math.min(1.36,e.L/bays*.65),1.37,2,2,trim,glass);
+  }
+  if(e.mx>-681&&e.mx<-670&&e.mz>239&&e.mz<250){
+   for(const y of [upper,upper+2.84]){
+    midrisePart(G,e,e.L/2,y-.13,.57,e.L-.08,.15,1.15,'#9c947e');
+    midriseRail(G,e,.11,e.L-.11,y,1.08,blue);
+   }
+  }
+ }
+ const opening=[[-684.57,239.2],[-684.25,232.83],[-670.8,233.6],[-661.4,234.8],[-661.79,240.2],[-670.8,239.65]];
+ fillUp(G,[opening],parkingCeiling,CO('#aeaa9d'),[0,-1,0]);
+ for(const [x,z] of wynnWoodPosts){
+  const y=Y(x,z);
+  box(G,x,y,z,.34,parkingCeiling-y,.34,CO('#b3a487'));
+ }
+ surveyedRoof(G,b.poly,gables[0],eave,top,'hip',b.roofColor,wall);
+ for(const e of gables){
+  const outerAtStart=(e.mz<b.cz)===(e.uz>0);
+  const L=e.L,outer=L*(outerAtStart?.30:.71),inner=L-outer;
+  historicRoof(G,e,.06,L-.06,.18,-3.69,eave,top,0,[b.roofColor,b.roofColor,wall]);
+  const w=L*.47;
+  historicRoof(G,e,outer-w/2,outer+w/2,.38,-2.1,eave-.08,top-.47,0,[b.roofColor,b.roofColor,stone]);
+  for(const y of [first,upper,upper+2.84]){
+   historicSash(G,e,outer,y+.61,.071,Math.min(1.88,w*.75),1.43,3,2,trim,glass);
+   if(y===first)continue;
+   midrisePart(G,e,inner,y-.13,.66,w,.14,1.26,'#8c8377');
+   historicSash(G,e,inner,y+.085,.075,Math.min(1.29,w*.66),2.01,2,2,blue,glass);
+   midriseRail(G,e,inner-w/2+.04,inner+w/2-.04,y,1.19,blue);
+  }
+  const u=L*(outerAtStart?.88:.12);
+  for(const y of [upper,upper+2.84])
+   midrisePart(G,e,inner,y+2.12,.39,w,.095,.63,blue);
+  midrisePart(G,e,u,first-.15,.21,.67,top-first+.65,.54,stone);
+ }
+ const edge=gables[0],u=edge.L*.52,y=Y(edge.mx-1.9,edge.mz)+.3;
+ midrisePart(G,edge,u,y-.13,1.90,2.24,.59,.15,blue);
+ s._sign=sign(edge,u,y+.21,.27,s.sign.i,s.sign.c,1.988);
+ sign(edge,u,y-.006,.119,s.entryLabel.i,s.entryLabel.c,1.988);
+ return true;
+}
+
 function west21GarageApartments(b){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const south=edges.filter(e=>e.nz>.82).sort((a,c)=>c.L-a.L)[0];
@@ -9907,6 +10005,8 @@ function build(b,s){
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.k==='pearl2800'||s.k==='pedro2816')return pearlSanPedroApartments(b,s);
+ if(s.k==='westCampusCottages')return westCampusCottages(b);
+ if(s.k==='wynnWood')return wynnWood(b,s);
  if(s.k==='west21GarageApartments')return west21GarageApartments(b);
  if(s.k==='preservationWest')return preservationWest(b);
  if(s.k==='historicWest23')return historicWest23(b);
