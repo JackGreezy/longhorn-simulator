@@ -3572,6 +3572,42 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_three_west_campus_apartments(records):
+    # Each route meets the existing public sidewalk or driveway beside the building.
+    sites = [
+        ("Continental Flats", (-925.3, -115.4), (-932.0, -117.7), "#b6aa94", "#65615e",
+         (-820.7, -118.9), (-967.1, -131.9), (-932.0, -128.78), "West 23rd Street"),
+        ("Pearl at 22½ Condominiums", (-692.4, -43.5), (-701.4, -31.1), "#c3a381", "#69645f",
+         (-717.7, -29.8), (-684.4, -27.3), (-701.4, -28.58), ""),
+        ("San Gabriel West Condominiums", (-796, 226.6), (-815.3, 238.6), "#b6ad95", "#554b46",
+         (-757.4, 246.7), (-850.9, 237.8), (-815.3, 241.19), ""),
+    ]
+    for name, first, entry, wall, roof, start, end, junction, street in sites:
+        building, = [row for row in records if row[0] == "b" and
+                     (row[1] == name or (not row[1] and tuple(row[7][0][:2]) == first))]
+        building[1] = name
+        building.extend([None] * (15 - len(building)))
+        building[10], building[11], building[13], building[14] = wall, "austin-2025-ortho", roof, list(entry)
+
+        route, = [row for row in records if row[0] == "r" and row[4] == street
+                  and {start, end} <= set(zip(row[3][::2], row[3][1::2]))]
+        vertices = list(zip(route[3][::2], route[3][1::2]))
+        if junction not in vertices:
+            if vertices.index(end) != vertices.index(start) + 1:
+                raise ValueError(f"Unexpected route subdivision at {name}")
+            offset = vertices.index(end) * 2
+            route[3][offset:offset] = junction
+        spur = ["r", "f", 1.5, list(junction + entry), ""]
+        if spur not in records:
+            records.append(spur)
+        if name == "San Gabriel West Condominiums":
+            # The alley crosses the mapped San Gabriel sidewalk at this node.
+            sidewalk_node = (-842.6, 238.6)
+            if sidewalk_node not in set(zip(route[3][::2], route[3][1::2])):
+                offset = list(zip(route[3][::2], route[3][1::2])).index(end) * 2
+                route[3][offset:offset] = sidewalk_node
+
+
 def detail_the_chimneys(records):
     name = "The Chimneys"
     row, = [r for r in records if r[0] == "b" and
@@ -3635,6 +3671,7 @@ def main():
     records = remove_solid_shell_canopy(remove_obsolete_solids(records))
     add_avalon_pointe(records)
     detail_the_chimneys(records)
+    detail_three_west_campus_apartments(records)
     correct_avia_footprint(records)
     correct_nine_footprint(records)
     correct_standard_footprint(records)

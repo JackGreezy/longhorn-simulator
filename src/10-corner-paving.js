@@ -686,6 +686,18 @@ const westCampusPaving = [
               [-507.63,-345.25],[-508.36,-339.0],[-514.03,-338.6],[-514.00,-342.10],
               [-521.10,-342.41]],
   },
+  // Continental Flats forecourt and drive-through.
+  { material: 'driveway',
+    outline: [[-941.8,-128.2],[-929.1,-127.4],[-925.0,-124.0],[-925.5,-116.0],
+              [-926.7,-91.15],[-932.7,-91.44],[-931.4,-116.03],[-939.15,-116.5]],
+  },
+  // San Gabriel West Condominiums parking court.
+  { material: 'asphalt',
+    outline: [[-840.5,221.2],[-835.9,220.4],[-824.0,221.32],[-821.1,224.1],
+              [-821.9,236.88],[-826.2,237.12],[-836.3,236.31],[-840.62,235.9]],
+    stalls: [[[-826.00,225.95],[-821.23,226.39]],[[-826.10,228.58],[-821.44,229.01]],
+             [[-826.41,231.44],[-821.61,231.72]]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

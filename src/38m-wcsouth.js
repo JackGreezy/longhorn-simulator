@@ -938,6 +938,9 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'continentalFlats',re:/^Continental Flats$/},
+ {k:'pearlLofts2210',re:/^Pearl at 22½ Condominiums$/,gallery:{siding:'#d0a677',rail:'#69513f',door:'#983f32',floors:3}},
+ {k:'sanGabrielWest1905',re:/^San Gabriel West Condominiums$/,gallery:{siding:'#d6cdb0',rail:'#4c514b',door:'#31777b',floors:2}},
  {k:'theChimneys',re:/^The Chimneys$/},
  {k:'avalonPointe',re:/^Avalon Pointe$/},
  {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel|Wynn Wood East) Parking Canopy$/},
@@ -3072,6 +3075,76 @@ function texan26(b,s){
   qf(G,PT(facade,u+.94,y+.97,2.30),PT(facade,u-3.26,base+.81,2.30),
    PT(facade,u-3.26,base+.875,2.30),PT(facade,u+.94,y+1.035,2.30),[facade.nx,0,facade.nz],CO('#535957'));
  }
+ return true;
+}
+
+function westCampusLoftGallery(b,profile){
+ const G=gOf(GA,b.cx,b.cz),E=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=E.find(e=>e.nz>.80&&e.L>10),roof=b.roof;
+ if(!front)return false;
+ const grade=b.mid-.33,eave=roof-2.4,step=(eave-grade)/profile.floors;
+ for(const e of E){
+  const gallery=e===front,back=gallery?-.65:0;
+  strip(G,e,b.base,grade,1,'dosRiosStone',null,0,undefined,back);
+  strip(G,e,grade,eave,profile.floors,'saladoLaps',profile.siding,0,undefined,back);
+  const bays=Math.max(1,Math.round(e.L/3.35)),width=e.L/bays;
+  if(e.L>2.5)for(let j=0;j<bays;j++){
+   const u=(j+.5)*width;
+   for(let level=0;level<profile.floors;level++){
+    const y=grade+step*level;
+    historicSash(G,e,u-(gallery?.39:0),y+.65,back+.075,Math.min(width*.44,1.34),
+                 Math.min(1.39,step*.56),2,1,'#bcb19b','#506264');
+    if(gallery)midrisePart(G,e,u+.82,y,back+.08,.68,Math.min(2.05,step*.90),.096,profile.door);
+   }
+  }
+  if(gallery)for(let level=0;level<profile.floors;level++){
+   const y=grade+step*level;
+   midrisePart(G,e,e.L/2,y-.15,-.15,e.L,.17,1.11,profile.rail);
+   if(level>0)midriseRail(G,e,.08,e.L-.08,y,.34,profile.rail);
+   for(const u of [.12,e.L-.12])
+    midrisePart(G,e,u,y,.28,.11,step,.11,profile.rail);
+  }
+  if(!gallery&&e.nz>.8&&e.L>3){
+   midrisePart(G,e,e.L*.5,b.base,.09,.43,eave-b.base,.44,'#b49a7f');
+  }
+ }
+ surveyedRoof(G,b.poly,front,eave,roof,'side',b.roofColor||'#656057',profile.siding);
+ for(const fraction of [.17,.53,.87]){
+  const u=front.L*fraction,y=eave+.25,part=(a,h,d,w,t,l,c)=>midrisePart(G,front,a,h,d,w,t,l,c);
+  part(u,y,-1.35,1.29,1.08,2.58,profile.siding);
+  historicSash(G,front,u,y+.51,-.034,1.02,.42,2,1,'#b8af9e','#56616a');
+  part(u,y+1.08,-1.35,1.43,.09,2.67,b.roofColor||'#656057');
+ }
+ return true;
+}
+
+function continentalFlats(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=edges.find(e=>e.nz<-.89&&e.L>11);
+ if(!front)return false;
+ const deck=b.mid+1.85,eave=b.roof-1.58,upper=(eave-deck)/2;
+ for(const room of continentalGround)for(const e of edgesOf(room,(x,z)=>insideP(room,x,z)))
+  strip(G,e,b.base,deck,1,'dosRiosStone',null,0,undefined,0);
+ for(const e of edges){
+  strip(G,e,deck,eave,2,'dosRiosStone','#e4d5ba',0,undefined,0);
+  const bays=e===front?4:Math.max(1,Math.round(e.L/3.2));
+  if(e.L<2)continue;
+  for(let j=0;j<bays;j++)for(let i=0;i<2;i++){
+   const u=(j+.5)*e.L/bays,y=deck+upper*i;
+   const balcony=e===front&&(j===0||j===3);
+   historicSash(G,e,u,y+.41,.062,balcony?1.28:.86,balcony?1.65:1.25,2,2,'#756d5f','#536166');
+   if(balcony){
+    midrisePart(G,e,u,y+.13,.25,1.87,.14,.67,'#817361');
+    midriseRail(G,e,u-.88,u+.88,y+.23,.56,'#584e44');
+   }
+  }
+ }
+ for(const [x,z] of continentalPosts){
+  const y=Y(x,z)-.04;
+  box(G,x,y,z,.38,deck-y,.38,CO('#a79a83'));
+ }
+ fillUp(G,[b.poly],deck,CO('#928778'),[0,-1,0]);
+ surveyedRoof(G,b.poly,front,eave,b.roof,'hip',b.roofColor||'#65615e','#b3a48a');
  return true;
 }
 
@@ -10202,6 +10275,8 @@ function build(b,s){
  if(s.k==='mark')return markAustin(b,s);
  if(s.k==='block25East'||s.k==='block25West')return blockOn25th(b,s);
  if(s.k==='loneStarLofts')return loneStarLofts(b,s);
+ if(s.gallery)return westCampusLoftGallery(b,s.gallery);
+ if(s.k==='continentalFlats')return continentalFlats(b);
  if(s.k==='theChimneys')return theChimneys(b);
  if(s.k==='avalonPointe')return avalonPointe(b);
  if(s.k==='centennial')return centennialCondos(b,s);
