@@ -775,6 +775,13 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-1012.01,88.1],[-1005.65,88.51],[-1007.79,111.51],[-1013.14,111.04]],
   },
+  // The front walk at 1903 David divides two lawns visible in the listing photos.
+  { material: 'lawn',
+    outline: [[-1071.12,185.0],[-1063.93,185.60],[-1064.34,191.15],[-1071.56,191.15]],
+  },
+  { material: 'lawn',
+    outline: [[-1071.70,192.55],[-1064.26,192.55],[-1064.75,196.15],[-1071.97,195.60]],
+  },
   // Paved arrivals for the 1102 duplex and 912 West 22½ Street.
   { material: 'driveway',
     outline: [[-1007.0,-62.1],[-999.7,-61.5],[-998.3,-54.8],[-1006.25,-55.35]],
@@ -823,6 +830,7 @@ const westCampusPaving = [
 const westCampusPavingCellSize = 64;
 const westCampusPavingRows = new Map();
 for (const surface of westCampusPaving) {
+  if (surface.material === 'lawn') continue;
   for (let z = Math.floor(surface.minZ / westCampusPavingCellSize); z <= Math.floor(surface.maxZ / westCampusPavingCellSize); z++) {
     let row = westCampusPavingRows.get(z);
     if (!row) westCampusPavingRows.set(z, row = new Map());

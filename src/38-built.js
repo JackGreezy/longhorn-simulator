@@ -37,11 +37,12 @@ function addDrapedPaving(G,outline,color,lift){
 
 // Keep pavement close to terrain and leave adjoining lawns and road markings visible.
 {
- const asphalt=new Geo(), concrete=new Geo(), paint=new Geo();
+ const asphalt=new Geo(), concrete=new Geo(), lawn=new Geo(), paint=new Geo();
  const paintColor=C('#e5dfd0');
  for(const surface of westCampusPaving){
   if(surface.material==='concrete')addDrapedPaving(concrete,surface.outline,'#c6c1b5',.146);
   else if(surface.material==='driveway')addDrapedPaving(asphalt,surface.outline,'#82817d',.175);
+  else if(surface.material==='lawn')addDrapedPaving(lawn,surface.outline,'#638b3a',.12);
   else if(surface.material==='gravel')addDrapedPaving(asphalt,surface.outline,'#a39a8d',.113);
   else addDrapedPaving(asphalt,surface.outline,'#727476',.105);
   for(const path of surface.stalls||[])ribbon(paint,path,.11,paintColor,surface.material==='driveway'?.195:.156);
@@ -51,6 +52,7 @@ function addDrapedPaving(G,outline,color,lift){
  }
  addG(asphalt,gmat(noiseTex('#ffffff',.2),6),false);
  addG(concrete,gmat(noiseTex('#ffffff',.12),7),false);
+ addG(lawn,gmat(noiseTex('#ffffff',.23,1250),6),false);
  addG(paint,gmat(null,9),false);
 }
 /* surface lots: asphalt, stall lines, parked cars */
