@@ -2714,7 +2714,7 @@ def detail_pedro_rio_and_west_29th(records):
     site_name = "2816 San Pedro Street"
     base, grade = site_grade(records,new_roof)
     polygon = orient(Polygon(new_roof), sign=1)
-    new_building = ["b", site_name, "", base, grade, round(grade+12.1,1), "l",
+    new_building = ["b", site_name, "", base, grade, round(grade+7.9,1), "l",
                     [survey.flat(polygon.exterior.coords[:-1])], [], [], "#c9cbc8",
                     "austin-2025-ortho", None, "#9c9d98"]
     for index, row in enumerate(records):
@@ -2723,6 +2723,19 @@ def detail_pedro_rio_and_west_29th(records):
             break
     else:
         records.append(new_building)
+
+    # The 2025 aerial places the replacement Pearl building south of the archived roof.
+    pearl_roof = [(-654.92, -973.33), (-645.25, -972.92), (-645.25, -972.25), (-643.25, -972.08), (-643.67, -963.0), (-655.08, -963.42)]
+    pearl_base, pearl_grade = site_grade(records,pearl_roof)
+    pearl_building = ["b", "2800 Pearl Street Apartments", "", pearl_base, pearl_grade, round(pearl_grade+6.35,2), "l",
+                      [survey.flat(pearl_roof)], [], [], "#e0e4e4", "austin-2025-ortho",
+                      None, "#d4d5ce", [-654.83, -947.58]]
+    for index, row in enumerate(records):
+        if row[:2] == pearl_building[:2]:
+            records[index] = pearl_building
+            break
+    else:
+        records.append(pearl_building)
 
     # Paired coordinates are the verified building center and the routed arrival.
     sites = {
@@ -3465,6 +3478,7 @@ REMOVED_FOOTPRINTS = {
     503673: ("Former apartments at 1900 San Gabriel", "demolished", (-886.2, 246.1), 1207.12),
     485079: ("Former apartments at 1904 San Gabriel", "demolished", (-883.3, 219.9), 294.95),
     551764: ("Former residence at 506 West 22nd, now Icon", "redeveloped", (-373.4,92), 163.79),
+    551397: ("Former accessory building at 2800 Pearl", "redeveloped", (-650.3, -975.1), 100.0),
     696982: ("Former residence at 2816 San Pedro", "redeveloped", (-631.0, -960.3), 257.23),
     1329639: ("Former office at 1103 W 24th", "demolished", (-996.7, -203.6), 1259),
     592281: ("Former house at 2821 Salado", "demolished", (-519.1, -1021.1), 179),

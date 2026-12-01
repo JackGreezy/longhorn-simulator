@@ -1067,7 +1067,9 @@ const SP=[
   re:new RegExp(`^${address} West 29th Street$`),residence:{...facade,facing:[0,-1]}})),
  ...Object.entries(SAN_PEDRO_FRONTAGES).map(([address,facade])=>({k:`pedro-${address}`,
   re:new RegExp(`^${address} San Pedro Street$`),residence:{...facade,facing:[1,0]}})),
- {k:'pedro2816',re:/^2816 San Pedro Street$/,pod:0,tst:'panel',tint:'#d8d6d1',ctint:'#ada9a2',crown:'cap',retail:0},
+ {k:'pedro2816',re:/^2816 San Pedro Street$/},
+ {k:'pearl2800',re:/^2800 Pearl Street Apartments$/,sign:{t:'2800',c:'#f1f4f1'},
+  entryLabel:{t:'PEARL STREET',c:'#eef1f2'},gate:{t:'← UNITS 201–301',c:'#eaf0f3'}},
  {k:'chiOmega',re:/^Chi Omega$/,sign:{t:'CHI OMEGA',c:'#eee0c6'}},
  {k:'sandpiper',re:/^Sandpiper Apartments$/},
  {k:'ely',re:/^Ely Properties$/,sign:{t:'ELY',c:'#f1efe5'}},
@@ -8160,6 +8162,58 @@ function surveyedOffsetWings(G,b,eave,divide,profile){
  }
 }
 
+function pearlSanPedroApartments(b,s){
+ const pearl=s.k==='pearl2800',G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const face=edges.filter(e=>e.nz>.87&&e.L>4).sort((a,c)=>c.L-a.L)[0];
+ const west=edges.filter(e=>e.nx<-.88&&e.L>4).sort((a,c)=>c.L-a.L)[0];
+ if(!face||!west)return false;
+ const wall=pearl?'#e0e4e4':'#c9cbc8',trim=pearl?'#eef0eb':'#dad8cd';
+ const roof=b.roof,glass='#53646a',rail='#333d40',floor=Y(face.mx,face.mz)+.22;
+ for(const e of edges){
+  const grade=yMinAlong(e)-.16;
+  strip(G,e,grade,roof-.18,2,pearl?'saladoLaps':'flat',wall,0,()=>0,0);
+  midrisePart(G,e,e.L/2,roof-.24,.043,e.L+.05,.24,.19,trim);
+  if(e.L<2.8)continue;
+  const bays=Math.max(1,Math.round(e.L/(pearl?3.68:4.35)));
+  for(let j=0;j<bays;j++)for(let level=0;level<2;level++){
+   const u=(j+.5)*e.L/bays,y=floor+level*2.87;
+   if(pearl&&e===face&&j===0)continue;
+   const patio=e===west&&level===1;
+   historicSash(G,e,u,y+(patio?.11:.70),.055,Math.min(1.61,e.L/bays*.66),patio?1.96:1.34,2,1,trim,glass);
+  }
+ }
+ fillUp(G,[b.poly],roof,CO(b.roofColor));
+ const slab=pearl?1.06:1.19,width=west.L-.38,deck=floor+2.86;
+ midrisePart(G,west,west.L/2,deck-.16,slab/2,width,.16,slab,'#a4a19a');
+ midriseRail(G,west,.23,west.L-.23,deck,slab,rail);
+ for(const u of [.24,west.L-.24])
+  midrisePart(G,west,u,floor,slab-.09,.118,deck-floor,.12,rail);
+ if(pearl){
+  const entry=face.L*.18,at=face.L*.47;
+  midrisePart(G,face,entry,floor,.05,1.17,2.45,.085,'#333c42');
+  midrisePart(G,face,entry,floor+2.42,.51,1.47,.17,1.05,trim);
+  midrisePart(G,face,at,floor+1.20,.107,.94,.52,.064,'#1f628d');
+  midrisePart(G,face,at,floor+.84,.107,.94,.24,.064,'#1f628d');
+  midrisePart(G,face,at,floor+1.90,.092,.115,.19,.085,'#293842');
+  for(const u of [at-.17,at+.17])
+   midrisePart(G,face,u,floor+2.21,.077,.14,.125,.08,'#a8a39a');
+  midrisePart(G,west,west.L*.48,floor-.12,.47,Math.min(3.2,west.L*.36),.16,.94,'#bab8ad');
+  midriseRail(G,west,west.L*.31,west.L*.65,floor,.91,rail);
+  s._sign=sign(face,at,floor+1.52,.28,s.sign.i,s.sign.c,.151);
+  sign(face,at,floor+1.31,.105,s.entryLabel.i,s.entryLabel.c,.151);
+  sign(face,at,floor+.955,.086,s.gate.i,s.gate.c,.151);
+ }else{
+  const entry=edges.find(e=>e.nx>.84&&e.L>5);
+  if(entry){
+   const center=entry.L*.54,y=Y(entry.mx,entry.mz)+.13;
+   midrisePart(G,entry,center,y,.073,1.58,2.47,.12,'#737b7a');
+   historicSash(G,entry,center,y+.06,.16,1.39,2.27,2,1,trim,glass);
+   midrisePart(G,entry,center,y+2.44,.52,2.06,.19,1.09,trim);
+  }
+ }
+ return true;
+}
+
 function sanPedroPlexes(b){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const north=edges.filter(e=>e.nz<-.82).sort((a,c)=>c.L-a.L)[0];
@@ -9585,6 +9639,7 @@ function build(b,s){
  if(s.k==='condos2207'||s.k==='georgianCondos')return westCampusCourtyardCondos(b,s);
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
+ if(s.k==='pearl2800'||s.k==='pedro2816')return pearlSanPedroApartments(b,s);
  if(s.k==='sanPedroPlexes')return sanPedroPlexes(b);
  if(s.k==='west28RearApartment')return west28RearApartment(b);
  if(s.k==='sanPedro2833')return sanPedro2833(b);

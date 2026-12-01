@@ -556,6 +556,16 @@ const westCampusPaving = [
       [-614.33,-934.92], [-622.83,-935.42], [-622.75,-938.33], [-626.17,-940.17]
     ],
   },
+  // Public sidewalk along the 2816 San Pedro frontage, per final sidewalk permit.
+  { material: 'concrete',
+    outline: [[-606.86,-980.88],[-605.16,-980.74],[-606.33,-965.82],[-607.47,-952.55],
+              [-609.22,-952.70],[-608.04,-966.02]],
+  },
+  // The existing north-side apron at the mouth of the shared driveway.
+  { material: 'driveway',
+    outline: [[-607.82,-948.68],[-606.00,-948.55],[-606.27,-943.31],[-608.28,-943.47],
+              [-613.35,-944.05],[-613.06,-947.02]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
