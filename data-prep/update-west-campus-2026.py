@@ -3884,6 +3884,35 @@ def detail_upper_west_campus_rear_housing(records):
         ("2818 San Pedro Street Side Building", (-609.1, -997.7), "#b1aa99", "#55544f",
          (-608.94, -993.27), "f", 1.7, (-604.7, -984.2), (-600.2, -1039.2), (-603.96, -993.27), ()),
     ]
+    # Rear buildings along the Pearl–San Gabriel and Shoal Crest–San Gabriel alleys.
+    alleys = [
+        ((-677.9, -1225.3), (-689.2, -1050.7), [
+            ("2838 Pearl Street Garage Apartment", (-664.3, -1151.2), "#a7aca0", "#777c7b", (-676.04, -1155.82)),
+            ("2836 Pearl Street Rear Building", (-671.6, -1136), "#a9a59b", "#5f6264", (-680.42, -1140.26)),
+            ("2832 Pearl Street Rear Building", (-681.2, -1108.2), "#b6b3a8", "#737578", (-681.63, -1112.56)),
+            ("905 West 29th Street Rear Building", (-665.8, -1180.1), "#bcbcb1", "#727874", (-674.2, -1184.35)),
+            ("2845 San Gabriel Street Rear Building", (-682.1, -1188.4), "#ada493", "#62574e", (-681.91, -1185.46)),
+            ("2839 San Gabriel Street Rear Building", (-685.3, -1162), "#aaa899", "#5a605e", (-685.01, -1158.84)),
+            ("2837 San Gabriel Street Rear Building", (-686.7, -1145.7), "#b7ad9d", "#61645c", (-686.12, -1142.86)),
+            ("2835 San Gabriel Street Rear Building", (-688.5, -1135.3), "#a7ab9e", "#656b61", (-687.99, -1130.91)),
+        ]),
+        ((-770.9, -1276.3), (-788.7, -1057.5), [
+            ("2838 San Gabriel Street Rear Building", (-763.6, -1158.7), "#aaa297", "#636053", (-776.22, -1162.61)),
+            ("2836 San Gabriel Street Rear Building", (-771.1, -1148.4), "#b1a18f", "#615a4e", (-777.12, -1152.75)),
+            ("2842 San Gabriel Street Rear Building", (-767, -1187.8), "#b8aaa0", "#786757", (-773.88, -1192.52)),
+            ("2843 Shoal Crest Avenue Rear Building", (-778.8, -1212.5), "#b4ae9d", "#63635b", (-778.24, -1208.3)),
+            ("2845 Shoal Crest Avenue Rear Building", (-777, -1228.8), "#a7a293", "#635e55", (-776.63, -1224.17)),
+            ("2841 Shoal Crest Avenue Rear Building", (-778.3, -1196.4), "#b5ada1", "#68675d", (-777.79, -1192.25)),
+            ("2837 Shoal Crest Avenue Rear Building", (-786.9, -1164.7), "#b9b8ac", "#747977", (-781.75, -1160.1)),
+        ]),
+    ]
+    # Connect the north mouth to the existing West 29th sidewalk.
+    records.append(["r", "f", 1.6, [-676.7, -1231.2, -677.9, -1225.3], ""])
+    for start, end, buildings in alleys:
+        for name, anchor, wall, roof, entry in buildings:
+            fraction = (entry[1] - start[1]) / (end[1] - start[1])
+            node = (round(start[0] + (end[0] - start[0]) * fraction, 2), entry[1])
+            sites.append((name, anchor, wall, roof, entry, "r", 4.5, start, end, node, ()))
     for name, anchor, wall, roof, entry, kind, width, start, end, node, bends in sites:
         building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
         building[1] = name
@@ -3899,6 +3928,18 @@ def detail_upper_west_campus_rear_housing(records):
         spur = ["r", "f", 1.20, [v for point in (node, *bends, entry) for v in point], ""]
         if spur not in records:
             records.append(spur)
+
+    # The Shoal Crest alley bends around the corner of the small rear roof.
+    start, end, _ = alleys[1]
+    alley, = [row for row in records if row[:3] == ["r", "r", 4.5]
+              and {start, end} <= set(zip(row[3][::2], row[3][1::2]))]
+    vertices = list(zip(alley[3][::2], alley[3][1::2]))
+    bend = (-777.03, -1188.3)
+    if bend not in vertices:
+        first = vertices.index(start)
+        last = vertices.index(end)
+        points = sorted([*vertices[first+1:last], bend], key=lambda point: point[1])
+        alley[3][2*first+2:2*last] = [v for point in points for v in point]
 
 
 def detail_west22_robbins_compound(records):
