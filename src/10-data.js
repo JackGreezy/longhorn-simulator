@@ -184,10 +184,13 @@ for(const b of blds)if(b.kind==='open-carport'){
    b.openRoofPosts.push([x+(farX-x)*inset,z+(farZ-z)*inset]);
  }
 }
+const gardenPavilions=blds.filter(b=>b.kind==='open-pavilion');
+for(const b of gardenPavilions)
+ b.openRoofPosts=b.poly.map(([x,z])=>[lerp(x,b.cx,.15),lerp(z,b.cz,.15)]);
 for(const b of blds){if(b.openRoofPosts)continue;const housing=coveredParkingGround.get(b.name);if(housing){raster([housing.ring],b.roof);continue}if(b.name==='Continental Flats'){for(const ring of continentalGround)raster([ring],b.roof);continue}raster(b.name==='Wynn Wood Condominiums'?[wynnWoodGround]:b.name==='2309 Longview Street Duplex'?[longview2309Ground]:b.name==='The Chimneys'?[chimneysGround]:b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
 const inTrees=(()=>{const q=new Map();for(const w of ways){const sp=w.name==='Speedway'&&w.cls==='p';if(!sp&&w.cls!=='r')continue;const r=sp?w.w/2+.9:w.w/2-.2;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1];for(let u=Math.floor((Math.min(a[0],c[0])-r)/30);u<=Math.floor((Math.max(a[0],c[0])+r)/30);u++)for(let v=Math.floor((Math.min(a[1],c[1])-r)/30);v<=Math.floor((Math.max(a[1],c[1])+r)/30);v++){const k=u+'|'+v;(q.get(k)||q.set(k,[]).get(k)).push([a,c,r])}}}
  const sd=(x,z,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1e-9)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
- return trees.filter(t=>free(t[0],t[1])&&!pmaOpenPavement(t[0],t[1])&&!westCampusPavedAt(t[0],t[1])&&!(q.get(Math.floor(t[0]/30)+'|'+Math.floor(t[1]/30))||[]).some(([a,c,r])=>sd(t[0],t[1],a,c)<r))})();for(const t of inTrees)t[4]=Math.max(t[4],t[2]/2.5);
+ return trees.filter(t=>free(t[0],t[1])&&!pmaOpenPavement(t[0],t[1])&&!westCampusPavedAt(t[0],t[1])&&!gardenPavilions.some(b=>insideGroundRing(b.poly,t[0],t[1]))&&!(q.get(Math.floor(t[0]/30)+'|'+Math.floor(t[1]/30))||[]).some(([a,c,r])=>sd(t[0],t[1],a,c)<r))})();for(const t of inTrees)t[4]=Math.max(t[4],t[2]/2.5);
 for(const t of inTrees){t[3]=Y(t[0],t[1]);const r=t[4];for(let x=-r;x<=r;x+=RES)for(let z=-r;z<=r;z+=RES)if(x*x+z*z<r*r){const k=gi(t[0]+x,t[1]+z);if(k>=0)can[k]=Math.max(can[k],t[2])}}
 const CS=16,segs=new Map();
 const addSeg=(a,b)=>{const i0=Math.floor((Math.min(a[0],b[0])-1)/CS),i1=Math.floor((Math.max(a[0],b[0])+1)/CS),j0=Math.floor((Math.min(a[1],b[1])-1)/CS),j1=Math.floor((Math.max(a[1],b[1])+1)/CS);

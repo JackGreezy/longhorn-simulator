@@ -1228,6 +1228,14 @@ const SP=[
  {k:'small716122',re:/^2606 Guadalupe Street North Outbuilding$/,yard:{facing:[-0.0699,0.9976],roof:'flat',rise:0.18,door:false}},
  {k:'small547828',re:/^2822 Salado Street West Outbuilding$/,yard:{facing:[0.0068,-1.0],roof:'side',rise:0.48,door:false,fascia:false}},
  {k:'small696976',re:/^2822 Salado Street East Outbuilding$/,yard:{facing:[-0.0251,0.9997],roof:'flat',rise:0.17,door:false,fascia:false}},
+ {k:'small734739',re:/^2837 Pearl Street East Outbuilding$/,yard:{facing:[0.9942,0.1077],roof:'side',rise:0.55,door:false}},
+ {k:'small506233',re:/^2831 San Gabriel Street Outbuilding$/,yard:{facing:[-0.0257,0.9997],roof:'flat',rise:0.25,door:false}},
+ {k:'small681773',re:/^2812 Pearl Street Alley Outbuilding$/,yard:{facing:[-0.1226,0.9925],roof:'flat',rise:0.26,door:false}},
+ {k:'small501726',re:/^2300 San Antonio Street Side Outbuilding$/,yard:{facing:[-0.0634,0.9980],roof:'flat',rise:0.2,door:false}},
+ {k:'small502503',re:/^807 West 29th Street Rear Outbuilding$/,yard:{facing:[0.9969,0.0789],roof:'flat',rise:0.14,door:false}},
+ {k:'small613451',re:/^2438 Guadalupe Street Parking Canopy$/,parkingCanopy:true},
+ {k:'small331425',re:/^Carrington’s Bluff Garden Pavilion$/,pavilion:{rise:1.05}},
+ {k:'small215045',re:/^1114 West 22½ Street Garden Pavilion$/,pavilion:{rise:1.18}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -11455,6 +11463,24 @@ function surveyedResidentialWing(b,s){
  return true;
 }
 
+function openGardenPavilion(b,rise){
+ const G=gOf(GA,b.cx,b.cz),eave=b.roof-rise,underside=eave-.15;
+ const peak=[b.cx,b.roof,b.cz],trim=CO(b.col),roof=CO(b.roofColor);
+ fillUp(G,[b.poly],underside,trim,[0,-1,0]);
+ for(const edge of edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z))){
+  const run=(edge.mx-b.cx)*edge.nx+(edge.mz-b.cz)*edge.nz;
+  const length=Math.hypot(rise,run);
+  const normal=[edge.nx*rise/length,run/length,edge.nz*rise/length];
+  tf(G,PT(edge,0,eave,0),PT(edge,edge.L,eave,0),peak,normal,roof);
+  midrisePart(G,edge,edge.L/2,underside,0,edge.L,.15,.07,b.col);
+ }
+ for(const [x,z] of b.openRoofPosts){
+  const grade=Y(x,z),width=2*OPEN_ROOF_POST_HALF;
+  box(G,x,grade,z,width,underside-grade,width,trim);
+ }
+ return true;
+}
+
 function openParkingCanopy(b){
  const G=gOf(GA,b.cx,b.cz),roof=b.roof,underside=roof-.23;
  const chi=b.name.startsWith('Chi Omega'),trim=chi?'#696962':'#a7a49c',post=chi?'#595956':'#87867e';
@@ -11805,7 +11831,8 @@ function build(b,s){
  if(s.lamar)return northLamarFrontage(b,s);
  if(s.parkside)return parksideResidence(b,s.parkside);
  if(s.k==='waltersOffice')return waltersOffice(b,s);
- if(s.k==='openParkingCanopy')return openParkingCanopy(b);
+ if(s.k==='openParkingCanopy'||s.parkingCanopy)return openParkingCanopy(b);
+ if(s.pavilion)return openGardenPavilion(b,s.pavilion.rise);
  if(s.k==='boardwalkLeon')return boardwalkLeon(b,s);
  if(s.k==='rioGrandeHalf')return rioGrandeHalf(b);
  if(s.wing)return surveyedResidentialWing(b,s);
