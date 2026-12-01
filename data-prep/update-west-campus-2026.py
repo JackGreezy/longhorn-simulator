@@ -4167,6 +4167,10 @@ def detail_historic_aerial_rear_roofs(records):
         ("2813 Salado Street Side Roof", (-510.9, -937.3), "#aca69a", "#adb1af", None),
         ("Hardin House West Outbuilding", (-637.9, 32.1), "#b2b3a8", "#9badaf", None),
         ("2833 Pearl Street Outbuilding", (-608.7, -1100.6), "#a39c8c", "#62594f", None),
+        ("1208 West 22½ Street Detached Garage", (-1193.8, -88.2), "#aaa397", "#746961", (-1192.71, -93.15)),
+        ("1206 West 22½ Street Detached Studio", (-1179, -90.5), "#b6ac9d", "#666762", (-1172.31, -93.75)),
+        ("2313 Shoal Creek Boulevard Detached Garage", (-1134.5, -161.9), "#aca493", "#6b655e", (-1139.33, -167.39)),
+        ("713 Graham Place Detached Garage", (-607.2, -416.9), "#aca598", "#666460", (-606.56, -415.25)),
     ]
     for name, anchor, wall, roof, entry in sites:
         building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
