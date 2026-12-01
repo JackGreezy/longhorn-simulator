@@ -17,7 +17,7 @@ function look(x,y){camYaw+=x*.0028*SET.c.sens;camPitch=clamp(camPitch+y*.002*SET
 function openMap(){if(mode!=='play')return;mode='map';release();$('bigdir').hidden=false;$('maph').textContent='Tap anywhere to drop a pin';view.x=outP().x;view.z=outP().z;view.s=1.4;bigMap();pinCard();$('big').hidden=false;$('bigx').focus()}function closeMap(){$('big').hidden=true;if(pickMode){const f=pickMode;pickMode=null;f(null);return}if(mode==='map')mode='play'}
 $('mini').onclick=$('bmap').onclick=openMap;$('bigx').onclick=closeMap;$('bpause').onclick=pause;
 $('bsnd').onclick=()=>{snd=!snd;store.set('snd',snd);$('bsnd').setAttribute('aria-pressed',snd);$('wave').style.display=snd?'':'none'};$('wave').style.display=snd?'':'none';
-$('start').onclick=begin;$('wander').onclick=wander;$('myweek').onclick=()=>openPlan();$('prompt').onclick=()=>act?act[1]():useScooter();$('bfast').onclick=()=>fastBtn(5);$('bfast2').onclick=()=>fastBtn(2);$('bfly').onclick=()=>flyBtn();$('bjump').onclick=jump;$('bjump').hidden=!touch||MOB;
+$('start').onclick=begin;$('wander').onclick=()=>{wander();saveNow()};$('myweek').onclick=()=>openPlan();$('prompt').onclick=()=>act?act[1]():useScooter();$('bfast').onclick=()=>fastBtn(5);$('bfast2').onclick=()=>fastBtn(2);$('bfly').onclick=()=>flyBtn();$('bjump').onclick=jump;$('bjump').hidden=!touch||MOB;
 let act=null;function jump(){if(mode!=='play')return;if(st.wings>0&&!ins){me.vy=8;me.air=true;blip(340,.06);return}if(!me.air){me.vy=st.moon>0||SET.p.lowG?13.5:6.4;me.air=true;blip(260,.08)}}function fastBtn(n){st.fast=typeof n==='number'?(st.fast===n?0:n):({0:2,2:5,5:0})[st.fast||0];speedUi();if(st.fast&&st.leg)st.tele=true}
 function speedUi(){$('bfast2').setAttribute('aria-pressed',st.fast===2);$('bfast').setAttribute('aria-pressed',st.fast===5);$('bfly').setAttribute('aria-pressed',!!st.fly)}
 function flyBtn(){if(mode!=='play')return;if(!SET.p.fly){toast('Flying is turned off in Settings.',1.6);return}if(ins){toast('You can fly once you are outside.',1.8);return}st.fly=!st.fly;if(st.fly){st.ride=0;me.sc.visible=false;me.air=true;me.vy=0;me.y+=1.2;if(st.leg)st.tele=true;toast(touch?'Flying. Hold Jump to rise. Tap Fly to come down.':'Flying. Space to rise, C to sink, V to stop.',3)}speedUi()}
@@ -99,6 +99,7 @@ ren.setAnimationLoop(t=>{
     loading?.ready();
     const directoryPlace=new URLSearchParams(location.search).get('place');
     if(directoryPlace)openDirectory('all',directoryPlace);
+    else if(!location.hash)resumeActiveWander();
     if(terrainPreview&&!touch){
       // Let the cover paint and accept input before downloading and uploading the large texture.
       setTimeout(()=>{

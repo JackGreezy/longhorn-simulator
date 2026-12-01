@@ -1,5 +1,5 @@
 /* ---------- Public live Austin campus, opt-in and transient ---------- */
-const NET={available:false,count:null,statusRequest:0,socket:null,ready:false,on:false,peers:new Map(),players:new Map(),t:0,e:0,et:0,epoch:null,clockDate:null};
+const NET={available:false,count:null,statusRequest:0,socket:null,ready:false,on:false,wanted:false,peers:new Map(),players:new Map(),t:0,e:0,et:0,epoch:null,clockDate:null};
 const onlineURL=new URL('/api/online',location.href);
 const validPlayerCount=n=>Number.isInteger(n)&&n>=0;
 async function checkOnline(){
@@ -22,15 +22,17 @@ function netUi(){
  $('netRow').hidden=!NET.available;
  const chip=$('netchip');
  chip.hidden=!NET.available||!st.wander||Boolean(st.leg);
- chip.textContent=connecting?'Connecting…':NET.count===null?'Online':NET.count+' online';
+ const count=connected?Math.max(1,NET.count??1):NET.count;
+ chip.textContent=connecting?'Connecting…':connected?count+' online':count?'Join · '+count+' online':'Join online';
  const action=connecting?'Cancel connection':connected?'Leave online campus':'Join online campus';
  chip.title=action;
- chip.setAttribute('aria-label',NET.count===null||connecting?action:action+', '+NET.count+' online');
+ chip.setAttribute('aria-label',count===null||connecting?action:action+', '+count+' online');
  chip.setAttribute('aria-pressed',String(connected));
  $('bsky').disabled=connected||connecting;
  $('bsky').title=connected||connecting?'Online campus follows live Austin time':'Change time of day';
 }
-function netLeave(message){
+function netLeave(message,{retry=false}={}){
+ if(!retry)NET.wanted=false;
  const socket=NET.socket;
  NET.socket=null;NET.on=false;NET.ready=false;NET.epoch=null;NET.nextClock=0;NET.clockDate=null;
  if(socket&&socket.readyState<2)socket.close();
@@ -40,11 +42,16 @@ function netLeave(message){
  chatClose();chatLog.replaceChildren();
  netUi();
  checkOnline();
+ saveNow();
  if(message)toast(message,3);
 }
 function netToggle(){
  if(NET.socket){netLeave('You left the online campus.');return}
  if(!NET.available)return;
+ netJoin();
+}
+function netJoin(){
+ if(NET.socket||!['http:','https:'].includes(onlineURL.protocol))return;
  if(mode==='title')wander();
  if(!st.wander||st.leg){toast('Online campus is available in free roam.',3);return}
  skyMode(0);
@@ -54,10 +61,10 @@ function netToggle(){
  NET.socket=socket;
  const started=performance.now();
  netUi();
- const timeout=setTimeout(()=>{if(NET.socket===socket&&!NET.on)netLeave('Could not connect to the online campus.')},8000);
+ const timeout=setTimeout(()=>{if(NET.socket===socket&&!NET.on)netLeave('Could not connect to the online campus.',{retry:true})},8000);
  socket.addEventListener('close',()=>{
   clearTimeout(timeout);
-  if(NET.socket===socket)netLeave(NET.on?'Online connection closed. You can rejoin in Settings.':'Could not connect to the online campus.');
+  if(NET.socket===socket)netLeave(NET.on?'Online connection closed. Tap Join online to reconnect.':'Could not connect to the online campus.',{retry:true});
  });
  socket.addEventListener('message',event=>{
   if(NET.socket!==socket||typeof event.data!=='string'||event.data.length>100000)return;
@@ -68,10 +75,10 @@ function netToggle(){
   if(packet.type==='hello'&&Number.isFinite(packet.now)&&Array.isArray(packet.peers)&&!NET.on){
    clearTimeout(timeout);
    NET.epoch=packet.now-(started+now)/2;NET.nextClock=0;
-   NET.on=true;NET.t=0;NET.nextPing=0;
+   NET.available=true;NET.on=true;NET.wanted=true;NET.t=0;NET.nextPing=0;
    NET.count=validPlayerCount(packet.players)?packet.players:null;
    for(const peer of packet.peers)if(typeof peer.id==='string'&&peer.p)NET.players.set(peer.id,peer.p);
-   netUi();netClock();netPresence();toast('Online campus · live Austin time',3);
+   netUi();netClock();netPresence();saveNow();toast('Online campus · live Austin time',3);
   }else if(packet.type==='pong'&&Number.isFinite(packet.now)&&packet.at===NET.lastPing){
    NET.epoch=packet.now-(packet.at+now)/2;NET.nextClock=0;
   }else if(packet.type==='state'&&typeof packet.id==='string'&&packet.p){
@@ -104,7 +111,13 @@ $('net').onclick=netToggle;
 $('netchip').onclick=netToggle;
 checkOnline();
 setInterval(()=>{if(!document.hidden&&!NET.socket)checkOnline()},15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!NET.socket)checkOnline()});
+function netOnReturn(){
+ if(document.hidden||NET.socket)return;
+ if(NET.wanted&&st.wander&&mode!=='title'&&!st.leg)netJoin();
+ else checkOnline();
+}
+document.addEventListener('visibilitychange',netOnReturn);
+addEventListener('online',netOnReturn);
 const cleanName=s=>{const n=cleanName0(s);return CLEAN.bad(n)||CLEAN.priv(n)?'Student':n};const cleanName0=s=>String(s??'').slice(0,60).replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,18)||'Student';
 let _halo=null;const haloT=()=>_halo||(_halo=canvas(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,6,64,64,64);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.35,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}));
 function avatar(){const bd=makeBody(),g=bd.g,L=bd.L,R=bd.R;const c=document.createElement('canvas');c.width=256;c.height=64;const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false,fog:false}));s.position.y=2.25;s.scale.set(1.5,.375,1);g.add(s);const hal=new T.Sprite(new T.SpriteMaterial({map:haloT(),color:'#19e3ff',transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:.75}));hal.position.y=1.05;hal.scale.set(3.1,3.7,1);hal.renderOrder=8;g.add(hal);const rg=new T.Mesh(ringG,new T.MeshBasicMaterial({color:'#19e3ff',fog:false}));rg.rotation.x=Math.PI/2;rg.position.y=.08;g.add(rg);const pil=new T.Mesh(new T.CylinderGeometry(.16,.5,16,10,1,true),new T.MeshBasicMaterial({color:'#19e3ff',transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide,fog:false,blending:T.AdditiveBlending}));pil.position.y=10;g.add(pil);scene.add(g);return{g,hal,rg,pilG:pil.geometry,L,R,A:bd.A,B:bd.B,bd,lk:'',c,tx,s,b:bubble('#15233f'),x:0,y:0,z:0,yaw:0,ph:0,nm:null,et:0,bt:0}}
