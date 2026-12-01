@@ -3572,6 +3572,51 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_hole_in_the_wall(records):
+    main_name, rear_name = "Hole in the Wall", "Calamity at Hole in the Wall"
+    main = next((r for r in records if r[:2] == ["b", main_name]), None)
+    if main is None:
+        main, = [r for r in records if r[0] == "b" and not r[1]
+                 and r[7][0][:2] == [-202.8, -442.2]]
+
+    # City footprint edges with a shared boundary through the roof connector.
+    dividing_wall = [(-227.8, -444.8), (-228.75, -434.2)]
+    front_outline = [
+        (-202.8, -442.2), (-203.9, -431.7), (-209.17, -432.23),
+        (-209.26, -433.20), (-223.13, -434.43), dividing_wall[1], dividing_wall[0],
+    ]
+    rear_outline = [
+        dividing_wall[0], (-233.06, -445.54), (-252.63, -447.63), (-253.20, -440.94),
+        (-255.34, -441.09), (-255.76, -436.14), (-234.87, -434.37), dividing_wall[1],
+    ]
+    rear_entry = (-253.95, -443.10)
+    rear = ["b", rear_name, "", 38.6, 40.8, 45.7, "u", [survey.flat(rear_outline)], [], [],
+            "#8c6452", "austin-2025-ortho", None, "#bdbbb3", list(rear_entry)]
+    main[1] = main_name
+    main[7] = [survey.flat(front_outline)]
+    main.extend([None] * (15-len(main)))
+    main[10], main[11], main[14] = "#665744", "austin-2025-ortho", [-202.1, -437.25]
+    records[:] = [r for r in records if r[:2] != ["b", rear_name]]
+    records.append(rear)
+
+    routes = [
+        ((-253.7, -478.9), (-258.5, -425.3), (-256.91, -443.10), rear_entry),
+        ((-196.6, -472.1), (-200.8, -426.1), (-199.78, -437.25), tuple(main[14])),
+    ]
+    for start, end, node, entry in routes:
+        sidewalk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                     and {start, end} <= set(zip(r[3][::2], r[3][1::2]))]
+        points = list(zip(sidewalk[3][::2], sidewalk[3][1::2]))
+        if node not in points:
+            if points.index(end) != points.index(start) + 1:
+                raise ValueError("Unexpected sidewalk subdivision at Hole in the Wall")
+            offset = points.index(end) * 2
+            sidewalk[3][offset:offset] = node
+        spur = ["r", "f", 1.3, list(node + entry), ""]
+        if spur not in records:
+            records.append(spur)
+
+
 def detail_three_west_campus_apartments(records):
     # Each route meets the existing public sidewalk or driveway beside the building.
     sites = [
@@ -3672,6 +3717,7 @@ def main():
     add_avalon_pointe(records)
     detail_the_chimneys(records)
     detail_three_west_campus_apartments(records)
+    detail_hole_in_the_wall(records)
     correct_avia_footprint(records)
     correct_nine_footprint(records)
     correct_standard_footprint(records)

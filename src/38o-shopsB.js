@@ -55,6 +55,66 @@ try{const b=bAt(-213,-437),F=b&&mkF(b,1,0);if(!F)throw'no face';
  addG(G,vmat,false);addTex(TG,A.tex,0x555555);SHB.hole=F;SHB.holeOk=true;
 }catch(e){console.error('shopsB hole',e)}
 
+/* ===== Calamity and the south patio, 2513 San Antonio ===== */
+try{
+ const b=blds.find(o=>o.name==='Calamity at Hole in the Wall');
+ const west=b&&mkF(b,-1,0),south=b&&mkF(b,0,1);
+ if(!west||!south)throw Error('Calamity facades are missing');
+ const G=new Geo(),TG=new Geo(),brick='#815849',cap='#726e60';
+ const A=atlas(1024,512,(R)=>{
+  R(0,0,512,256,(g,w,h)=>{
+   g.fillStyle='#ac9076';g.fillRect(0,0,w,h);
+   const shades=['#88644f','#946c54','#a77960','#8f5947','#ac8169'];
+   for(let y=0,row=0;y<h;y+=11,row++)for(let x=-29+(row%2)*24;x<w;x+=48){
+    g.fillStyle=shades[(Math.abs(x*7+row*19)|0)%shades.length];
+    g.fillRect(x,y,46,9.4);
+   }
+  });
+  R(0,272,512,112,(g,w,h)=>{
+   g.fillStyle='#eec765';g.fillRect(0,0,w,h);
+   g.fillStyle='#852f27';g.textAlign='center';g.textBaseline='middle';
+   g.font='900 55px '+FONT;g.fillText('CALAMITY',w/2,36);
+   g.fillStyle='#292421';g.font='800 23px '+FONT;g.fillText('COFFEE · BAR · KARAOKE',w/2,83);
+  });
+ });
+ for(const [F,isWest] of [[west,true],[south,false]]){
+  const K=KIT(F),H=b.roof-F.yb;
+  const opening=isWest?clamp((b.entrance[0]-F.o[0])*F.t[0]+(b.entrance[1]-F.o[1])*F.t[2],1.55,F.L-1.55):F.L*.30;
+  K.W(TG,0,F.L,F.low,H-.17,.042,'#ffffff',A.uv(0,0,512,256));
+  K.BX(G,0,F.L,H-.22,H,0,.16,cap);
+  K.BX(G,opening-.78,opening+.78,0,2.40,.06,.14,'#403731');
+  K.W(G,opening-.65,opening+.65,.08,2.31,.16,'#242c2b');
+  K.BX(G,opening-.06,opening+.06,0,2.34,.16,.19,'#71624e');
+  K.BX(G,opening-.91,opening+.91,2.35,2.56,.07,.26,brick);
+  if(isWest){
+   K.W(TG,opening-1.26,opening+1.26,2.87,3.43,.18,'#ffffff',A.uv(0,272,512,112));
+   K.SL(G,opening-1.43,opening+1.43,2.77,2.54,1.05,'#4b4a42');
+  }
+ }
+
+ // Preserve the open outdoor room between the stage and the neighboring storefront.
+ const main=blds.find(o=>o.name==='Hole in the Wall');
+ const cover=main&&mkF(main,0,1);
+ if(cover){
+  const K=KIT(cover),span=Math.min(cover.L-.7,16.1);
+  K.SL(G,.23,span,3.25,2.67,2.22,'#8b473d');
+  K.BX(G,.23,span,2.54,2.69,2.16,2.24,'#6f352e');
+  for(const u of [.36,5.2,10.4,span-.13]){
+   if(u>span)continue;
+   const [x,z]=cover.xz(u,2.18);
+   cyl(G,x,Y(x,z)-.04,z,.055,.055,cover.yb+2.69-Y(x,z),cc('#6f5146'),6);
+  }
+ }
+ for(const [x,z] of [[-237.3,-429.0],[-234.4,-428.75],[-231.2,-428.45],
+                       [-237.6,-423.0],[-234.6,-422.75],[-231.6,-422.48]]){
+  const y=Y(x,z);
+  box(G,x,y+.72,z,1.71,.09,.62,cc('#98704a'),.08);
+  for(const dx of [-.65,.65])box(G,x+dx,y,z,.09,.72,.82,cc('#594a3e'),.08);
+  for(const side of [-1,1])box(G,x,y+.44,z+side*.51,1.72,.08,.25,cc('#98704a'),.08);
+ }
+ addG(G,vmat,false);addTex(TG,A.tex);SHB.calamity=west;SHB.calamityOk=true;
+}catch(e){console.error('shopsB Calamity',e)}
+
 /* ===== old Varsity Theatre block, 2402 Guadalupe (CVS, mural, rebuilt blade sign) ===== */
 try{const b=bAt(-246,-198),F=b&&mkF(b,0,1);if(!F)throw'no face';
  const L=F.L,top0=b.__roof0||b.roof,H0=top0-F.yb,Hb=b.roof-F.yb,G=new Geo(),TG=new Geo(),K=KIT(F),low=F.low,wh='#ebe8e0';
