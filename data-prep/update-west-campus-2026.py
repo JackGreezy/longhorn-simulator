@@ -4178,6 +4178,8 @@ def detail_historic_aerial_rear_roofs(records):
         ("1211 West 22½ Street Rear Outbuilding", (-1212.9, -28.9), "#aaa497", "#795f50", None),
         ("2830 Shoal Crest Avenue Outbuilding", (-876, -1098.7), "#a3a49b", "#757a7d", None),
         ("French House Co-op West Roof Extension", (-650.3, 161.6), "#a8a59a", "#a6a7a0", None),
+        ("2105 Pearl Street Rear Outbuilding", (-651.6, 164.8), "#a8a395", "#77756b", None),
+        ("South Boundary Building near Longview Terrace", (-1109, -188.3), "#a5a29a", "#746d66", None),
     ]
     for name, anchor, wall, roof, entry in sites:
         building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
@@ -4200,6 +4202,11 @@ def detail_historic_aerial_rear_roofs(records):
     carport[6] = "open-carport"
     carport.extend([None] * (14-len(carport)))
     carport[13] = "#5e5c54"
+
+    boundary, = [row for row in records if row[0] == "b" and row[1] == "South Boundary Building near Longview Terrace"]
+    boundary[5] = 36.25
+    boundary[7] = [[-1100.16, -188.34, -1100.58, -182.35, -1108.52, -182.92, -1108.09, -188.91]]
+    boundary[11] = "austin-2023"
 
 
 def detail_west22_robbins_compound(records):

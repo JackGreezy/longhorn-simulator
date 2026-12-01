@@ -1206,9 +1206,13 @@ const SP=[
  {k:'rear215060',re:/^1211 West 22½ Street Rear Outbuilding$/,
   yard:{facing:[0,1],roof:'side',rise:.56}},
  {k:'rear592495',re:/^2830 Shoal Crest Avenue Outbuilding$/,
-  yard:{facing:[0,1],roof:'hip',rise:.84}},
+  yard:{facing:[-1,.17],roof:'shed',rise:.86}},
  {k:'rear724686',re:/^French House Co-op West Roof Extension$/,
-  yard:{facing:[-1,0],roof:'flat',rise:.18,door:false}},
+  yard:{facing:[-1,0],roof:'shed',rise:.58,door:false}},
+ {k:'rear681729',re:/^2105 Pearl Street Rear Outbuilding$/,
+  yard:{facing:[1,0],roof:'shed',rise:1.54,door:false}},
+ {k:'rear391423',re:/^South Boundary Building near Longview Terrace$/,
+  yard:{facing:[-1,0],roof:'side',rise:1.79,door:false}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -4317,11 +4321,12 @@ function surveyedRoof(G,ring,front,eave,top,type,color,gableColor=color,surface=
                                (x-front.ax)*front.nx+(z-front.az)*front.nz]);
  const u=local.map(p=>p[0]),d=local.map(p=>p[1]);
  const u0=Math.min(...u),u1=Math.max(...u),d0=Math.min(...d),d1=Math.max(...d),rise=top-eave;
- const useDepth=type==='side'||type==='gambrel'||type==='clipped-side';
+ const shed=type==='shed';
+ const useDepth=shed||type==='side'||type==='gambrel'||type==='clipped-side';
  const [low,high]=useDepth?[d0,d1]:[u0,u1];
- const slope=2*rise/Math.max(1,high-low),ax=useDepth?1:0;
+ const slope=rise/Math.max(1,high-low)*(shed?1:2),ax=useDepth?1:0;
  const from=(i,k,b)=>[i===0?k:0,i===1?k:0,b];
- const planes=[from(ax,slope,-low*slope),from(ax,-slope,high*slope)];
+ const planes=shed?[from(ax,-slope,high*slope)]:[from(ax,slope,-low*slope),from(ax,-slope,high*slope)];
  const clippedEnds=type==='clipped'||type==='clipped-side';
  if(type==='hip'||clippedEnds){
   const k=(clippedEnds?4.2:2)*rise/Math.max(1,Math.min(u1-u0,d1-d0));
