@@ -570,6 +570,11 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-708.05,-1014.02],[-700.43,-1013.59],[-700.74,-1006.73],[-708.44,-1007.14]],
   },
+  // Unstriped gravel court in the addressed 2810 Pearl rear-apartment photos.
+  { material: 'gravel',
+    outline: [[-684.48,-997.09],[-681.81,-997.15],[-679.84,-995.67],[-679.09,-992.14],
+              [-680.62,-989.78],[-684.36,-989.26],[-685.03,-990.61]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

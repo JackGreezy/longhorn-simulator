@@ -613,7 +613,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 224051,-1098.6,140.7,96.4,1906 DAVID ST,1906 David Street,austin-2025-ortho,0.998,#e0ddd5,West Campus,aerial,1906 David Street,https://services.austintexas.gov/edims/document.cfm?id=230497 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 624156,-581.0,-1075.1,96.4,,,austin-2023,0.998,#3b3c47,West Campus,unreviewed,,
 675932,-865.3,-396.1,96.1,1008 W 25TH ST,1008 West 25th Street,austin-2025-ortho,0.995,#575458,West Campus,partial-photo,1008 West 25th Street,https://www.apartments.com/1008-w-25th-st-austin-tx-unit-a/4lrnt1k/ | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-529141,-678.2,-1079.6,95.3,,,austin-2023,0.999,#505258,West Campus,unreviewed,,
+529141,-678.2,-1079.6,95.3,,2828 Pearl Street Workshop,austin-2023,0.999,#686b6f,West Campus,aerial,2828 Pearl Street Workshop and Outbuilding,https://data.austintexas.gov/resource/3syk-w9eu.json?permit_number=1994-009191%20BP | https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 321795,-1025.6,103.7,94.4,,,lidar,0.85,#655c5b,West Campus,unreviewed,,
 567489,-748.8,-1165.2,91.4,2838 SAN GABRIEL ST,2838 San Gabriel Street,austin-2023,0.996,#3e3c3f,West Campus,street-photo,2838 San Gabriel Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1340 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 221289,-1018.6,-68.8,90.8,1104 W 22ND HALF ST,1104 West 22nd Half Street,lidar,0.843,#565759,West Campus,street-photo,1104 West 22nd Half Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=44 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -660,7 +660,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 698756,-496.3,-1094.1,64.9,705 W 29TH ST,,austin-2023,0.993,#e8e6ec,West Campus,unreviewed,,
 715845,-945.7,15.7,64.7,,,lidar,0.812,#38353a,West Campus,unreviewed,,
 569503,-995.3,-2.2,64.3,,,lidar,0.817,#615c60,West Campus,unreviewed,,
-624297,-688.9,-994.1,64.3,,,austin-2023,0.997,#504e50,West Campus,unreviewed,,
+624297,-688.9,-994.1,64.3,,2810 Pearl Street Rear Apartments,austin-2023,0.997,#575458,West Campus,partial-photo,2810 Pearl Street Rear Apartments,https://www.realtor.com/rentals/details/2810-Pearl-St-Apt-B_Austin_TX_78705_M80296-26232 | https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 611550,-731.1,-489.5,63.5,,,lidar,0.792,#79747d,West Campus,unreviewed,,
 1329092,-1012.1,-90.4,62.4,,,lidar,0.819,#403a42,West Campus,unreviewed,,
 533685,-915.6,25.0,62.3,,1008 West 22nd Street,lidar,0.763,#5d5958,West Campus,unreviewed,,
@@ -688,7 +688,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 676414,-875.3,-168.3,55.0,,,austin-2023,0.987,#524540,West Campus,unreviewed,,
 357820,-1183.6,-116.5,54.5,,,lidar,0.857,#4a4044,West Campus,unreviewed,,
 462746,-696.9,-1101.6,54.0,,,austin-2023,0.997,#4c383d,West Campus,unreviewed,,
-548218,-694.8,-1068.3,53.9,,,austin-2023,0.996,#403e44,West Campus,unreviewed,,
+548218,-694.8,-1068.3,53.9,,2827 San Gabriel Street Rear Building,austin-2023,0.996,#514d52,West Campus,aerial,2827 San Gabriel Street Rear Building,https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 624226,-581.7,252.8,53.1,,,lidar,0.737,#3f3e3d,West Campus,unreviewed,,
 589372,-695.4,-1086.6,51.7,,,austin-2023,0.994,#443f3d,West Campus,unreviewed,,
 677100,-573.5,-1123.2,51.0,,2836 Salado Carport,austin-2023,0.994,#4a4448,West Campus,street-photo,2836 Salado Street and detached carport,https://urbanchoice.appfolio.com/listings/detail/2422452c-411d-44b9-b2f1-efea28c56be2 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -740,7 +740,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 462854,-501.4,-923.7,33.8,,,austin-2023,0.985,#646c6f,West Campus,unreviewed,,
 611798,-867.2,-166.8,33.5,,,lidar,0.748,#76767b,West Campus,unreviewed,,
 633539,-375.2,-90.9,33.5,,,lidar,0.925,#706e72,West Campus,unreviewed,,
-719731,-676.2,-1030.9,33.4,,,austin-2023,0.976,#524f51,West Campus,unreviewed,,
+719731,-676.2,-1030.9,33.4,,2824 Pearl Street Rear Building,austin-2023,0.976,#625e5f,West Campus,aerial,2824 Pearl Street Rear Building,https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 1329538,-1010.0,-30.2,33.3,,,austin-2023,0.995,#49484e,West Campus,unreviewed,,
 464096,-413.7,-783.7,32.9,,,austin-2023,0.988,#8c8990,West Campus,unreviewed,,
 716217,-264.8,-224.7,32.8,,,austin-2023,0.985,#4f4a52,West Campus,unreviewed,,
@@ -794,5 +794,5 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 596838,-530.5,-486.9,14.8,,Rancho Rio Eatery,osm,1.0,#766f6e,West Campus,unreviewed,,
 681729,-653.4,166.9,14.7,,,austin-2023,0.979,#3d3e3a,West Campus,unreviewed,,
 677327,-819.8,-581.4,14.6,,Escala Pool House,austin-city-footprint,0.999,#a09899,West Campus,partial-photo,"Escala at San Gabriel, 1000 W 26th",https://www.atproperties.com/4487842/1000-w-26th-st-114-austin-texas-78705-unlockmls | https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-550298,-657.6,-1075.7,14.2,,,austin-2023,0.992,,West Campus,unreviewed,,
+550298,-657.6,-1075.7,14.2,,2828 Pearl Street Outbuilding,austin-2023,0.992,#94958f,West Campus,aerial,2828 Pearl Street Workshop and Outbuilding,https://data.austintexas.gov/resource/3syk-w9eu.json?permit_number=1994-009191%20BP | https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 683699,-800.1,-1041.6,14.2,,,austin-2023,0.992,#3f3e3c,West Campus,unreviewed,,

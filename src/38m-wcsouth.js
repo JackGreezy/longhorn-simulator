@@ -964,6 +964,11 @@ const SP=[
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
+ {k:'pearl2810Rear',re:/^2810 Pearl Street Rear Apartments$/},
+ {k:'pearlAccessory',re:/^2824 Pearl Street Rear Building$/,yard:{facing:[1,0],roof:'front',rise:1.22}},
+ {k:'pearlAccessory',re:/^2828 Pearl Street Workshop$/,yard:{facing:[-1,0],roof:'front',rise:2.05,wideEntry:true}},
+ {k:'pearlAccessory',re:/^2828 Pearl Street Outbuilding$/,yard:{facing:[0,1],roof:'side',rise:.41}},
+ {k:'pearlAccessory',re:/^2827 San Gabriel Street Rear Building$/,yard:{facing:[1,0],roof:'side',rise:2.04,wideEntry:true}},
  {k:'pedroCottageC',re:/^2810 San Pedro Cottage C$/,sign:{t:'2810C',c:'#313638'}},
  {k:'gabriel2819',re:/^2819 San Gabriel Street Duplex$/,sign:{t:'2819',c:'#706755'}},
  {k:'sanPedroPlexes',re:/^(?:2812 San Pedro (?:Street|Accessory Building)|2814 San Pedro Street Unit [12])$/},
@@ -8165,6 +8170,53 @@ function surveyedOffsetWings(G,b,eave,divide,profile){
  }
 }
 
+function pearlAccessory(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const [nx,nz]=s.facing;
+ const front=edges.find(e=>e.nx*nx+e.nz*nz>.88&&e.L>2.4);
+ if(!front)return false;
+ const wall=b.col,roof=b.roof,eave=roof-s.rise,trim='#beb7a5';
+ for(const e of edges){
+  const ground=yMinAlong(e)-.16;
+  strip(G,e,ground,eave,1,'saladoLaps',wall,0,()=>0,0);
+  midrisePart(G,e,e.L/2,eave-.127,.055,e.L+.13,.13,.19,trim);
+ }
+ surveyedRoof(G,b.poly,front,eave,roof,s.roof,b.roofColor,wall);
+ const grade=Y(front.mx,front.mz),width=Math.min(s.wideEntry?3.4:.94,front.L*.73);
+ const h=Math.min(s.wideEntry?2.15:1.91,eave-grade-.16);
+ midrisePart(G,front,front.L*.5,grade,.061,width+.14,h+.09,.10,trim);
+ midrisePart(G,front,front.L*.5,grade+.035,.115,width,h,.05,'#69665b');
+ return true;
+}
+
+function pearl2810Rear(b){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const east=edges.find(e=>e.nx>.93&&e.L>5.5);
+ if(!east)return false;
+ const deck=Y(east.mx,east.mz)+.17,eave=b.roof-1.24;
+ const lower='#b78a70',upper='#a98166',trim='#e5ddd0',glass='#536064';
+ for(const e of edges){
+  const ground=yMinAlong(e)-.16;
+  strip(G,e,ground,deck+2.60,1,'kirbyBrick',lower,0,()=>0,0);
+  strip(G,e,deck+2.60,eave,1,'saladoLaps',upper,0,()=>0,0);
+  midrisePart(G,e,e.L/2,eave-.14,.052,e.L+.13,.15,.21,trim);
+  for(const at of [e.L*.21,e.L*.71]){
+   historicSash(G,e,at,deck+.54,.058,1.18,1.34,2,1,trim,glass);
+   historicSash(G,e,at,deck+3.17,.058,1.24,1.42,2,1,trim,glass);
+  }
+ }
+ surveyedRoof(G,b.poly,east,eave,b.roof,'hip',b.roofColor,upper);
+ const u=east.L*.47;
+ midrisePart(G,east,u,deck,.071,1.02,2.18,.12,trim);
+ historicSash(G,east,u,deck+.73,.13,.62,1.15,1,1,trim,glass);
+ for(const f of [.27,.61])
+  midrisePart(G,east,east.L*f,deck+2.69,.18,.54,.39,.30,'#c1c0b1');
+ const depth=1.16,balcony=deck+2.48;
+ midrisePart(G,east,east.L*.75,balcony,depth/2,east.L*.43,.14,depth,'#92735c');
+ midriseRail(G,east,east.L*.54,east.L*.96,balcony+.12,depth,'#544b42');
+ return true;
+}
+
 function pedroCottageC(b,s){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const front=edges.filter(e=>e.nx>.94&&e.L>3.8).sort((a,c)=>c.L-a.L)[0];
@@ -9713,6 +9765,8 @@ function build(b,s){
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.k==='pearl2800'||s.k==='pedro2816')return pearlSanPedroApartments(b,s);
+ if(s.k==='pearl2810Rear')return pearl2810Rear(b);
+ if(s.yard)return pearlAccessory(b,s.yard);
  if(s.k==='pedroCottageC')return pedroCottageC(b,s);
  if(s.k==='gabriel2819')return gabriel2819(b,s);
  if(s.k==='sanPedroPlexes')return sanPedroPlexes(b);
