@@ -3610,6 +3610,22 @@ def detail_parkside_and_west_mlk_office(records):
 
 def detail_leon_rio_and_west_side_housing(records):
     sites = [
+        ("Stockton Apartments", (-470, 361.5), "#a06d53", "#403e44",
+         (-468.78, 367.90), ((-466.6, 387.2), (-462.8, 336.4), (-465.16, 367.90))),
+        ("ICC Austin Office", (-383.3, -109.9), "#c2bcac", "#848389",
+         (-370.73, -105.48), None),
+        ("2833 San Gabriel Street", (-706.7, -1108.2), "#c4bcab", "#5e5d5f",
+         (-719.4, -1115.46), ((-729.1, -1100.1), (-726.7, -1129.6), (-727.85, -1115.46))),
+        ("West Campus Flats South Wing", (-859.9, 154.4), "#dcd0a4", "#746f61",
+         (-859.05, 144.12), None),
+        ("Sigma Alpha Epsilon Southwest Building", (-759.2, -336.8), "#c4bcaa", "#898686",
+         (-758.65, -330.1), None),
+        ("1906 San Gabriel Street Rear Building", (-893.6, 200.5), "#a29788", "#524441",
+         (-892.97, 206.86), None),
+        ("2210 Nueces Street Rear Building", (-468.8, -8.9), "#a5a095", "#56565a",
+         (-468.85, -15.54), None),
+        ("1913 Robbins Place Rear Building", (-908, 137), "#b3aca0", "#8b898b",
+         (-907.58, 142.33), None),
         ("Boardwalk Townhomes Rear Building", (-886.1, -299.6), "#bcb08f", "#5b5453",
          (-879., -298.7), None),
         ("Boardwalk Townhomes", (-935.5, -296.5), "#c5b894", "#44404c",
@@ -3646,6 +3662,9 @@ def detail_leon_rio_and_west_side_housing(records):
         building[1] = name
         building.extend([None] * (15-len(building)))
         building[10], building[13], building[14] = wall, roof, list(entry)
+        if name == "ICC Austin Office":
+            # The survey shows two full stories under the gable.
+            building[5] = 44.0
         if not connection:
             continue
         start, end, node = connection
@@ -3667,6 +3686,19 @@ def detail_leon_rio_and_west_side_housing(records):
         spur = ["r", "f", 1.25, list(node+entry), ""]
         if spur not in records:
             records.append(spur)
+
+    # Keep the Nueces sidewalk inside the narrow gap between the office and the building across from it.
+    for way in records:
+        if way[:3] == ["r", "f", 2.6] and way[3][-4:] == [-369.8, -109.2, -374.2, -58.5]:
+            way[3][-2:-2] = [-369.7, -105.48, -370, -92]
+            break
+    approaches = [
+        ["r", "f", 1.25, [-369.7, -105.48, -370.73, -105.48], ""],
+        ["r", "f", 1.25, [-849.3, 140.6, -853.2, 140.3, -859.05, 144.12], ""],
+    ]
+    for way in approaches:
+        if way not in records:
+            records.append(way)
 
 
 def detail_upper_west_campus_rear_housing(records):

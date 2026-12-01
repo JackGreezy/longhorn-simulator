@@ -936,6 +936,22 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'stocktonNueces',re:/^Stockton Apartments$/,house:{facing:[1,0],trim:'#d5cbbb',windowTrim:'#c0b39f',
+  door:'#5a4b42',stories:2,roof:'hip',rise:1.19,finish:'wedgewoodBrick',bays:[.2,.49,.79],
+  sill:.58,stepRail:'#343630',porch:{kind:'open',depth:.73,width:1.76}}},
+ {k:'iccNueces',re:/^ICC Austin Office$/,house:{facing:[1,0],trim:'#ded6c5',door:'#5d5d4c',
+  stories:2,roof:'front',rise:1.08,finish:'flat',bays:[.25,.72],porch:{kind:'step',depth:.45,width:1.35}}},
+ {k:'gabriel2833',re:/^2833 San Gabriel Street$/,house:{facing:[-1,0],trim:'#d9d4c3',door:'#53514b',
+  stories:2,roof:'hip',rise:1.27,finish:'saladoLaps',lowerFinish:'dosRiosStone',
+  porch:{kind:'hood',depth:.6,width:1.5}}},
+ {k:'saeSouthwest',re:/^Sigma Alpha Epsilon Southwest Building$/,house:{facing:[1,0],trim:'#d0c9b7',
+  door:'#605b52',stories:1,roof:'side',rise:.53,finish:'flat',porch:{kind:'step',depth:.5,width:1.45}}},
+ {k:'gabriel1906Rear',re:/^1906 San Gabriel Street Rear Building$/,house:{facing:[1,0],trim:'#c9bca8',
+  door:'#66574b',stories:2,roof:'side',rise:1.13,finish:'saladoLaps',porch:{kind:'step',depth:.4,width:1.45}}},
+ {k:'nueces2210Rear',re:/^2210 Nueces Street Rear Building$/,house:{facing:[-1,0],trim:'#c1b9a8',
+  door:'#695f51',stories:1,roof:'hip',rise:.59,finish:'saladoLaps',porch:{kind:'step',depth:.39,width:1.30}}},
+ {k:'robbins1913Rear',re:/^1913 Robbins Place Rear Building$/,house:{facing:[1,0],trim:'#c2bbab',
+  door:'#615d52',stories:2,roof:'hip',rise:.65,finish:'saladoLaps',porch:{kind:'step',depth:.45,width:1.4}}},
  {k:'david1903',re:/^1903 David Street$/,house:{facing:[-1,0],trim:'#e3dac3',windowTrim:'#9a6158',door:'#904c44',stories:1,roof:'hip',rise:1.32,finish:'saladoLaps',bays:[.23,.77],window:1.95,columns:2,sill:.98,stepCount:6,stepRail:'#454442',porch:{kind:'portico',depth:1.08,width:2.55,peak:.45}}},
  {k:'david1903Rear',re:/^1903 David Street Rear Building$/,house:{facing:[1,0],trim:'#c5c0ac',door:'#726b5b',stories:1,roof:'side',rise:1.34,finish:'saladoLaps',porch:{kind:'step',depth:.52,width:1.28}}},
  {k:'west22Half1102',re:/^1102 West 22½ Street Duplex$/,house:{facing:[0,1],trim:'#d9d3bf',door:'#696958',stories:2,roof:'side',rise:1.55,finish:'saladoLaps',entries:2,backPorch:true,porch:{kind:'open',depth:1.16,width:4.98}}},
@@ -1161,6 +1177,8 @@ const SP=[
   texture:'dosRiosStone',rail:'#4b423d',roof:'#80756a',court:[-860,-101]},sign:{t:'SOMERSET 2216',c:'#f6eadd'}},
  {k:'westCampusFlats',re:/^West Campus Flats$/,gabriel:{floors:2,wall:'#dcd0a4',
   texture:'flat',rail:'#5b6460',roof:'#746f61',court:[-866,120.4]},sign:{t:'WEST CAMPUS FLATS',c:'#f7f2e6'}},
+ {k:'westCampusFlatsSouth',re:/^West Campus Flats South Wing$/,gabriel:{floors:2,wall:'#dcd0a4',
+  texture:'flat',rail:'#5b6460',roof:'#746f61',court:[-875,132]}},
  {k:'gabriel2100',re:/^2100 San Gabriel Street$/,gabriel:{floors:2,wall:'#d4a68b',
   texture:'upcBrick',rail:'#426654',roof:'#6d6258'},sign:{t:'2100 SAN GABRIEL',c:'#e9e7d7'}},
  {k:'diplomat',re:/^Diplomat West Campus$/,gabriel:{floors:2,wall:'#dadad1',
@@ -6281,7 +6299,7 @@ function pearlSae(b,s){
 function gabrielCourts(b,s){
  const {floors,wall,texture,rail,roof,court,face=1}=s.gabriel;
  const square=s.k==='gabrielSquare',somerset=s.k==='somerset',diplomat=s.k==='diplomat';
- const walkUp=s.k==='gabriel2100',flats=s.k==='westCampusFlats';
+ const walkUp=s.k==='gabriel2100',flats=s.k==='westCampusFlats'||s.k==='westCampusFlatsSouth';
  const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
  const fronts=edges.filter(e=>e.nx*face>.79&&e.L>4);
  const fromEntry=e=>Math.hypot(e.mx-b.entrance[0],e.mz-b.entrance[1]);
@@ -6379,12 +6397,12 @@ function gabrielCourts(b,s){
  }
  fillUp(G,[ring,...b.holes],eave-.035,CO(roof));
  surveyedRoof(G,ring,front,eave,crest,'side',roof);
- if(square||flats||walkUp||somerset){
+ if(s.sign&&(square||flats||walkUp||somerset)){
   const u=front.L*.50,y=yMaxAlong(front)+(square?2.16:somerset?.88:1.62);
   const w=Math.min(front.L*.93,square?5.3:3.9),depth=square?1.61:.18;
   midrisePart(G,front,u,y-.30,depth,w,.61,square?1.66:.16,square?'#486b55':'#726b60');
   s._sign=sign(front,u,y,square?.38:.29,s.sign.i,s.sign.c,square?2.49:.28);
- }else{
+ }else if(s.sign){
   const u=front.L*.52,y=yMaxAlong(front)+2.44;
   midrisePart(G,front,u,y-.23,.18,Math.min(front.L*.85,3.1),.47,.14,'#50585a');
   s._sign=sign(front,u,y,.34,s.sign.i,s.sign.c,.28);
