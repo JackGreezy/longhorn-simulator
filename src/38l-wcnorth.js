@@ -1412,6 +1412,16 @@ function build(S){
   box(roofDetails,x,top,z,width,rise,depth,C(wall),angle);
   box(roofDetails,x,top+rise,z,width+.85,.34,depth+.85,C(roof),angle);
  }
+ if(up.kind==='sparq'){
+  const roofDetails=gOf(SM,b.cx,b.cz),glass=C('#3f515d'),frame=C('#aeb6b7');
+  for(const [x,z,w,d] of [[-486.8,-753.3,3.6,2.4],[-488.1,-737.2,3.8,4.8],[-489.4,-721.3,3.5,2.3]]){
+   box(roofDetails,x,top+.055,z,w+.19,.38,d+.19,frame,.071);
+   box(roofDetails,x,top+.44,z,w,.06,d,glass,.071);
+   for(const corner of [-1,0,1])
+    box(roofDetails,x-corner*d*.031,top+.505,z+corner*d*.43,w,.034,.065,frame,.071);
+   box(roofDetails,x,top+.505,z,.065,.034,d,frame,.071);
+  }
+ }
  if(up.kind==='block28'){
   const deck=gOf(SM,b.cx,b.cz),x=-478.3,z=-785,angle=.083;
   const wood=C('#919079'),blue=C('#47679c');

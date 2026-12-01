@@ -89,6 +89,10 @@ for f in json.loads((src/'austin-footprints.json').read_text())['features']:
   name,status=('7-Eleven canopy' if props['OBJECTID']==571275 else 'Shell canopy'),'fuel-canopy'
   if o>.05:
    raise ValueError(f'Open canopy overlaps a solid simulator footprint at {name}')
+ elif footprint in updates.ROOFTOP_FOOTPRINTS:
+  name,status,_,_=updates.ROOFTOP_FOOTPRINTS[footprint]
+  if not any(fraction>=.95 and rows[i][1]=='Sparq on Rio' for fraction,i in candidates):
+   raise ValueError(f'Rooftop feature does not lie above Sparq on Rio at {name}')
  elif props['OBJECTID'] in removed:
   name,status,_,_=removed[props['OBJECTID']]
   if o>.05 and status!='redeveloped':
@@ -105,9 +109,7 @@ for f in json.loads((src/'austin-footprints.json').read_text())['features']:
  else:
   name,status='','unmatched'
  evidence=references.pop(footprint, [])
- coverage=' | '.join(entry[0] for entry in evidence)
- if not coverage:
-  coverage='retired' if status in ('demolished','relocated') else 'unreviewed'
+ coverage='retired' if status in ('demolished','relocated','vegetation') else ' | '.join(entry[0] for entry in evidence) or 'unreviewed'
  records.append((footprint,round(x,1),round(z,1),round(p.area,1),' | '.join(address),name,status,round(o,3),roof_color,
                  'West Campus' if inside else CORRIDOR_FOOTPRINTS[footprint],coverage,
                  ' | '.join(entry[1] for entry in evidence),' | '.join(entry[2] for entry in evidence)))

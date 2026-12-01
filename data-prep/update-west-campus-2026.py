@@ -3489,6 +3489,8 @@ REMOVED_FOOTPRINTS = {
     592281: ("Former house at 2821 Salado", "demolished", (-519.1, -1021.1), 179),
     732942: ("Former garage at 2821 Salado", "demolished", (-496.7, -1027.6), 33),
     715150: ("Former apartments at 2610 Hume Place", "redeveloped", (-240.95, -550.65), 329.7),
+    716217: ("Former accessory roof at 2406 Guadalupe", "demolished", (-264.8, -224.7), 32.43),
+    697425: ("Tree strip east of Sterling House", "vegetation", (-607.3, 143.1), 132.47),
     719569: ("Former cottage at 1915 Robbins Place", "relocated", (-933.2, 123.2), 178),
 }
 
@@ -3500,10 +3502,16 @@ COURTYARD_FOOTPRINTS = {
 }
 
 
+# Footprint identified on the upper roof of the parent building.
+ROOFTOP_FOOTPRINTS = {
+    551548: ("Sparq on Rio rooftop glazing", "rooftop-feature", (-488.1, -737.2), 19.06),
+}
+
+
 def remove_obsolete_solids(records):
     targets = [
         (label, Point(point), area)
-        for label, _, point, area in (REMOVED_FOOTPRINTS | COURTYARD_FOOTPRINTS).values()
+        for label, _, point, area in (REMOVED_FOOTPRINTS | COURTYARD_FOOTPRINTS | ROOFTOP_FOOTPRINTS).values()
     ]
     retained = []
     removed = set()
@@ -4116,6 +4124,37 @@ def detail_west_campus_courtyard_buildings(records):
     records.append(["p", "pitch", "Zeta Beta Tau Basketball Court", [-512.92, -879.94, -502.91, -879.35, -503.42, -856.44, -514.28, -856.64], "basketball", "blue acrylic"])
 
 
+def detail_remaining_parcel_outbuildings(records):
+    sites = [
+        ("2874 Shoal Crest Avenue North Outbuilding", (-884, -1196), "#ac9f91", "#635f58", (-884.16, -1192.55)),
+        ("2218 Leon Street Rear Building", (-1020.5, -104.7), "#afaa9f", "#66665f", (-1019.61, -108.75)),
+        ("1103 West 22½ Street Rear Outbuilding", (-1006.9, -32.9), "#b8b7a8", "#777773", None),
+        ("1908 Cliff Street Outbuilding", (-1214.9, 97.8), "#b9b3a2", "#666966", None),
+        ("2406 Guadalupe Street Parking-Side Outbuilding", (-256.5, -227.2), "#b2ae9e", "#6e6860", None),
+        ("2837 Pearl Street South Outbuilding", (-600.7, -1134.4), "#b6b5aa", "#85908a", None),
+        ("919 West 28½ Street Outbuilding", (-798.3, -1043.5), "#b6b3a8", "#696b64", None),
+    ]
+    for name, anchor, wall, roof, entry in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        building[1] = name
+        building.extend([None] * (15-len(building)))
+        building[10], building[13] = wall, roof
+        if entry:
+            building[14] = list(entry)
+
+    canopy, = [row for row in records if row[0] == "b" and row[7][0][:2] == [-718, -496.9]]
+    canopy[1] = "2512 Pearl Street Parking Canopy"
+    canopy[5] = canopy[4] + 2.65
+    canopy[6] = "open-carport"
+    canopy[13] = "#a6a5a0"
+
+    sparq, = [row for row in records if row[0] == "b" and row[7][0][:2] == [-472.4, -765.9]]
+    sparq[1] = "Sparq on Rio"
+    # The three small holes are frames on the roof. Keep the large pool courtyard.
+    glazed_openings = {(-484.9, -754.5), (-486.1, -739.6), (-487.4, -722.4)}
+    sparq[7] = [ring for ring in sparq[7] if tuple(ring[:2]) not in glazed_openings]
+
+
 def detail_west22_robbins_compound(records):
     # The corner house was previously assigned the address of the brick triplex behind it.
     sites = [
@@ -4500,6 +4539,7 @@ def main():
     detail_west_campus_midblock_outbuildings(records)
     detail_rancho_rio_court(records)
     detail_west_campus_courtyard_buildings(records)
+    detail_remaining_parcel_outbuildings(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)
