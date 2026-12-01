@@ -2,7 +2,7 @@
    Exports (shared scope): SHOP_SKIP (names 36-street.js must not draw generic fronts for, 36e-shops.js draws them), SHOP_LABELS ([name,x,z,kind] for the mini-map,
    36e-shops.js moves each entry onto its real door), plus LN pools shop/food/bar. */
 /* SHOP_HERO: hand-built by the 38n/38o/38p files; 36e-shops.js does not draw them, and 36-street.js must not either */
-const SHOP_SKIP=new Set(),SHOP_LABELS=[],SHOP_HERO=new Set(['JuiceLand','Exploded Records','Poke Bowl','1 Hour Film Lab','28th Street Food Court',"Jo's Coffee",'Daydreamer Coffee',"Cain & Abel's",'Orange Market','Pluckers Wing Bar',"Ken's Donuts",'Kerbey Lane Cafe',"Fricano's Deli",'The Diner at Victory Lap','Hole in the Wall','University Co-op','Burger Bar',"Conan's Pizza",'Via 313','Spider House Cafe','Spider House','Crown & Anchor Pub','Crown & Anchor','Scholz Garten','Texas Chili Parlor']);
+const SHOP_SKIP=new Set(),SHOP_LABELS=[],SHOP_HERO=new Set(['Pizza Press','JuiceLand','Exploded Records','Poke Bowl','1 Hour Film Lab','28th Street Food Court',"Jo's Coffee",'Daydreamer Coffee',"Cain & Abel's",'Orange Market','Pluckers Wing Bar',"Ken's Donuts",'Kerbey Lane Cafe',"Fricano's Deli",'The Diner at Victory Lap','Hole in the Wall','University Co-op','Burger Bar',"Conan's Pizza",'Via 313','Spider House Cafe','Spider House','Crown & Anchor Pub','Crown & Anchor','Scholz Garten','Texas Chili Parlor']);
 {
  if(typeof pois!=='undefined'&&Array.isArray(pois)){
   const near=(q,x,z,r)=>Array.isArray(q)&&q[0]==='po'&&Math.hypot(q[1]-x,q[2]-z)<r;

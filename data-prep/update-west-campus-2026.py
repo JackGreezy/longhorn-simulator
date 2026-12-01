@@ -3572,6 +3572,37 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_pizza_press_and_north_housing(records):
+    sites = [
+        ("The Pizza Press", (-245.4, -516.9), "#efede5", "#96928a",
+         (-251.0, -494.72), [(-251.0, -502.6)]),
+        ("2800 San Pedro Street Duplex", (-622.3, -827), "#b4c9cf", "#3a3c40",
+         (-618.1, -815.7), [(-619.1, -823.1), (-622.8, -825.6)]),
+        ("Rio Heights Condominiums", (-383.7, -922.9), "#dbdad2", "#848782",
+         (-440.84, -909.2), [(-430.5, -912.0), (-416.5, -912.0), (-412.3, -914.8)]),
+    ]
+    for name, first, wall, roof, node, approach in sites:
+        row, = [r for r in records if r[0] == "b"
+                and (r[1] == name or (not r[1] and tuple(r[7][0][:2]) == first))]
+        row[1] = name
+        row.extend([None] * (15-len(row)))
+        row[10], row[11], row[13], row[14] = wall, "austin-2025-ortho", roof, list(approach[-1])
+        path = ["r", "f", 1.25, [v for point in [node, *approach] for v in point], ""]
+        if path not in records:
+            records.append(path)
+
+    for start, end, node, width in [
+        ((-323.4, -500.1), (-246.7, -494.4), sites[0][4], 2.6),
+        ((-441.3, -903.3), (-439.9, -921.3), sites[2][4], 1.7),
+    ]:
+        walk, = [r for r in records if r[:3] == ["r", "f", width]
+                 and {start, end} <= set(zip(r[3][::2], r[3][1::2]))]
+        vertices = list(zip(walk[3][::2], walk[3][1::2]))
+        if node not in vertices:
+            offset = 2*vertices.index(end)
+            walk[3][offset:offset] = node
+
+
 def detail_longview_and_mark_twain(records):
     # Approach spurs meet Longview Street or the lane behind West 22nd.
     sites = [
@@ -3750,6 +3781,7 @@ def main():
     detail_the_chimneys(records)
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
+    detail_pizza_press_and_north_housing(records)
     detail_longview_and_mark_twain(records)
     correct_avia_footprint(records)
     correct_nine_footprint(records)

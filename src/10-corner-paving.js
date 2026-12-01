@@ -733,6 +733,26 @@ const westCampusPaving = [
     outline: [[-1057.88,2.2],[-1051.05,2.75],[-1051.19,9.05],[-1052.1,13.12],
               [-1052.77,17.58],[-1056.05,17.35],[-1057.73,22.03],[-1059.40,21.78]],
   },
+  // The Pizza Press storefront apron and rear patio.
+  { material: 'concrete',
+    outline: [[-258.9,-502.1],[-245.9,-501.2],[-245.1,-495.27],[-259.34,-496.43]],
+  },
+  { material: 'concrete',
+    outline: [[-254.68,-526.12],[-246.05,-525.48],[-246.53,-519.5],[-249.4,-519.72],
+              [-249.23,-521.78],[-255.1,-522.19]],
+  },
+  // North-side drive down to the covered parking at 2800 San Pedro.
+  { material: 'driveway',
+    outline: [[-620.06,-834.35],[-633.12,-835.29],[-647.28,-836.59],[-653.80,-835.91],
+              [-654.09,-826.62],[-642.02,-825.38],[-641.03,-831.74],[-622.40,-830.44],
+              [-623.09,-826.72],[-620.33,-823.84],[-617.51,-824.29],[-617.07,-832.17]],
+  },
+  // Shared south driveway to Rio Heights' rear covered parking.
+  { material: 'asphalt',
+    outline: [[-440,-913.52],[-429.83,-914.16],[-413.03,-914.79],[-409.59,-915.88],
+              [-397.02,-915.07],[-396.88,-911.17],[-411.34,-911.43],[-430.62,-910.63],
+              [-440.30,-910.56]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
