@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import median
 
 from PIL import Image
+from shapely.affinity import affine_transform
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import orient
 
@@ -3747,6 +3748,71 @@ def detail_leon_rio_and_west_side_housing(records):
             records.append(way)
 
 
+def detail_west_22_cottages(records):
+    """Retain the three measured buildings and trace the roof breaks inside them."""
+    # Transverse cuts follow the building axes rather than the map grid.
+    skew = .081
+    to_aligned = [1, 0, -skew, 1, 0, -1090 * skew]
+    from_aligned = [1, 0, skew, 1, 0, 1090 * skew]
+    sites = [
+        ("East Row", (-1072.4, 7.7), (-1078.63, 36.45), (13.6, 21.6, 29.1),
+         ((37.0, 1.65), (35.3, 1.79), (36.4, 1.55), (35.3, 1.85))),
+        ("West Row", (-1091., 6.2), (-1091.14, 32.1), (13.7, 21.7, 27.2),
+         ((36.6, 1.73), (35.1, 1.73), (36.4, 1.58), (35.0, 1.94))),
+        ("Courtyard Building", (-1081.5, 8.2), (-1086.04, 18.55), (),
+         ((38.1, 1.99),)),
+    ]
+    for suffix, anchor, entry, cuts, profiles in sites:
+        building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
+        outer = building[7][0]
+        outline = Polygon(zip(outer[::2], outer[1::2]))
+        aligned = affine_transform(outline, to_aligned)
+        bands = (-100, *cuts, 100)
+        tiles = []
+        for low, high, (eave, rise) in zip(bands[:-1], bands[1:], profiles):
+            clipped = aligned.intersection(box(-1120, low, -1050, high))
+            pieces = list(clipped.geoms) if clipped.geom_type == 'MultiPolygon' else [clipped]
+            for piece in pieces:
+                if piece.area < .1:
+                    continue
+                ring = affine_transform(piece, from_aligned).exterior.coords
+                tiles.append([eave, rise, [[round(v, 3) for point in list(ring)[:-1] for v in point]], []])
+        building[1] = f"West Campus Cottages, West 22nd {suffix}"
+        building[5] = round(max(eave + rise for eave, rise in profiles), 2)
+        building[9] = tiles
+        building.extend([None] * (15 - len(building)))
+        building[10], building[13], building[14] = "#d6c8ab", "#796b60", list(entry)
+
+    # Connect the central walk to the public sidewalk and rear alley.
+    def insert_node(kind, width, start, end, x):
+        road, = [row for row in records if row[:3] == ["r", kind, width]
+                 and {start, end} <= set(zip(row[3][::2], row[3][1::2]))]
+        z = round(start[1] + (end[1] - start[1]) * (x - start[0]) / (end[0] - start[0]), 3)
+        node = (x, z)
+        points = list(zip(road[3][::2], road[3][1::2]))
+        if node not in points:
+            first, last = sorted((points.index(start), points.index(end)))
+            segment = sorted([*points[first + 1:last], node], key=lambda p: dist(points[first], p))
+            road[3][2*first+2:2*last] = [v for p in segment for v in p]
+        return node
+
+    street = insert_node("f", 2.6, (-1124.9, 39.3), (-1086., 42.), -1090.1)
+    alley = insert_node("r", 4.5, (-1055.7, .04), (-1093.4, -3.37), -1090.35)
+    turn = (-1090.35, 23.1)
+    southern_gate = (-1090.75, 35.3)
+    paths = [
+        (1.05, (street, southern_gate, (-1090.70, 28.8), turn, (-1091.25, 18.4),
+                (-1090.49, 10.2), (-1089.90, 4.75), alley)),
+        (1.05, (southern_gate, (-1086.7, 35.3), (-1083.15, 36.28), sites[0][2])),
+        (.85, ((-1090.70, 28.8), sites[1][2])),
+        (1.05, (turn, (-1088.25, 21.12), (-1086.15, 19.92), sites[2][2])),
+    ]
+    for width, points in paths:
+        path = ["r", "f", width, [v for p in points for v in p], ""]
+        if path not in records:
+            records.append(path)
+
+
 def detail_upper_west_campus_rear_housing(records):
     sites = [
         ("2846 San Gabriel Street", (-738.4, -1226.1), "#e0ddd1", "#b2b6b4",
@@ -4160,6 +4226,7 @@ def main():
     detail_hole_in_the_wall(records)
     detail_upper_west_campus_rear_housing(records)
     detail_leon_rio_and_west_side_housing(records)
+    detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)
     detail_west22_robbins_compound(records)
     detail_parcel_matched_west_campus_houses(records)

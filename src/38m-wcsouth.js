@@ -1063,6 +1063,7 @@ const SP=[
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
  {k:'westCampusCottages',re:/^West Campus Cottages$/},
+ {k:'west22Cottages',re:/^West Campus Cottages, West 22nd (?:East Row|West Row|Courtyard Building)$/},
  {k:'wynnWood',re:/^Wynn Wood Condominiums$/,sign:{t:'WynnWood',c:'#e6e4d8'},
   entryLabel:{t:'709 WEST 21ST',c:'#e5e3d8'}},
  {k:'west21GarageApartments',re:/^908 West 21st Street Apartments$/},
@@ -1339,14 +1340,14 @@ const SG_TEX=canvas(SW,SRH*Math.max(8,SGN.length),(g,w,h)=>{g.clearRect(0,0,w,h)
 const SM=new T.MeshBasicMaterial({map:SG_TEX,vertexColors:true,alphaTest:.5});
 /* ---------------- geometry helpers ---------------- */
 const cc={};const CO=h=>cc[h]||(cc[h]=C(h));
-const GA=new Map(),GS=new Map();
+const GA=new Map(),GS=new Map(),cottagesShingles=new Map();
 const gOf=(M0,x,z)=>{const k=Math.floor(x/250)+'|'+Math.floor(z/250);let g=M0.get(k);if(!g){g=new Geo();M0.set(k,g)}return g};
 const trisOf=()=>{let n=0;for(const g of GA.values())n+=g.p.length/9;for(const g of GS.values())n+=g.p.length/9;return n};
 const hsh=(i,j)=>(((i*73856093)^(j*19349663))>>>0);
 const okAt=(poly,x,z)=>(insideP(poly,x,z)||free(x,z))&&!onRoadAt(x,z,.3);
 const freeRoad=(x,z)=>free(x,z)&&!onRoadAt(x,z,.3);
 /* triangle whose winding follows the wanted normal */
-const tf=(G,a,b,c,n,col)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;if(cx*n[0]+cy*n[1]+cz*n[2]<0)G.tri(a,c,b,n,col);else G.tri(a,b,c,n,col)};
+const tf=(G,a,b,c,n,col,ua,ub,uc)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;if(cx*n[0]+cy*n[1]+cz*n[2]<0)G.tri(a,c,b,n,col,ua,uc,ub);else G.tri(a,b,c,n,col,ua,ub,uc)};
 const qf=(G,a,b,c,d,n,col)=>{tf(G,a,b,c,n,col);tf(G,a,c,d,n,col)};
 const fillUp=(G,rings,y,col,normal=UP)=>{try{const v=rings.map(r=>r.map(p=>new T.Vector2(p[0],p[1]))),all=rings.flat(),f=T.ShapeUtils.triangulateShape(v[0],v.slice(1));
  for(const t of f){const[a,b,c]=t.map(i=>all[i]);if(!a||!b||!c)continue;tf(G,[a[0],y,a[1]],[b[0],y,b[1]],[c[0],y,c[1]],normal,col)}}catch(e){}};
@@ -3976,7 +3977,7 @@ function historicRoof(G,e,left,right,front,back,eave,ridge,hip,colors){
  }
 }
 
-function surveyedRoof(G,ring,front,eave,top,type,color,gableColor=color){
+function surveyedRoof(G,ring,front,eave,top,type,color,gableColor=color,surface=G){
  const local=ring.map(([x,z])=>[(x-front.ax)*front.ux+(z-front.az)*front.uz,
                                (x-front.ax)*front.nx+(z-front.az)*front.nz]);
  const u=local.map(p=>p[0]),d=local.map(p=>p[1]);
@@ -4015,8 +4016,10 @@ function surveyedRoof(G,ring,front,eave,top,type,color,gableColor=color){
   }
   const points=polygon.map(p=>pos(p,eave+evalPlane(plane,p)));
   const [a,b]=plane,normal=[-a*front.ux-b*front.nx,1,-a*front.uz-b*front.nz];
-  const size=Math.hypot(...normal);
-  for(let i=1;i+1<points.length;i++)tf(G,points[0],points[i],points[i+1],normal.map(v=>v/size),CO(color));
+  const size=Math.hypot(...normal),unit=normal.map(v=>v/size),tint=CO(color);
+  const uv=surface===G?[]:polygon.map(p=>[p[1-ax]/2.56,p[ax]*size/1.60]);
+  for(let i=1;i+1<points.length;i++)
+   tf(surface,points[0],points[i],points[i+1],unit,tint,uv[0],uv[i],uv[i+1]);
  }
  const edgeHeight=p=>eave+Math.min(...planes.map(plane=>evalPlane(plane,p)));
  for(const e of edgesOf(ring,(x,z)=>insideP(ring,x,z))){
@@ -9129,6 +9132,83 @@ function surveyedOffsetWings(G,b,eave,divide,profile){
  }
 }
 
+function west22Cottages(b){
+ const G=gOf(GA,b.cx,b.cz),trim='#eee9dd',glass='#626e68';
+ const shingles=gOf(cottagesShingles,b.cx,b.cz);
+ const west=b.name.endsWith('West Row'),courtyard=b.name.endsWith('Courtyard Building');
+ const [entryX,entryZ]=b.entrance;
+ for(const {e:eave,rise,ov:[ring]} of b.tiles){
+  const edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+  const north=edges.filter(e=>e.nz<-.89).sort((a,c)=>c.L-a.L)[0];
+  // Keep each wall and roof band closed. Dress only edges on the surveyed perimeter.
+  for(const e of edges){
+   const exterior=!insideP(b.poly,e.mx+e.nx*.08,e.mz+e.nz*.08);
+   const grade=yMinAlong(e)-.14,level=Y(e.mx,e.mz)+.12;
+   const tall=eave-level>4.6;
+   const cladding=courtyard||(!tall&&e.mz>25)?'flat':'saladoLaps';
+   strip(G,e,grade,eave,tall?2:1,cladding,b.col,0,undefined,0);
+   if(!exterior||e.L<1.05)continue;
+   midrisePart(G,e,e.L/2,eave-.12,.047,e.L,.14,.12,trim);
+   const doorAt=(entryX-e.ax)*e.ux+(entryZ-e.az)*e.uz;
+   const fromWall=(entryX-e.mx)*e.nx+(entryZ-e.mz)*e.nz;
+   const hasDoor=fromWall>-.05&&fromWall<1.04&&doorAt>.43&&doorAt<e.L-.43;
+   if(hasDoor){
+    const y=Y(entryX,entryZ)+.12;
+    midrisePart(G,e,doorAt,y,.07,.96,2.08,.11,trim);
+    midrisePart(G,e,doorAt,y+.04,.145,.82,1.97,.06,'#766b5d');
+    midrisePart(G,e,doorAt,y-.13,.39,1.07,.17,.71,'#a9a194');
+    box(G,...PT(e,doorAt+.29,y+1.03,.194),.045,.045,.042,CO('#b99f63'));
+   }
+   const bays=Math.max(1,Math.round(e.L/2.80));
+   for(let i=0;i<bays;i++){
+    const u=(i+.5)*e.L/bays,base=Y(e.ax+u*e.ux,e.az+u*e.uz)+.62;
+    const width=Math.min(1.14,e.L/bays*.61);
+    if(!hasDoor||Math.abs(u-doorAt)>.95)historicSash(G,e,u,base,.05,width,1.20,1,2,trim,glass);
+    if(tall&&base+3.86<eave-.16)historicSash(G,e,u,base+2.62,.05,width,1.24,1,2,trim,glass);
+   }
+  }
+  const longest=edges.reduce((a,c)=>a.L>c.L?a:c);
+  const roofFace=north?.L>2.4?north:longest;
+  surveyedRoof(G,ring,roofFace,eave,eave+rise,
+   roofFace===north?'front':'side',b.roofColor,b.col,shingles);
+
+  // The unit 12 photo shows a raised north landing and white stair with a dark tread.
+  if(west&&north&&north.mz<7&&north.L>5){
+   const e=north,base=Y(e.mx+e.nx,e.mz+e.nz)+.12,deck=base+2.50,depth=1.04;
+   const high=e.ux>0?e.L-.23:.23,top=high+Math.sign(e.L/2-high)*1.25;
+   const low=top+Math.sign(e.L/2-high)*3.54,rail=depth-.05;
+   midrisePart(G,e,(high+top)/2,deck-.13,depth/2,1.25,.15,depth,trim);
+   midrisePart(G,e,(high+top)/2,deck,.047,.87,2.01,.09,trim);
+   midrisePart(G,e,(high+top)/2,deck+.05,.113,.73,1.9,.05,'#a99a83');
+   midriseRail(G,e,Math.min(high,top),Math.max(high,top),deck,rail,trim);
+   for(let i=0;i<14;i++){
+    const u=lerp(low,top,(i+.5)/14),y=lerp(base,deck,(i+1)/14);
+    midrisePart(G,e,u,y-.11,depth/2,.28,.12,.90,'#8a8277');
+    for(const d of [.085,rail]){
+     midrisePart(G,e,u,y,d,.046,.86,.055,trim);
+     midrisePart(G,e,u,y+.83,d,.28,.068,.069,trim);
+    }
+   }
+  }
+ }
+ if(west){
+  // Leave the central rear gate open where the courtyard path meets the alley.
+  const black='#36352e';
+  for(const [x0,z0,x1,z1] of [[-1103.35,3.50,-1091.40,4.52],[-1088.64,4.75,-1072.45,6.09]]){
+   const length=Math.hypot(x1-x0,z1-z0),count=Math.ceil(length/.155);
+   const angle=Math.atan2(z1-z0,x1-x0);
+   for(let i=0;i<=count;i++){
+    const x=lerp(x0,x1,i/count),z=lerp(z0,z1,i/count),y=Y(x,z),post=i%16===0||i===count;
+    box(G,x,y,z,post?.079:.027,post?1.35:1.26,post?.079:.027,CO(black));
+    if(i===count)continue;
+    for(const h of [.21,1.18])box(G,x+(x1-x0)/count/2,y+h,z+(z1-z0)/count/2,
+     length/count+.016,.037,.037,CO(black),angle);
+   }
+  }
+ }
+ return true;
+}
+
 function westCampusCottages(b){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const street=edges.filter(e=>e.nz<-.88).sort((a,c)=>c.L-a.L)[0];
@@ -11098,6 +11178,7 @@ function build(b,s){
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.k==='pearl2800'||s.k==='pedro2816')return pearlSanPedroApartments(b,s);
  if(s.k==='westCampusCottages')return westCampusCottages(b);
+ if(s.k==='west22Cottages')return west22Cottages(b);
  if(s.k==='wynnWood')return wynnWood(b,s);
  if(s.k==='west21GarageApartments')return west21GarageApartments(b);
  if(s.k==='preservationWest')return preservationWest(b);
@@ -11430,5 +11511,26 @@ for(const b of blds){if(done.has(b)||WN.some(p=>insideP(b.poly,p[0],p[1]))||b.na
  const g=GEN[hsh(Math.round(b.cx),Math.round(b.cz))%GEN.length];try{if(build(b,Object.assign({},g))){done.add(b);nBuilt++}}catch(err){console.warn('38m gen',err)}}
 const add=(M0,m)=>{for(const G of M0.values()){if(!G.p.length)continue;const o=new T.Mesh(G.build(),m);o.castShadow=m===AM;o.receiveShadow=true;scene.add(o)}};
 add(GA,AM);add(GS,SM);
+if(cottagesShingles.size){
+ const map=rep(canvas(128,128,g=>{
+  g.fillStyle='#ded9cf';
+  g.fillRect(0,0,128,128);
+  const tints=['#d2ccc1','#e5dfd4','#dad3c8','#c6beb3'];
+  for(let row=0;row<8;row++){
+   for(let col=-1;col<4;col++){
+    g.fillStyle=tints[(row*5+col+4)%tints.length];
+    g.fillRect(col*32+(row%2)*16,row*16,31,15);
+   }
+   g.fillStyle='#b6afa5';
+   g.fillRect(0,row*16+15,128,1);
+  }
+ }));
+ const material=new T.MeshLambertMaterial({map,vertexColors:true});
+ for(const G of cottagesShingles.values()){
+  const mesh=new T.Mesh(G.build(),material);
+  mesh.castShadow=mesh.receiveShadow=true;
+  scene.add(mesh);
+ }
+}
 window.__wcs38m={slots:DRW.length,built:nBuilt,tris:trisOf(),rep:REP,done:[...done].map(b=>b.name||('@'+Math.round(b.cx)+','+Math.round(b.cz)))};
 }catch(e){console.warn('38m wcsouth failed',e)}}
