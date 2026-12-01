@@ -3610,6 +3610,20 @@ def detail_parkside_and_west_mlk_office(records):
 
 def detail_leon_rio_and_west_side_housing(records):
     sites = [
+        ("1201 West 22nd Street", (-1144.5, 55.6), "#647976", "#50534f",
+         (-1145.59, 54.71), ((-1133., 53.4), (-1175., 49.7), (-1145.59, 52.29))),
+        ("1203 West 22nd Street", (-1158.9, 57.7), "#707986", "#625f5a",
+         (-1158.97, 56.87), ((-1133., 53.4), (-1175., 49.7), (-1158.97, 51.11))),
+        ("1110 West 22½ Street", (-1060.6, -76.9), "#d3d4cc", "#505963",
+         (-1067.81, -65.80), ((-1090.4, -60.67), (-1045.2, -57.3), (-1067.81, -58.98))),
+        ("1110 West 22½ Street Rear Building", (-1056.3, -89.3), "#a9a79d", "#3c3a45",
+         (-1067.38, -93.61), None),
+        ("1103 West 22½ Street", (-1005.5, -32.6), "#aaa69c", "#535553",
+         (-1003.32, -33.29), ((-1023.7, -41.99), (-990., -38.98), (-1003.32, -40.17))),
+        ("Parker House Garage Apartment", (-553.6, -281), "#a99b8d", "#714843",
+         (-559.10, -282.01), None),
+        ("Gerhard-Schoch House Rear Building", (-467.5, -43), "#b3aa9a", "#585455",
+         (-467.91, -37.5), None),
         ("Stockton Apartments", (-470, 361.5), "#a06d53", "#403e44",
          (-468.78, 367.90), ((-466.6, 387.2), (-462.8, 336.4), (-465.16, 367.90))),
         ("ICC Austin Office", (-383.3, -109.9), "#c2bcac", "#848389",
@@ -3662,6 +3676,9 @@ def detail_leon_rio_and_west_side_housing(records):
         building[1] = name
         building.extend([None] * (15-len(building)))
         building[10], building[13], building[14] = wall, roof, list(entry)
+        if name == "1201 West 22nd Street":
+            # The matching street photo and final permit show two stories up to the gables.
+            building[5] = 38.65
         if name == "ICC Austin Office":
             # The survey shows two full stories under the gable.
             building[5] = 44.0

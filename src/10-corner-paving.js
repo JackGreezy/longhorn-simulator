@@ -833,6 +833,18 @@ const westCampusPaving = [
       [[-865.93,132.11],[-863.07,134.92]]
     ],
   },
+  // Private driveways on West 22nd and West 22½ Street.
+  { material: 'driveway',
+    outline: [[-1155.16,47.43],[-1151.16,47.92],[-1150.16,55.33],[-1149.16,57.80],
+      [-1152.01,59.78],[-1154.59,58.30]],
+  },
+  { material: 'driveway',
+    outline: [[-1146.44,48.25],[-1141.59,48.74],[-1141.87,56.32],[-1147.01,56.16]],
+  },
+  { material: 'driveway',
+    outline: [[-1079.40,-63.21],[-1077.40,-82.32],[-1077.11,-85.12],[-1077.11,-93.36],
+      [-1074.54,-93.36],[-1071.97,-83.64],[-1074.54,-80.34],[-1075.69,-62.88]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

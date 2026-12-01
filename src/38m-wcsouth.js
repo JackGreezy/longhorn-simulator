@@ -936,6 +936,23 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'west22_1201',re:/^1201 West 22nd Street$/,house:{facing:[0,-1],trim:'#f0ecdd',door:'#b88c59',
+  stories:2,roof:'side',rise:1.15,finish:'saladoLaps',frontGables:[.23,.74],bays:[.23,.74],
+  columns:1,window:.98,porch:{kind:'open',width:3.72,depth:1.28,rail:'#e1decc',crossBrace:true}}},
+ {k:'west22_1203',re:/^1203 West 22nd Street$/,house:{facing:[0,-1],trim:'#edeade',door:'#a77750',
+  stories:2,roof:'side',rise:1.14,finish:'saladoLaps',frontGables:[.70],bays:[.28,.74],
+  shutters:'#2d434c',columns:1,window:1.02,porch:{kind:'open',width:3.72,depth:1.25,rail:'#dedacd',crossBrace:true}}},
+ {k:'west22Half1110',re:/^1110 West 22½ Street$/,house:{facing:[0,1],trim:'#ccccbd',windowTrim:'#424c48',
+  door:'#384541',stories:2,roof:'side',rise:1.15,finish:'saladoLaps',bays:[.12,.33,.66,.87],
+  window:.91,porch:{kind:'portico',width:2.18,depth:.91,peak:.42}}},
+ {k:'west22Half1110Rear',re:/^1110 West 22½ Street Rear Building$/,house:{facing:[-1,0],trim:'#c1baaa',
+  door:'#706459',stories:1,roof:'hip',rise:.75,finish:'saladoLaps',porch:{kind:'step',width:1.25,depth:.39}}},
+ {k:'west22Half1103',re:/^1103 West 22½ Street$/,house:{facing:[0,-1],trim:'#bab3a5',
+  door:'#644f40',stories:2,roof:'side',rise:1.32,frontGables:[.58],finish:'saladoLaps',porch:{kind:'hood',width:1.77,depth:.84}}},
+ {k:'parkerGarage',re:/^Parker House Garage Apartment$/,house:{facing:[0,-1],trim:'#c5baaa',door:'#68554a',
+  stories:2,roof:'hip',rise:.91,finish:'flat',stairSide:[1,0],porch:{kind:'step',width:1.54,depth:.54}}},
+ {k:'gerhardSchochRear',re:/^Gerhard-Schoch House Rear Building$/,house:{facing:[-1,0],trim:'#c6bdad',
+  door:'#6c6255',stories:1,roof:'hip',rise:.72,finish:'saladoLaps',porch:{kind:'step',width:1.2,depth:.41}}},
  {k:'stocktonNueces',re:/^Stockton Apartments$/,house:{facing:[1,0],trim:'#d5cbbb',windowTrim:'#c0b39f',
   door:'#5a4b42',stories:2,roof:'hip',rise:1.19,finish:'wedgewoodBrick',bays:[.2,.49,.79],
   sill:.58,stepRail:'#343630',porch:{kind:'open',depth:.73,width:1.76}}},
@@ -3350,8 +3367,15 @@ function surveyedHouseFront(b,s){
   if(porch.kind==='portico')
    historicRoof(G,front,left-.15,right+.15,depth+.14,-.03,y,y+(porch.peak??.53),0,[b.roofColor,b.roofColor,trim]);
   if(porch.rail){
-   for(const [a,c] of [[left+.14,entry-.54],[entry+.54,right-.14]])
-    if(c-a>.25)midriseRail(G,front,a,c,floor,depth-.03,porch.rail);
+   for(const [a,c] of [[left+.14,entry-.54],[entry+.54,right-.14]]){
+    if(c-a<=.25)continue;
+    if(porch.crossBrace){
+     const n=[front.nx,0,front.nz],point=(u,h)=>PT(front,u,floor+h,depth-.05);
+     for(const [start,end] of [[a,c],[c,a]])
+      qf(G,point(start,.17),point(end,.95),point(end,.88),point(start,.10),n,CO(porch.rail));
+     part((a+c)/2,floor+.96,depth-.05,c-a,.075,.095,porch.rail);
+    }else midriseRail(G,front,a,c,floor,depth-.03,porch.rail);
+   }
   }
  }
  if(model.balcony){
@@ -3363,10 +3387,18 @@ function surveyedHouseFront(b,s){
   midriseRail(G,front,u-span/2,u+span/2,balconyY,1.18,trim);
  }
  if(porch.kind==='hood')part(entry,floor+2.16,depth*.51,span+.14,.17,depth,trim);
- if(model.sideGable){
-  const u=front.L*model.sideGable,radius=Math.min(1.85,front.L*.24);
-  historicRoof(G,front,u-radius,u+radius,.36,-3.0,eave-.03,Math.min(top,eave+1.40),0,
+ for(const fraction of model.frontGables??(model.sideGable?[model.sideGable]:[])){
+  const u=front.L*fraction,radius=Math.min(1.85,front.L*.24,u,front.L-u);
+  const ridge=Math.min(top,eave+1.40);
+  historicRoof(G,front,u-radius,u+radius,.36,-3.0,eave-.03,ridge,0,
     [b.roofColor,b.roofColor,wall]);
+  if(model.frontGables){
+   const n=[front.nx,0,front.nz],point=(x,y)=>PT(front,x,y,.37);
+   for(const side of [-1,1]){
+    const edge=u+side*radius;
+    qf(G,point(edge,eave-.02),point(u,ridge),point(u,ridge-.11),point(edge,eave-.13),n,CO(trim));
+   }
+  }
  }
  if(model.stairSide){
   const [sx,sz]=model.stairSide;
