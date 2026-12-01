@@ -1236,6 +1236,14 @@ const SP=[
  {k:'small613451',re:/^2438 Guadalupe Street Parking Equipment$/,yard:{facing:[1,.06],roof:'flat',rise:.14,door:false}},
  {k:'small331425',re:/^Carrington’s Bluff Garden Pavilion$/,pavilion:{rise:1.05}},
  {k:'small215045',re:/^1114 West 22½ Street Garden Pavilion$/,pavilion:{rise:1.18}},
+ {k:'small447055',re:/^1910 David Street Rear Outbuilding$/,yard:{facing:[0.7779,0.6283],roof:'flat',rise:0.18,door:false}},
+ {k:'small502437',re:/^2838 Shoal Crest Avenue West Garden Roof$/,yard:{facing:[0.0891,-0.9960],roof:'flat',rise:0.17,door:false}},
+ {k:'small525177',re:/^2815 Salado Street Rear Outbuilding$/,yard:{facing:[-0.0536,0.9986],roof:'flat',rise:0.2,door:false}},
+ {k:'small525984',re:/^2830 Shoal Crest Avenue Garden Outbuilding$/,yard:{facing:[-0.0896,0.9960],roof:'side',rise:0.53,door:false}},
+ {k:'small526661',re:/^2609 Salado Street Parking-Side Outbuilding$/,yard:{facing:[-0.9979,-0.0644],roof:'flat',rise:0.19,door:false}},
+ {k:'small552541',re:/^2842 Shoal Crest Avenue Storage Outbuilding$/,yard:{facing:[-0.1086,0.9941],roof:'flat',rise:0.23,door:false}},
+ {k:'small587489',re:/^2417 San Antonio Street Parking-Side Unit$/,yard:{facing:[0.9972,0.0753],roof:'flat',rise:0.16,door:false}},
+ {k:'small653226',re:/^2834 San Gabriel Street Garden Outbuilding$/,yard:{facing:[0.9917,0.1288],roof:'flat',rise:0.14,door:false}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -9998,7 +10006,8 @@ function historicWest23(b){
 function pearlAccessory(b,s){
  const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const [nx,nz]=s.facing;
- const front=edges.find(e=>e.nx*nx+e.nz*nz>.88&&e.L>2.4);
+ const minimumSpan=s.door===false?.8:2.4;
+ const front=edges.find(e=>e.nx*nx+e.nz*nz>.88&&e.L>minimumSpan);
  if(!front)return false;
  const wall=b.col,roof=b.roof,eave=roof-s.rise,trim='#beb7a5';
  for(const e of edges){
