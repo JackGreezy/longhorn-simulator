@@ -10815,6 +10815,8 @@ function build(b,s){
  if(s.k==='lowerDragRetail')return lowerDragRetail(b);
  if(s.k==='west23Congregational')return west23Congregational(b);
  if(s.k==='cranfillHouse'||s.k==='cliff1911')return cliffModernHouses(b,s);
+ if(s.k==='sanGabriel2846')return sanGabriel2846(b);
+ if(s.house)return surveyedHouseFront(b,s);
  if(s.k.startsWith('sanGabriel'))return southSanGabrielApartments(b,s);
  if(s.k==='grahamCondos'||s.k==='sabinalCondos')return grahamCondos(b,s);
  if(s.icc)return iccResidence(b,s);
@@ -10862,8 +10864,6 @@ function build(b,s){
  if(s.k==='mark')return markAustin(b,s);
  if(s.k==='block25East'||s.k==='block25West')return blockOn25th(b,s);
  if(s.k==='loneStarLofts')return loneStarLofts(b,s);
- if(s.k==='sanGabriel2846')return sanGabriel2846(b);
- if(s.house)return surveyedHouseFront(b,s);
  if(s.k==='robbinsGarageRow')return robbinsGarageRow(b);
  if(s.k==='shops915West24')return shopsWest24th915(b);
  if(s.k==='sanGabriel2110')return sanGabriel2110(b);
