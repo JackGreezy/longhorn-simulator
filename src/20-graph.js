@@ -20,7 +20,7 @@ let steep=0;for(const w of ways){if(w.w>=14||w.name==='Purple Heart Trail')conti
   if(!ok||L<.05)continue;if(w.cls==='r'&&!w.br&&onHwy((a[0]+b[0])/2,(a[1]+b[1])/2))continue;const A=node(a),B=node(b);A.e.push([B,L,w]);B.e.push([A,L,w])}}
 /* keep the largest connected part */
 {let best=[];const seen=new Set();for(const n of nodes){if(seen.has(n))continue;const st=[n],comp=[];seen.add(n);while(st.length){const c=st.pop();comp.push(c);for(const[e]of c.e)if(!seen.has(e)){seen.add(e);st.push(e)}}if(comp.length>best.length)best=comp}
- const keep=new Set(best);for(const n of nodes)n.ok=keep.has(n)&&n.x>X0+40&&n.x<X1-40&&n.z>Z0+40&&n.z<Z1-40}
+ const keep=new Set(best);for(const n of nodes)n.ok=keep.has(n)&&n.x>westWalkBound(n.z,30)&&n.x<X1-40&&n.z>Z0+40&&n.z<Z1-40}
 const good=nodes.filter(n=>n.ok);
 const near=(x,z,f)=>{let b=null,m=1e9;for(const n of good){if(f&&!f(n))continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<m){m=d;b=n}}return b};
 function dijkstra(src,stop){ // binary heap

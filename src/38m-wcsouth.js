@@ -1312,6 +1312,15 @@ const SP=[
  {k:'longviewTerrace',re:/^Longview Terrace$/,sign:{t:'LONGVIEW TERRACE',c:'#e5e7df'}},
  {k:'preservationSquare',re:/^Preservation Square South Wing$/},
  {k:'westMlkGarage',re:/^1230 West MLK Parking Garage$/},
+ {k:'pease1302',re:/^Pease Parkside at 1302 West 24th Street$/,lamar:{style:'pease',floors:3,rise:0,wall:'#c8c2b4',frame:'#585b54',facing:[-1, 0]}},
+ {k:'lamar1905',re:/^1905 North Lamar Boulevard$/,lamar:{style:'medical',floors:2,rise:0,wall:'#c1bba6',frame:'#585b54',facing:[-0.76, 0.65]}},
+ {k:'caswellNortheast',re:/^Caswell Lofts Northeast Building$/,lamar:{style:'loft',floors:3,rise:0,wall:'#8d756b',frame:'#585b54',facing:[-0.77, -0.63]}},
+ {k:'caswellCenter',re:/^Caswell Lofts Central Building$/,lamar:{style:'loft',floors:3,rise:0,wall:'#8e776d',frame:'#585b54',facing:[-1, -0.11]}},
+ {k:'lamar2201rear',re:/^2201 North Lamar Rear Building$/,lamar:{style:'office',floors:2,rise:0,wall:'#aeaba2',frame:'#585b54',facing:[-1, -0.08]}},
+ {k:'house1304west22',re:/^1304 West 22nd Street$/,house:{facing:[0, 1],trim:'#e1dbcc',door:'#655b4a',stories:2,roof:'hip',rise:3.27,finish:'saladoLaps',porch:{kind:'step',depth:.52,width:2.1}}},
+ {k:'house1215west22',re:/^1215 West 22½ Street$/,house:{facing:[0, -1],trim:'#e1dbcc',door:'#655b4a',stories:1,roof:'front',rise:1.81,finish:'saladoLaps',porch:{kind:'step',depth:.52,width:2.1}}},
+ {k:'house2301shoal',re:/^2301 Shoal Creek Boulevard$/,house:{facing:[-0.63, -0.78],trim:'#e1dbcc',door:'#655b4a',stories:2,roof:'hip',rise:2.06,finish:'kirbyBrick',porch:{kind:'step',depth:.52,width:2.1}}},
+ {k:'goffRadkey',re:/^Goff–Radkey House$/,house:{facing:[0, -1],trim:'#e1dbcc',door:'#655b4a',stories:2,roof:'front',rise:2.23,finish:'saladoLaps',porch:{kind:'open',depth:1.68,width:9.15,rail:'#d9d3c1'},roundedPorch:true,backPorch:true,sill:.63,frontGables:[.42]}},
  {k:'lamar2001',re:/^2001 North Lamar Boulevard$/,lamar:{style:'office',floors:1,rise:0,wall:'#ddd7c4',frame:'#4f5552',facing:[-1, 0.35]}},
  {k:'lamar2003',re:/^2003 North Lamar Boulevard$/,lamar:{style:'office',floors:2,rise:0,wall:'#bd946f',frame:'#75644f',facing:[-1, 0]}},
  {k:'lamar2201',re:/^2201 North Lamar Boulevard$/,lamar:{style:'designOffice',floors:2,rise:0,wall:'#b9b0a4',frame:'#50544d',facing:[-1, 0.1]}},
@@ -3719,7 +3728,30 @@ function surveyedHouseFront(b,s){
    qf(G,a,c,[c[0],c[1]-.045,c[2]],[a[0],a[1]-.045,a[2]],[front.ux,0,front.uz],CO(model.stepRail));
   }
  }
- if(porch.kind==='open'||porch.kind==='portico'){
+ if(model.roundedPorch){
+  const radius=Math.min(1.48,span*.21),edge=right-radius,platform=depth-.06;
+  const curve=angle=>[edge+radius*Math.sin(angle),platform-radius*(1-Math.cos(angle))];
+  const paint=(u,d,y)=>PT(front,u,y,d);
+  const post=(u,d)=>part(u,floor,d,.108,2.47,.108,trim);
+  for(const u of [left+.15,lerp(left,edge,.46),edge])post(u,platform);
+  for(const theta of [Math.PI/4,Math.PI/2])post(...curve(theta));
+  for(let i=0;i<14;i++){
+   const a=curve(Math.PI*i/28),c=curve(Math.PI*(i+1)/28);
+   for(const y of [floor,floor+2.47]){
+    const center=paint(edge,platform-radius,y);
+    tf(G,center,paint(...a,y),paint(...c,y),UP,CO(trim));
+   }
+   for(const y of [floor+.19,floor+.93]){
+    const p=paint(...a,y),q=paint(...c,y);
+    qf(G,p,q,[q[0],q[1]-.067,q[2]],[p[0],p[1]-.067,p[2]],UP,CO(trim));
+   }
+   const [u,d]=curve(Math.PI*(i+.5)/28);
+   part(u,floor+.18,d,.045,.72,.045,trim);
+  }
+  part((left+edge)/2,floor+2.30,depth*.49,edge-left+.18,.17,depth+.12,trim);
+  midriseRail(G,front,left+.17,entry-.54,floor,platform,trim);
+  midriseRail(G,front,entry+.54,edge,floor,platform,trim);
+ }else if(porch.kind==='open'||porch.kind==='portico'){
   const y=floor+2.49;
   for(const u of [left+.13,right-.13])part(u,floor,depth-.07,porch.kind==='portico'?.25:.14,2.5,.23,trim);
   part(mid,y-.20,depth*.49,span+.22,.19,depth+.32,trim);
@@ -10733,16 +10765,18 @@ function northLamarFrontage(b,s){
  const front=edges.filter(e=>e.nx*facing[0]+e.nz*facing[1]>.70).sort((a,b)=>b.L-a.L)[0];
  if(!front)return false;
  const loft=style==='loft',residential=style==='residential',design=style==='designOffice';
+ const pease=style==='pease',medical=style==='medical';
  const eave=b.roof-rise,roof=b.roof;
  const ceiling=loft?3.13:residential?2.78:design?3.22:3.18;
  const floor=eave-floors*ceiling-(loft?.32:.22);
  const flatTrim=design?'#565a52':loft?'#b2aea6':frame;
- const material=loft||style==='office'||design?'kirbyBrick':'saladoLaps';
+ const material=medical?'dosRiosStone':loft||pease||style==='office'||design?'kirbyBrick':'saladoLaps';
  for(const e of edges){
   const base=Math.min(floor-.19,yMinAlong(e)-.24);
   const onStreet=e.nx*facing[0]+e.nz*facing[1]>.68;
   if(floor>base+.20)strip(G,e,base,floor,1,'dosRiosStone',loft?'#b1a698':'#b5ab9a',0,()=>0,0);
   strip(G,e,floor,eave,Math.max(floors,1),material,wall,0,()=>0,0);
+  if(pease)strip(G,e,floor+ceiling,eave,floors-1,'saladoLaps','#434544',0,()=>0,.015);
   if(loft&&e.L>5&&!onStreet)
    strip(G,e,floor+ceiling,eave,floors-1,'saladoLaps','#92908b',0,()=>0,.015);
   midrisePart(G,e,e.L/2,eave-.20,.12,e.L+.19,.26,loft?.32:.43,flatTrim);
@@ -10751,10 +10785,17 @@ function northLamarFrontage(b,s){
   const span=e.L/bays;
   for(let level=0;level<floors;level++){
    const y=floor+ceiling*level;
-   const glassWall=onStreet&&(!loft&&!residential)&&(floors===1||design&&level===1);
+   const glassWall=onStreet&&(!loft&&!residential&&!pease)&&(floors===1||design&&level===1||medical&&e.L>13);
    if(loft&&level>0&&!onStreet&&e.L>6){
     midrisePart(G,e,e.L/2,y-.10,.57,e.L-.16,.19,1.11,'#878581');
     midriseRail(G,e,.18,e.L-.18,y,1.08,'#4e504b');
+   }
+   if(pease&&level>0&&onStreet){
+    for(let i=0;i<bays;i++){
+     const u=span*(i+.5),width=Math.min(span*.75,2.94);
+     midrisePart(G,e,u,y-.12,.55,width,.18,1.15,'#665848');
+     midriseRail(G,e,u-width/2,u+width/2,y,1.08,'#986946');
+    }
    }
    for(let i=0;i<bays;i++){
     const u=span*(i+.5),[x,,z]=PT(e,u,0,.12),ground=Y(x,z);
@@ -10769,6 +10810,17 @@ function northLamarFrontage(b,s){
      historicSash(G,e,u,y+sill,.086,width,glassWall?ceiling-.39:loft?1.79:1.56,glassWall?2:residential?1:2,1,frame,'#48595b');
     }
    }
+  }
+ }
+ if(medical){
+  const u=front.L*.51,width=Math.min(front.L*.68,8.3),depth=2.7;
+  const [x,,z]=PT(front,u,0,depth),grade=Y(x,z);
+  const y=Math.max(grade+.28,floor)+2.57;
+  midrisePart(G,front,u,y-.15,depth/2,width,.21,depth,frame);
+  for(const side of [-1,1]){
+   const post=u+side*(width/2-.20);
+   const [px,,pz]=PT(front,post,0,depth-.17),base=Y(px,pz);
+   midrisePart(G,front,post,base,depth-.17,.18,y-base,.18,frame);
   }
  }
  if(rise>0)surveyedRoof(G,b.poly,front,eave,roof,'hip',b.roofColor,wall);

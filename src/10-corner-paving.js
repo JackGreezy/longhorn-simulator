@@ -1026,6 +1026,11 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-1153.7,-145.9],[-1151.5,-150.6],[-1160.6,-154.9],[-1162.8,-150.1]],
   },
+  // The 2025 aerial shows the cleared office site at 1907 North Lamar.
+  { material: 'gravel',
+    outline: [[-1258.4,180.2],[-1240.0,197.5],[-1226.2,182.9],[-1233.6,176.0],
+      [-1242.6,179.0],[-1252.0,170.2],[-1258.8,177.4]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

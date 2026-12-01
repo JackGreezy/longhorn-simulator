@@ -3492,6 +3492,7 @@ REMOVED_FOOTPRINTS = {
     720468: ("Former rear roof at 2829 Salado", "demolished", (-506.6, -1095.5), 35.59),
     716217: ("Former accessory roof at 2406 Guadalupe", "demolished", (-264.8, -224.7), 32.43),
     697425: ("Tree strip east of Sterling House", "vegetation", (-607.3, 143.1), 132.47),
+    327647: ("Former office at 1907 North Lamar", "demolished", (-1243.0, 183.5), 416.6),
     719569: ("Former cottage at 1915 Robbins Place", "relocated", (-933.2, 123.2), 178),
 }
 
@@ -4156,6 +4157,29 @@ def detail_remaining_parcel_outbuildings(records):
     sparq[7] = [ring for ring in sparq[7] if tuple(ring[:2]) not in glazed_openings]
 
 
+def detail_north_lamar_frontages(records):
+    # Match each original footprint by its first surveyed vertex.
+    sites = [
+        ("Pease Parkside at 1302 West 24th Street", (-1213.2, -334.1), "#c8c2b4", "#bfc1b8", None),
+        ("1905 North Lamar Boulevard", (-1246.4, 205.4), "#c1bba6", "#cdd0c6", None),
+        ("Caswell Lofts Northeast Building", (-1274.8, -56.2), "#8d756b", "#c3c6bd", None),
+        ("Caswell Lofts Central Building", (-1262.1, -42.4), "#8e776d", "#c4c7bf", None),
+        ("2201 North Lamar Rear Building", (-1273.4, 23), "#aeaba2", "#767975", None),
+        ("1304 West 22nd Street", (-1257.3, 20.4), "#a9a699", "#625e58", (-1250.66, 21.14)),
+        ("1215 West 22½ Street", (-1229.9, -47.7), "#b1a48e", "#756d5e", (-1234.11, -48.64)),
+        ("2301 Shoal Creek Boulevard", (-1268.9, -98.1), "#a58b75", "#585b50", (-1260.49, -105.93)),
+        ("Goff–Radkey House", (-1219.7, 52.3), "#bcb7a6", "#63635d", (-1226.45, 51.11)),
+    ]
+    by_anchor = {tuple(row[7][0][:2]): row for row in records if row[0] == "b"}
+    for name, anchor, wall, roof, entry in sites:
+        building = by_anchor[anchor]
+        building[1] = name
+        building.extend([None] * (15 - len(building)))
+        building[10], building[13] = wall, roof
+        if entry is not None:
+            building[14] = list(entry)
+
+
 def detail_historic_aerial_rear_roofs(records):
     sites = [
         ("2311 Longview Street Rear Building", (-1032, -152.8), "#a69c8c", "#82766b", (-1024.31, -155.75)),
@@ -4595,6 +4619,7 @@ def main():
     detail_west_campus_courtyard_buildings(records)
     detail_remaining_parcel_outbuildings(records)
     detail_historic_aerial_rear_roofs(records)
+    detail_north_lamar_frontages(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)
