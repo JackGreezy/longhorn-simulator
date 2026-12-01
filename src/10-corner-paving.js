@@ -775,6 +775,13 @@ const westCampusPaving = [
   { material: 'driveway',
     outline: [[-1012.01,88.1],[-1005.65,88.51],[-1007.79,111.51],[-1013.14,111.04]],
   },
+  // Paved arrivals for the 1102 duplex and 912 West 22½ Street.
+  { material: 'driveway',
+    outline: [[-1007.0,-62.1],[-999.7,-61.5],[-998.3,-54.8],[-1006.25,-55.35]],
+  },
+  { material: 'asphalt',
+    outline: [[-797.15,-43.85],[-784.75,-42.73],[-783.89,-36.2],[-797.24,-37.61]],
+  },
   // The service lane and shared Parkside driveway are truncated at the terrain edge.
   { material: 'driveway',
     outline: [[-1258.7,155.0],[-1253.4,120.1],[-1248.2,114.4],[-1246.3,119.4],

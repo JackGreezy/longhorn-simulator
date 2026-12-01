@@ -936,6 +936,13 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'david1903',re:/^1903 David Street$/,house:{facing:[-1,0],trim:'#e3dac3',windowTrim:'#9a6158',door:'#904c44',stories:1,roof:'hip',rise:1.32,finish:'saladoLaps',bays:[.23,.77],window:1.95,columns:2,sill:.98,stepCount:6,stepRail:'#454442',porch:{kind:'portico',depth:1.08,width:2.55,peak:.45}}},
+ {k:'david1903Rear',re:/^1903 David Street Rear Building$/,house:{facing:[1,0],trim:'#c5c0ac',door:'#726b5b',stories:1,roof:'side',rise:1.34,finish:'saladoLaps',porch:{kind:'step',depth:.52,width:1.28}}},
+ {k:'west22Half1102',re:/^1102 West 22½ Street Duplex$/,house:{facing:[0,1],trim:'#d9d3bf',door:'#696958',stories:2,roof:'side',rise:1.55,finish:'saladoLaps',entries:2,backPorch:true,porch:{kind:'open',depth:1.16,width:4.98}}},
+ {k:'west22Half1104Rear',re:/^1104 West 22½ Street Rear Building$/,house:{facing:[0,-1],trim:'#c4c0ae',door:'#756e5f',stories:1,roof:'hip',rise:1.43,finish:'saladoLaps',porch:{kind:'step',depth:.42,width:1.28}}},
+ {k:'west22Half912',re:/^912 West 22½ Street$/,house:{facing:[0,1],trim:'#bdb5a1',door:'#675e52',stories:2,roof:'side',rise:1.32,finish:'flat',porch:{kind:'hood',depth:.72,width:2.27}}},
+ {k:'west22Half910Rear',re:/^910 West 22½ Street Rear Building$/,house:{facing:[0,1],trim:'#c9c0ab',door:'#726455',stories:1,roof:'hip',rise:1.14,finish:'flat',porch:{kind:'step',depth:.42,width:1.30}}},
+ {k:'mlk1104',re:/^1104 West MLK Boulevard$/,house:{facing:[0,1],trim:'#cec7b6',door:'#655e52',stories:1,roof:'side',rise:1.5,finish:'saladoLaps',porch:{kind:'hood',depth:.61,width:1.60}}},
  {k:'parksideOne',re:/^Parkside Residences Unit 1$/,parkside:1},
  {k:'parksideTwo',re:/^Parkside Residences Unit 2$/,parkside:2},
  {k:'parksideThree',re:/^Parkside Residences Unit 3$/,parkside:3},
@@ -3251,7 +3258,7 @@ function surveyedHouseFront(b,s){
  const wall=b.col,shade='#576162',top=b.roof;
  const grade=Y(x,z),floor=grade+(model.sill??.24),eave=top-rise;
  const entry=clamp((x-front.ax)*front.ux+(z-front.az)*front.uz,1.03,front.L-1.03);
- const window=(e,u,y,w,h,cols=2)=>historicSash(G,e,u,y,.070,w,h,cols,2,trim,shade);
+ const window=(e,u,y,w,h,cols=2)=>historicSash(G,e,u,y,.070,w,h,cols,2,model.windowTrim??trim,shade);
  for(const e of edges){
   strip(G,e,yMinAlong(e)-.20,floor,1,'flat',model.plinth||'#9b9587',0,undefined,0);
   const split=model.lowerFinish?floor+(eave-floor)/stories:floor;
@@ -3307,7 +3314,16 @@ function surveyedHouseFront(b,s){
  const plinth=model.plinth||'#9b9587';
  part(mid,floor-.16,depth*.44,span,.20,depth,plinth);
  if(floor-grade>.27){
-  for(let i=0;i<3;i++)part(entry,grade,depth+.45-i*.21,Math.min(1.82,span),(.31+i*.33)*(floor-grade),.27,plinth);
+  const steps=model.stepCount??3,outer=steps*.21-.18,width=Math.min(1.82,span);
+  for(let i=0;i<steps;i++){
+   const rise=(model.stepCount?Math.min(.99,(i+1)/steps):.31+i*.33)*(floor-grade);
+   part(entry,grade,depth+outer-i*.21,width,rise,.27,plinth);
+  }
+  if(model.stepRail)for(const u of [entry-width/2,entry+width/2]){
+   const a=PT(front,u,grade+.86,depth+outer),c=PT(front,u,floor+.86,depth);
+   for(const t of [0,.48,1])part(u,lerp(grade,floor,t),depth+outer*(1-t),.046,.86,.046,model.stepRail);
+   qf(G,a,c,[c[0],c[1]-.045,c[2]],[a[0],a[1]-.045,a[2]],[front.ux,0,front.uz],CO(model.stepRail));
+  }
  }
  if(porch.kind==='open'||porch.kind==='portico'){
   const y=floor+2.49;
@@ -3346,6 +3362,19 @@ function surveyedHouseFront(b,s){
     for(let i=0;i<=5;i++)midrisePart(G,side,from+run*i/5,floor+rise*i/5,d,.056,1.05,.056,'#5c625e');
     const a=PT(side,from,floor+1.04,d),c=PT(side,from+run,floor+rise+1.04,d);
     qf(G,a,c,[c[0],c[1]-.047,c[2]],[a[0],a[1]-.047,a[2]],n,CO('#5c625e'));
+   }
+  }
+ }
+ if(model.backPorch){
+  const rear=edges.filter(e=>e.nx*nx+e.nz*nz<-.88&&e.L>4).sort((a,c)=>c.L-a.L)[0];
+  if(rear){
+   const y=Y(rear.mx,rear.mz),w=Math.min(rear.L-.30,4.8),u=rear.L/2;
+   const rearPart=(at,h,d,width,height,depth,color)=>midrisePart(G,rear,at,h,d,width,height,depth,color);
+   rearPart(u,y,.55,w,.18,1.14,plinth);
+   rearPart(u,y+2.46,.51,w+.20,.18,1.31,trim);
+   for(const side of [-1,1]){
+    rearPart(u+side*(w/2-.12),y,1.04,.14,2.50,.14,trim);
+    rearPart(u+side*.56,y+.16,.07,.84,2.05,.14,door);
    }
   }
  }
