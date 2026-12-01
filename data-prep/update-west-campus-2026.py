@@ -3506,6 +3506,8 @@ COURTYARD_FOOTPRINTS = {
 
 # Footprint identified on the upper roof of the parent building.
 ROOFTOP_FOOTPRINTS = {
+    614101: ("Sparq on Rio north skylight", "rooftop-feature", (-486.8, -753.3), 9.64),
+    676498: ("Sparq on Rio south skylight", "rooftop-feature", (-489.4, -721.3), 9.11),
     551548: ("Sparq on Rio rooftop glazing", "rooftop-feature", (-488.1, -737.2), 19.06),
 }
 
@@ -3537,11 +3539,12 @@ def remove_obsolete_solids(records):
 
 
 def site_grade(records, outline):
-    _, spacing, _, _, raster = next(row[:5] for row in records if row[0] == "h")
+    _, spacing, width, _, raster = next(row[:5] for row in records if row[0] == "h")
+    west = survey.X1 - (width - 1) * spacing
     heights = []
     with Image.open(BytesIO(base64.b64decode(raster))).convert("RGB") as image:
         for x, z in outline:
-            px = round((x - survey.X0) / spacing)
+            px = round((x - west) / spacing)
             py = round((z - survey.Z0) / spacing)
             red, green, _ = image.getpixel((px, py))
             heights.append((red * 256 + green) / 50)
@@ -4157,6 +4160,32 @@ def detail_remaining_parcel_outbuildings(records):
     sparq[7] = [ring for ring in sparq[7] if tuple(ring[:2]) not in glazed_openings]
 
 
+def detail_small_surveyed_outbuildings(records):
+    # These small roofs persist in both City orthophotos.
+    sites = [
+        ("2835 San Gabriel Street Outbuilding", [(-704.9, -1136.84), (-705.16, -1133.49), (-709.16, -1133.8), (-708.9, -1137.15)], 3.04, "#a9aa9f", "#a6a79e"),
+        ("Cabo Bob's Rear Service Building", [(-473.15, -1062.26), (-473.34, -1059.38), (-477.59, -1059.65), (-477.4, -1062.53)], 2.78, "#a99d89", "#8b795e"),
+        ("Montage Apartments Parking-side Outbuilding", [(-507.4, -937.95), (-507.58, -933.89), (-510.22, -934.0), (-510.05, -938.06)], 3.38, "#aaa298", "#747570"),
+        ("2607 Nueces Street Alley Outbuilding", [(-259.64, -600.38), (-259.75, -598.47), (-263.35, -598.67), (-263.24, -600.59)], 2.29, "#a99d8a", "#8d755a"),
+        ("2828 Pearl Street Alley Outbuilding", [(-668.58, -1077.09), (-668.77, -1074.47), (-671.94, -1074.69), (-671.76, -1077.31)], 5.19, "#aaa492", "#787068"),
+        ("2834 Pearl Street West Outbuilding", [(-675.84, -1123.9), (-675.94, -1121.47), (-679.54, -1121.62), (-679.44, -1124.05)], 4.00, "#b0a89b", "#adafa5"),
+        ("2834 Pearl Street East Outbuilding", [(-669.48, -1122.03), (-669.62, -1119.82), (-672.89, -1120.03), (-672.86, -1120.49), (-674.55, -1120.6), (-674.39, -1123.13), (-672.85, -1123.03), (-672.9, -1122.25)], 2.94, "#9a9687", "#6e7066"),
+        ("2305 Leon Street Rear Outbuilding", [(-902.39, -169.4), (-902.71, -166.87), (-905.81, -167.27), (-905.49, -169.79)], 2.62, "#a8a394", "#77746d"),
+        ("1914 Guadalupe Street Side Building", [(-292.42, 367.41), (-292.58, 369.84), (-294.96, 369.69), (-294.93, 369.23), (-295.74, 369.18), (-295.62, 367.22)], 2.82, "#9f9b91", "#72736d"),
+        ("501 West 24th Street Parking-side Outbuilding", [(-352.88, -180.62), (-353.0, -177.5), (-356.32, -177.63), (-356.2, -180.75)], 2.63, "#a59f92", "#666a65"),
+        ("2105 San Antonio Street Side Outbuilding", [(-297.51, 173.3), (-297.78, 176.37), (-300.19, 176.16), (-299.92, 173.08)], 2.70, "#aaa69a", "#83857d"),
+        ("2606 Guadalupe Street South Outbuilding", [(-217.62, -559.36), (-217.72, -557.75), (-220.82, -557.95), (-220.72, -559.56)], 2.49, "#aba496", "#89897d"),
+        ("2606 Guadalupe Street North Outbuilding", [(-218.11, -563.73), (-218.12, -563.62), (-217.55, -563.57), (-217.7, -561.31), (-220.84, -561.53), (-220.68, -563.91)], 3.33, "#a8a194", "#929389"),
+        ("2822 Salado Street West Outbuilding", [(-584.11, -1008.08), (-587.02, -1008.11), (-587.0, -1010.52), (-584.05, -1010.5), (-584.1, -1008.41)], 2.27, "#a4a092", "#807b70"),
+        ("2822 Salado Street East Outbuilding", [(-584.11, -1008.08), (-584.1, -1008.41), (-584.05, -1010.5), (-584.05, -1010.68), (-584.04, -1010.81), (-580.47, -1010.73), (-580.53, -1007.89), (-584.11, -1007.98)], 3.38, "#a9a397", "#71716a"),
+    ]
+    for name, outline, height, wall, roof in sites:
+        base, grade = site_grade(records, outline)
+        ring = [coordinate for vertex in outline for coordinate in vertex]
+        records.append(["b", name, "", base, grade, round(grade + height, 2), "u",
+                        [ring], [], [], wall, "austin-city-footprint", None, roof])
+
+
 def detail_north_lamar_frontages(records):
     # Match each original footprint by its first surveyed vertex.
     sites = [
@@ -4620,6 +4649,7 @@ def main():
     detail_remaining_parcel_outbuildings(records)
     detail_historic_aerial_rear_roofs(records)
     detail_north_lamar_frontages(records)
+    detail_small_surveyed_outbuildings(records)
     detail_leon_rio_and_west_side_housing(records)
     detail_west_22_cottages(records)
     detail_parkside_and_west_mlk_office(records)

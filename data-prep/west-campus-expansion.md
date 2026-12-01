@@ -97,6 +97,10 @@ At Kappa Sigma, the City polygon follows the eaves of the main roof. The model u
 
 Run `python data-prep/audit-west-campus.py campus.json SOURCES data-prep/west-campus-footprint-audit.csv` with the City footprint export and an address export called `austin-addresses.json` in `SOURCES`. Use the same envelope and request `OBJECTID,ADDRESS,FULL_STREET_NAME,ADDRESS_TYPE` from the City address-points layer.
 
+### Small surveyed features
+
+The audit includes 44 City polygons under 14 m² inside the street-defined West Campus boundary. Small roofs added to the map retain the surveyed outline and height, with eaves and finishes estimated from the 2023 and 2025 aerials. The two 2718 Guadalupe records describe movable objects that changed position between the aerials. Features already represented in the parent roof or as food trailers retain those representations. The audit flags the 18 unresolved small records for more evidence.
+
 ## Construction since the 2023 survey
 
 The [Austin construction permit dataset](https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu) identifies newer buildings and demolitions for review. Permit status is checked alongside current address evidence before the map changes.

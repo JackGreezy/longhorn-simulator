@@ -40,6 +40,22 @@ CORRIDOR_FOOTPRINTS = {
     425517: 'North Lamar corridor',
     444724: 'North Lamar corridor',
 }
+# City footprints below 14 m² within the North Lamar, W 29th, Guadalupe, and MLK boundary.
+SMALL_FOOTPRINTS = {
+    215045, 328722, 331425, 447055, 464285, 486922, 501726, 502437,
+    502503, 503929, 506233, 510794, 525177, 525984, 526661, 527892,
+    528694, 529895, 531575, 547828, 548342, 552541, 567248, 587489,
+    591622, 595105, 613451, 614093, 614101, 623749, 652023, 652650,
+    653226, 675937, 676498, 681773, 683658, 696976, 704952, 714450,
+    716122, 733337, 734015, 734739,
+}
+
+# The objects shifted or disappeared between the two City aerials.
+MOVABLE_OBJECTS = {
+    614093: "Former movable object at the 2718 Guadalupe food-truck court",
+    714450: "Former movable object at the 2718 Guadalupe food-truck court",
+}
+
 SHARED_FOOTPRINTS = {568500: .08, 512707: .10, 591065: .10, 621958: .08, 502047: .03, 613672: .20, 734384: .12}  # Abutting buildings the City represents as one footprint.
 
 
@@ -95,13 +111,15 @@ for f in json.loads((src/'austin-footprints.json').read_text())['features']:
  footprint=props['OBJECTID']
  p=transform(shape(f['geometry']),m.local,interleaved=False).buffer(0)
  inside=site.covers(p.centroid)
- if p.area<14 or not (inside or footprint in CORRIDOR_FOOTPRINTS):continue
+ if footprint not in SMALL_FOOTPRINTS and (p.area<14 or not (inside or footprint in CORRIDOR_FOOTPRINTS)):continue
  x,z=p.centroid.coords[0]
  address=sorted(set(addresses[i]['properties']['FULL_STREET_NAME'] for i in adr.query(p.buffer(3),predicate='covers')))
  candidates=sorted(((p.intersection(shapes[i]).area/p.area,int(i)) for i in tree.query(p)),reverse=True)
  o=unary_union([p.intersection(shapes[i]) for a,i in candidates if a>0]).area/p.area
  roof_color=''
- if props['OBJECTID']==588941:
+ if footprint in MOVABLE_OBJECTS:
+  name,status=MOVABLE_OBJECTS[footprint],'movable-object'
+ elif props['OBJECTID']==588941:
   name,status='Former Goodall Wooten dormitory','demolished'
  elif props['OBJECTID'] in (571275,568345):
   name,status=('7-Eleven canopy' if props['OBJECTID']==571275 else 'Shell canopy'),'fuel-canopy'
@@ -127,9 +145,9 @@ for f in json.loads((src/'austin-footprints.json').read_text())['features']:
  else:
   name,status='','unmatched'
  evidence=references.pop(footprint, [])
- coverage='retired' if status in ('demolished','relocated','vegetation') else ' | '.join(entry[0] for entry in evidence) or 'unreviewed'
+ coverage='retired' if status in ('demolished','relocated','vegetation','movable-object') else ' | '.join(entry[0] for entry in evidence) or 'unreviewed'
  records.append((footprint,round(x,1),round(z,1),round(p.area,1),' | '.join(address),name,status,round(o,3),roof_color,
-                 'West Campus' if inside else CORRIDOR_FOOTPRINTS[footprint],coverage,
+                 'West Campus' if inside else CORRIDOR_FOOTPRINTS.get(footprint, 'West Campus street boundary'),coverage,
                  ' | '.join(entry[1] for entry in evidence),' | '.join(entry[2] for entry in evidence)))
 if references:
  raise ValueError(f'Exterior references point to footprints outside the audit: {sorted(references)}')

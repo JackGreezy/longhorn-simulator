@@ -1213,6 +1213,21 @@ const SP=[
   yard:{facing:[1,0],roof:'shed',rise:1.54,door:false}},
  {k:'rear391423',re:/^South Boundary Building near Longview Terrace$/,
   yard:{facing:[-1,0],roof:'side',rise:1.79,door:false}},
+ {k:'small623749',re:/^2835 San Gabriel Street Outbuilding$/,yard:{facing:[0.0773,-0.997],roof:'flat',rise:0.18,door:false}},
+ {k:'small503929',re:/^Cabo Bob's Rear Service Building$/,yard:{facing:[-0.0634,0.998],roof:'flat',rise:0.18,door:false}},
+ {k:'small567248',re:/^Montage Apartments Parking-side Outbuilding$/,yard:{facing:[0.999,0.0443],roof:'flat',rise:0.17,door:false}},
+ {k:'small528694',re:/^2607 Nueces Street Alley Outbuilding$/,yard:{facing:[0.0582,-0.9983],roof:'flat',rise:0.17,door:false}},
+ {k:'small675937',re:/^2828 Pearl Street Alley Outbuilding$/,yard:{facing:[0.069,-0.9976],roof:'side',rise:0.63,door:false}},
+ {k:'small734015',re:/^2834 Pearl Street West Outbuilding$/,yard:{facing:[0.0416,-0.9991],roof:'flat',rise:0.17,door:false}},
+ {k:'small548342',re:/^2834 Pearl Street East Outbuilding$/,yard:{facing:[0.0642,-0.9979],roof:'flat',rise:0.18,door:false}},
+ {k:'small510794',re:/^2305 Leon Street Rear Outbuilding$/,yard:{facing:[-0.128,0.9918],roof:'side',rise:0.58,door:false}},
+ {k:'small531575',re:/^1914 Guadalupe Street Side Building$/,yard:{facing:[0.0657,-0.9978],roof:'flat',rise:0.17,door:false}},
+ {k:'small595105',re:/^501 West 24th Street Parking-side Outbuilding$/,yard:{facing:[-0.0391,0.9992],roof:'flat',rise:0.17,door:false}},
+ {k:'small652023',re:/^2105 San Antonio Street Side Outbuilding$/,yard:{facing:[-0.9962,-0.0873],roof:'flat',rise:0.17,door:false}},
+ {k:'small529895',re:/^2606 Guadalupe Street South Outbuilding$/,yard:{facing:[-0.0644,0.9979],roof:'flat',rise:0.17,door:false}},
+ {k:'small716122',re:/^2606 Guadalupe Street North Outbuilding$/,yard:{facing:[-0.0699,0.9976],roof:'flat',rise:0.18,door:false}},
+ {k:'small547828',re:/^2822 Salado Street West Outbuilding$/,yard:{facing:[0.0068,-1.0],roof:'side',rise:0.48,door:false,fascia:false}},
+ {k:'small696976',re:/^2822 Salado Street East Outbuilding$/,yard:{facing:[-0.0251,0.9997],roof:'flat',rise:0.17,door:false,fascia:false}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -9981,7 +9996,7 @@ function pearlAccessory(b,s){
  for(const e of edges){
   const ground=yMinAlong(e)-.16;
   strip(G,e,ground,eave,1,s.wallStyle||'saladoLaps',wall,0,()=>0,0);
-  midrisePart(G,e,e.L/2,eave-.127,.055,e.L+.13,s.roof==='flat'?s.rise+.127:.13,.19,trim);
+  if(s.fascia!==false)midrisePart(G,e,e.L/2,eave-.127,.055,e.L+.13,s.roof==='flat'?s.rise+.127:.13,.19,trim);
  }
  if(s.roof==='flat')fillUp(G,[b.poly],roof,CO(b.roofColor));
  else surveyedRoof(G,b.poly,front,eave,roof,s.roof,b.roofColor,wall);
