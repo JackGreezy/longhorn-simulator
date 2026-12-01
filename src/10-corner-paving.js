@@ -196,6 +196,36 @@ const westCampusPaving = [
   { material: 'asphalt',
     outline: [[-274.31,-228.03],[-260.89,-228.42],[-253.76,-225.87],[-253.76,-217.26],[-260.22,-210.41],[-269.72,-209.43],[-273.46,-214.91]],
   },
+  // San Jacinto Garage's west entrance from San Jacinto Boulevard.
+  { material: 'driveway',
+    outline: [[558.4,-177],[562.9,-181.1],[568.4,-174.9],[575,-170.8],[580.9,-169.7],
+      [589.4,-168.1],[589.6,-160.5],[579.6,-162.2],[571.9,-164.8],[563.3,-169.8]],
+  },
+  // UUMC paid surface lot beside CAVA, between Guadalupe and San Antonio.
+  { material: 'asphalt',
+    outline: [[-266.4,-327.5],[-227.3,-324.7],[-215,-323.6],[-212.9,-322.4],[-213.6,-281.1],[-241.2,-282.5],[-269.1,-285.1]],
+    holes: [
+      [[-253.4,-305.3],[-247.8,-305],[-246.9,-302.1],[-253.6,-301.4]],
+      [[-236,-306.1],[-230.2,-306.1],[-228.3,-303.4],[-229.6,-300.1],[-235.9,-300.1]],
+    ],
+    stalls: [
+      ...Array.from({length:15},(_,i)=>{const x=-265.3+i*2.68,z=-326.8+i*.19;return [[x,z],[x-.27,z+5.3]]}),
+      ...Array.from({length:18},(_,i)=>{const x=-267+i*2.79,z=-284.6+i*.2;return [[x,z],[x+.29,z-5.65]]}),
+      [[-260.4,-314.1],[-261.7,-296.2]], [[-225.1,-310.3],[-225.8,-297.4]],
+    ],
+    cars: [[-261.5,-323.8,-.06],[-257.9,-323.5,-.06],[-227.5,-319.7,-.06],
+      [-262.6,-287.1,3.08],[-257,-286.7,3.08],[-248.5,-286.2,3.08],[-219,-284.1,3.08],
+      [-259.6,-302.4,.03],[-224.3,-301.9,3.16]],
+  },
+  { material: 'driveway',
+    outline: [[-214.2,-310.4],[-211.6,-310.3],[-208.7,-309.1],[-208.62,-301.6],[-211.6,-301.5],[-214.4,-302.2]],
+  },
+  { material: 'driveway',
+    outline: [[-214.2,-293.8],[-211.2,-293.5],[-208.8,-292.4],[-208.9,-285.3],[-211.5,-285.2],[-214.3,-286.4]],
+  },
+  { material: 'concrete',
+    outline: [[-220.7,-320.5],[-213.9,-320.05],[-213.96,-314.9],[-219.8,-315.3],[-221.2,-316.5]],
+  },
   // Deck around the Zeta Beta Tau pool and basketball court.
   { material: 'concrete',
     outline: [[-518.53,-856.64],[-503.25,-855.66],[-495.26,-854.48],[-497.3,-841.76],[-513.26,-842.54],[-513.43,-846.65],[-519.04,-846.85]],
@@ -1056,5 +1086,6 @@ function westCampusPavedAt(x,z) {
   const row = westCampusPavingRows.get(Math.floor(z / westCampusPavingCellSize));
   const surfaces = row?.get(Math.floor(x / westCampusPavingCellSize));
   return surfaces?.some(surface => x >= surface.minX && x <= surface.maxX &&
-    z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z)) ?? false;
+    z >= surface.minZ && z <= surface.maxZ && insideGroundRing(surface.outline,x,z) &&
+    !surface.holes?.some(hole => insideGroundRing(hole,x,z))) ?? false;
 }

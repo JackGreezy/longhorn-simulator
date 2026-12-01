@@ -1233,7 +1233,7 @@ const SP=[
  {k:'small681773',re:/^2812 Pearl Street Alley Outbuilding$/,yard:{facing:[-0.1226,0.9925],roof:'flat',rise:0.26,door:false}},
  {k:'small501726',re:/^2300 San Antonio Street Side Outbuilding$/,yard:{facing:[-0.0634,0.9980],roof:'flat',rise:0.2,door:false}},
  {k:'small502503',re:/^807 West 29th Street Rear Outbuilding$/,yard:{facing:[0.9969,0.0789],roof:'flat',rise:0.14,door:false}},
- {k:'small613451',re:/^2438 Guadalupe Street Parking Canopy$/,parkingCanopy:true},
+ {k:'small613451',re:/^2438 Guadalupe Street Parking Equipment$/,yard:{facing:[1,.06],roof:'flat',rise:.14,door:false}},
  {k:'small331425',re:/^Carrington’s Bluff Garden Pavilion$/,pavilion:{rise:1.05}},
  {k:'small215045',re:/^1114 West 22½ Street Garden Pavilion$/,pavilion:{rise:1.18}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
@@ -11831,7 +11831,7 @@ function build(b,s){
  if(s.lamar)return northLamarFrontage(b,s);
  if(s.parkside)return parksideResidence(b,s.parkside);
  if(s.k==='waltersOffice')return waltersOffice(b,s);
- if(s.k==='openParkingCanopy'||s.parkingCanopy)return openParkingCanopy(b);
+ if(s.k==='openParkingCanopy')return openParkingCanopy(b);
  if(s.pavilion)return openGardenPavilion(b,s.pavilion.rise);
  if(s.k==='boardwalkLeon')return boardwalkLeon(b,s);
  if(s.k==='rioGrandeHalf')return rioGrandeHalf(b);

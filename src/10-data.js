@@ -75,6 +75,16 @@ const lawnAt=(x,z)=>{
 };
 /* bridges: straight decks between their two ends, walkable when you are up at deck height */
 const decks=[];for(const w of ways)if(w.br&&w.p.length>1){let L=0;const at=[0];for(let i=1;i<w.p.length;i++){L+=Math.hypot(w.p[i][0]-w.p[i-1][0],w.p[i][1]-w.p[i-1][1]);at.push(L)}let a=Y(...w.p[0]),b=Y(...w.p.at(-1));if(L<4||w.w>=20)continue;if(Math.abs(w.p[0][0]-354)<3&&Math.abs(w.p[0][1]+401)<3){w.w=6;w.big=true;b=31.35;a=Math.max(a,30.6)}let mid=1e9;for(let i=0;i+1<w.p.length;i++){const p=w.p[i],q=w.p[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(2,Math.ceil(l/1.5));for(let k=0;k<=n;k++)mid=Math.min(mid,Y(lerp(p[0],q[0],k/n),lerp(p[1],q[1],k/n)))}/* abutments: use the higher ground just past each end so a deck never starts in the bank */{const ext=(p,q)=>{const l=Math.hypot(p[0]-q[0],p[1]-q[1])||1,X=p[0]+(p[0]-q[0])/l*2.5,Z=p[1]+(p[1]-q[1])/l*2.5;return Y(X,Z)};if(!w.big){a=Math.max(a,ext(w.p[0],w.p[1]));b=Math.max(b,ext(w.p.at(-1),w.p.at(-2)))}}if(!w.big&&Math.min(a,b)-mid<.7){w.br=false;continue}w.deck=w.p.map((p,i)=>lerp(a,b,at[i]/L));decks.push(w)}
+// San Jacinto Boulevard's west approach to the garage entry.
+const sanJacAccess={p:[[561.4,-178.8],[565.9,-172.5],[573.2,-168.2],[580.4,-165.9],[589.1,-164.3]],w:7.4};
+sanJacAccess.deck=sanJacAccess.p.map(([x,z],i)=>Y(x,z)+i*.047);
+decks.push(sanJacAccess);
+const sanJacGarage=blds.find(b=>b.name==='San Jacinto Garage');
+const sanJacGround=sanJacGarage&&[
+ ...sanJacGarage.poly.slice(0,-1),
+ [583.69,-160.6],[590.35,-160.6],[590.35,-168.6],[584.45,-168.6],
+ sanJacGarage.poly.at(-1)
+];
 const deckAt=(x,z,y)=>{let best=-99;for(const w of decks)for(let i=0;i+1<w.p.length;i++){const a=w.p[i],b=w.p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1,t=((x-a[0])*dx+(z-a[1])*dz)/L;if(t<-.02||t>1.02)continue;const d=Math.abs((x-a[0])*dz-(z-a[1])*dx)/Math.sqrt(L);if(d>w.w/2+.5)continue;const h=lerp(w.deck[i],w.deck[i+1],t);if(h<=y+1.2&&h>best)best=h}return best};
 const courtyardFloors=[];
 const floorAt=(x,z,y)=>{
@@ -187,7 +197,7 @@ for(const b of blds)if(b.kind==='open-carport'){
 const gardenPavilions=blds.filter(b=>b.kind==='open-pavilion');
 for(const b of gardenPavilions)
  b.openRoofPosts=b.poly.map(([x,z])=>[lerp(x,b.cx,.15),lerp(z,b.cz,.15)]);
-for(const b of blds){if(b.openRoofPosts)continue;const housing=coveredParkingGround.get(b.name);if(housing){raster([housing.ring],b.roof);continue}if(b.name==='Continental Flats'){for(const ring of continentalGround)raster([ring],b.roof);continue}raster(b.name==='Wynn Wood Condominiums'?[wynnWoodGround]:b.name==='2309 Longview Street Duplex'?[longview2309Ground]:b.name==='The Chimneys'?[chimneysGround]:b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
+for(const b of blds){if(b.openRoofPosts)continue;const housing=coveredParkingGround.get(b.name);if(housing){raster([housing.ring],b.roof);continue}if(b.name==='Continental Flats'){for(const ring of continentalGround)raster([ring],b.roof);continue}raster(b===sanJacGarage?[sanJacGround]:b.name==='Wynn Wood Condominiums'?[wynnWoodGround]:b.name==='2309 Longview Street Duplex'?[longview2309Ground]:b.name==='The Chimneys'?[chimneysGround]:b.code==='DKR'?[b.poly,...b.holes,APRON]:[b.poly,...b.holes],b.code==='DKR'?b.mid+26:b.roof);for(const t of b.tiers)for(const s of t.s)raster(s,t.y1);for(const t of b.tiles)raster(t.ov,t.e)}
 const inTrees=(()=>{const q=new Map();for(const w of ways){const sp=w.name==='Speedway'&&w.cls==='p';if(!sp&&w.cls!=='r')continue;const r=sp?w.w/2+.9:w.w/2-.2;for(let i=0;i+1<w.p.length;i++){const a=w.p[i],c=w.p[i+1];for(let u=Math.floor((Math.min(a[0],c[0])-r)/30);u<=Math.floor((Math.max(a[0],c[0])+r)/30);u++)for(let v=Math.floor((Math.min(a[1],c[1])-r)/30);v<=Math.floor((Math.max(a[1],c[1])+r)/30);v++){const k=u+'|'+v;(q.get(k)||q.set(k,[]).get(k)).push([a,c,r])}}}
  const sd=(x,z,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1e-9)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
  return trees.filter(t=>free(t[0],t[1])&&!pmaOpenPavement(t[0],t[1])&&!westCampusPavedAt(t[0],t[1])&&!gardenPavilions.some(b=>insideGroundRing(b.poly,t[0],t[1]))&&!(q.get(Math.floor(t[0]/30)+'|'+Math.floor(t[1]/30))||[]).some(([a,c,r])=>sd(t[0],t[1],a,c)<r))})();for(const t of inTrees)t[4]=Math.max(t[4],t[2]/2.5);
@@ -213,7 +223,7 @@ for(const b of blds){
      const d=OPEN_ROOF_POST_HALF;
      return [[x-d,z-d],[x+d,z-d],[x+d,z+d],[x-d,z+d]];
    })
-  : b.name==='San Gabriel Place Condominiums'?sanGabrielPlaceGround:[b.poly,...b.holes];
+  : b===sanJacGarage?[sanJacGround]:b.name==='San Gabriel Place Condominiums'?sanGabrielPlaceGround:[b.poly,...b.holes];
  for(const r of rings)r.forEach((p,i)=>addSeg(p,r[(i+1)%r.length]));
  if(b.name==='2202 Leon Street Garage Apartment'){
   const openX=Math.max(...b.poly.map(([x])=>x))-1;

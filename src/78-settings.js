@@ -109,8 +109,7 @@ function wxTick(dt){const w=wxNow(),k=1-Math.exp(-dt*(WX.first?.8:50));WX.first=
  WX.cloud+=(w.cloud-WX.cloud)*k;WX.rain+=(w.rain-WX.rain)*k;WX.fog+=(w.fog-WX.fog)*k;
  const cn=Math.round(3+WX.cloud*11);if(cn!==_cn){_cn=cn;clouds.children.forEach((c,i)=>{c.visible=i<cn})}
  if((wxTick.t=(wxTick.t||0)-dt)<0){wxTick.t=.5;const free=st.wander&&mode==='play'&&!ins;
-  $('wxhud').hidden=!free||!SET.d.clockwx;if(!$('wxhud').hidden){const a=fmt(st.clock),b=w.label+', '+w.temp+'°F';if($('wxt').textContent!==a)$('wxt').textContent=a;if($('wxl').textContent!==b)$('wxl').textContent=b;$('wxk').textContent=w.tag||''}
-  $('live').hidden=true}
+  $('wxhud').hidden=!free||!SET.d.clockwx;if(!$('wxhud').hidden){const a=fmt(st.clock),b=w.label+', '+w.temp+'°F';if($('wxt').textContent!==a)$('wxt').textContent=a;if($('wxl').textContent!==b)$('wxl').textContent=b;$('wxk').textContent=w.tag||''}}
  if(Date.now()>wxFetchT){wxFetchT=Date.now()+9e5;fetchWx()}
  rainTick(dt)}
 

@@ -1,20 +1,32 @@
 /* ---------- Public live Austin campus, opt-in and transient ---------- */
-const LIVE={ok:false,n:0};
-const NET={available:false,socket:null,ready:false,on:false,peers:new Map(),players:new Map(),t:0,e:0,et:0,epoch:null,clockDate:null};
+const NET={available:false,count:null,statusRequest:0,socket:null,ready:false,on:false,peers:new Map(),players:new Map(),t:0,e:0,et:0,epoch:null,clockDate:null};
 const onlineURL=new URL('/api/online',location.href);
+const validPlayerCount=n=>Number.isInteger(n)&&n>=0;
 async function checkOnline(){
  if(!['http:','https:'].includes(onlineURL.protocol))return;
+ const request=++NET.statusRequest;
+ let status;
  try{
   const reply=await fetch(onlineURL,{signal:AbortSignal.timeout(5000)});
-  NET.available=reply.ok&&(await reply.json()).online===true;
+  if(reply.ok)status=await reply.json();
  }catch{}
- $('netRow').hidden=!NET.available;
+ if(request!==NET.statusRequest||NET.socket)return;
+ if(status?.online===true)NET.available=true;
+ NET.count=validPlayerCount(status?.players)?status.players:null;
+ netUi();
 }
 function netUi(){
  const connected=NET.on,connecting=Boolean(NET.socket)&&!connected;
  $('net').textContent=connecting?'Connecting…':connected?'Leave online campus':'Join online campus';
  $('net').setAttribute('aria-pressed',String(connected));
- $('netchip').hidden=!connected;
+ $('netRow').hidden=!NET.available;
+ const chip=$('netchip');
+ chip.hidden=!NET.available||!st.wander||Boolean(st.leg);
+ chip.textContent=connecting?'Connecting…':NET.count===null?'Online':NET.count+' online';
+ const action=connecting?'Cancel connection':connected?'Leave online campus':'Join online campus';
+ chip.title=action;
+ chip.setAttribute('aria-label',NET.count===null||connecting?action:action+', '+NET.count+' online');
+ chip.setAttribute('aria-pressed',String(connected));
  $('bsky').disabled=connected||connecting;
  $('bsky').title=connected||connecting?'Online campus follows live Austin time':'Change time of day';
 }
@@ -23,10 +35,11 @@ function netLeave(message){
  NET.socket=null;NET.on=false;NET.ready=false;NET.epoch=null;NET.nextClock=0;NET.clockDate=null;
  if(socket&&socket.readyState<2)socket.close();
  NET.lx=NET.ly=NET.lz=NET.sampleTime=null;
- NET.players.clear();LIVE.ok=false;LIVE.n=0;
+ NET.players.clear();NET.count=null;
  for(const id of NET.peers.keys())drop(id);
  chatClose();chatLog.replaceChildren();
  netUi();
+ checkOnline();
  if(message)toast(message,3);
 }
 function netToggle(){
@@ -56,14 +69,18 @@ function netToggle(){
    clearTimeout(timeout);
    NET.epoch=packet.now-(started+now)/2;NET.nextClock=0;
    NET.on=true;NET.t=0;NET.nextPing=0;
+   NET.count=validPlayerCount(packet.players)?packet.players:null;
    for(const peer of packet.peers)if(typeof peer.id==='string'&&peer.p)NET.players.set(peer.id,peer.p);
    netUi();netClock();netPresence();toast('Online campus · live Austin time',3);
   }else if(packet.type==='pong'&&Number.isFinite(packet.now)&&packet.at===NET.lastPing){
    NET.epoch=packet.now-(packet.at+now)/2;NET.nextClock=0;
   }else if(packet.type==='state'&&typeof packet.id==='string'&&packet.p){
    NET.players.set(packet.id,packet.p);
+  }else if(packet.type==='presence'&&NET.on&&validPlayerCount(packet.players)){
+   NET.count=packet.players;netUi();
   }else if(packet.type==='leave'){
    NET.players.delete(packet.id);drop(packet.id);
+   if(validPlayerCount(packet.players)){NET.count=packet.players;netUi()}
   }else if(packet.type==='chat'&&NET.on&&typeof packet.id==='string'){
    chatIn(packet.id,cleanName(packet.name),packet.text,NET.peers.get(packet.id));
   }
@@ -84,7 +101,10 @@ function netSend(message){
  try{socket.send(JSON.stringify(message));return true}catch{return false}
 }
 $('net').onclick=netToggle;
+$('netchip').onclick=netToggle;
 checkOnline();
+setInterval(()=>{if(!document.hidden&&!NET.socket)checkOnline()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!NET.socket)checkOnline()});
 const cleanName=s=>{const n=cleanName0(s);return CLEAN.bad(n)||CLEAN.priv(n)?'Student':n};const cleanName0=s=>String(s??'').slice(0,60).replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,18)||'Student';
 let _halo=null;const haloT=()=>_halo||(_halo=canvas(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,6,64,64,64);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.35,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}));
 function avatar(){const bd=makeBody(),g=bd.g,L=bd.L,R=bd.R;const c=document.createElement('canvas');c.width=256;c.height=64;const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false,fog:false}));s.position.y=2.25;s.scale.set(1.5,.375,1);g.add(s);const hal=new T.Sprite(new T.SpriteMaterial({map:haloT(),color:'#19e3ff',transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:.75}));hal.position.y=1.05;hal.scale.set(3.1,3.7,1);hal.renderOrder=8;g.add(hal);const rg=new T.Mesh(ringG,new T.MeshBasicMaterial({color:'#19e3ff',fog:false}));rg.rotation.x=Math.PI/2;rg.position.y=.08;g.add(rg);const pil=new T.Mesh(new T.CylinderGeometry(.16,.5,16,10,1,true),new T.MeshBasicMaterial({color:'#19e3ff',transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide,fog:false,blending:T.AdditiveBlending}));pil.position.y=10;g.add(pil);scene.add(g);return{g,hal,rg,pilG:pil.geometry,L,R,A:bd.A,B:bd.B,bd,lk:'',c,tx,s,b:bubble('#15233f'),x:0,y:0,z:0,yaw:0,ph:0,nm:null,et:0,bt:0}}
@@ -125,7 +145,4 @@ function netTick(dt){
   if(x!==a.rx||z!==a.rz){a.rx=x;a.rz=z;a.rt=time;a.vx=num(p.vx,-70,70)||0;a.vz=num(p.vz,-70,70)||0}const age=Math.min(.3,Math.max(0,time-(a.rt??time))),still=time-(a.rt??time)>.6,tx2=x+(still?0:a.vx*age),tz2=z+(still?0:a.vz*age),far=Math.hypot(tx2-a.x,tz2-a.z)>25,k=far?1:1-Math.exp(-dt*16),ox=a.x,oz=a.z;a.x=lerp(a.x,tx2,k);a.y=lerp(a.y,y,far?1:1-Math.exp(-dt*12));a.z=lerp(a.z,tz2,k);let d=(yaw??0)-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*k;const sp=Math.hypot(a.x-ox,a.z-oz);a.ph+=sp*1.25;const sw=sp>.005?Math.sin(a.ph)*.8:0;a.L.rotation.x=sw;a.R.rotation.x=-sw;a.g.position.set(a.x,a.y,a.z);a.A.rotation.set(-sw*.9,0,0);a.B.rotation.set(sw*.9,0,0);a.g.rotation.set(0,-a.yaw,0);a.g.visible=!ins;{const k=calm?1:1+Math.sin(time*3.2)*.12;a.hal.scale.set(3.1*k,3.7*k,1);a.rg.scale.set(k,k,1)}a.s.visible=SET.n.names!==false;
   if(typeof p.t==='number'&&isFinite(p.t)&&p.t!==a.et&&!(a.emL>time)){a.emL=time+.7;if(a.et&&EMOTES[p.e|0]){write(a.b,EMOTES[p.e|0][2]);a.bt=3.5;a.em=EMOTES[p.e|0];a.emt=0}a.et=p.t||1}if(a.em){a.emt+=dt;if(a.emt>a.em[3]||sp>.04)a.em=null;else poseEmote(a,a.em[0],a.emt,a.g)}a.bt-=dt;a.b.s.visible=a.bt>0&&!ins;a.b.s.position.set(a.x,a.y+2.75,a.z);if(a.bt>0)fitB(a.b)}
   for(const id of NET.peers.keys())if(!seen.has(id))drop(id);
- const n=NET.players.size+1;
- LIVE.ok=true;LIVE.n=n;$('live').textContent='';
- $('netchip').textContent=n===1?'Online · just you':n+' online';
 }

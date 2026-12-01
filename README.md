@@ -43,7 +43,7 @@ node prepare-cloudflare.mjs "$stage_dir/site"
 
 Upload the staged folder or ZIP to Cloudflare Pages. The included Worker serves the two read-only campus sync endpoints and passes other requests to the static assets.
 
-Online free roam uses a separate Cloudflare Worker. Deploy it with `wrangler deploy --config online/wrangler.jsonc`, then add the `CAMPUS_ROOM` Durable Object binding on the production Pages project, pointing at the `CampusRoom` class in `longhorn-campus-room`. Deploy Pages after saving the binding and confirm `GET /api/online` returns `{"online":true}`. The browser exposes the join control when that endpoint confirms availability. Online sessions share Austin time and keep chat in memory.
+Online free roam uses a separate Cloudflare Worker. Deploy it with `wrangler deploy --config online/wrangler.jsonc`, then add the `CAMPUS_ROOM` Durable Object binding on the production Pages project, pointing at the `CampusRoom` class in `longhorn-campus-room`. Deploy Pages after saving the binding and confirm `GET /api/online` returns `{"online":true,"players":0}` when nobody is connected. The free roam HUD shows the number of connected players and lets players join or leave the online campus. Online sessions share Austin time and keep chat in memory.
 
 The packaged room archive works without setup. For current course updates, configure an approved HTTPS `PP_COURSE_SCHEDULE_URL` serving a Longhorn Rooms snapshot, or set `PP_COURSE_SCHEDULE_FILE` to a snapshot while building. The source snapshot includes `meta.termCode`, `meta.termLabel`, `meta.captured`, and room meetings under `buildings`. For new terms, include `meta.classDates.first`, `meta.classDates.last`, and `meta.classDates.breaks` as Austin calendar dates.
 

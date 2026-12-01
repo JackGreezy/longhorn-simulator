@@ -9,7 +9,7 @@ function position(value) {
   const { x, y, z, a, vx, vz, l, e, t } = value;
   const n = nickname(value.n);
   if (value.h === 1) return { h: 1, n };
-  if (!validNumber(x, -1270, 1250) || !validNumber(y, -50, 350) || !validNumber(z, -1400, 1580) || !validNumber(a, -10000, 10000)) return null;
+  if (!validNumber(x, -1360, 1250) || !validNumber(y, -50, 350) || !validNumber(z, -1400, 1580) || !validNumber(a, -10000, 10000)) return null;
   // The visual client validates the avatar options against its own palette.
   const look = l && typeof l === 'object' && !Array.isArray(l)
     ? Object.fromEntries(Object.entries(l).filter(([key, v]) =>
@@ -30,7 +30,12 @@ export class CampusRoom {
   }
 
   fetch(request) {
-    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('WebSocket required', { status: 426 });
+    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
+      return Response.json({ online: true, players: this.players.size }, { headers: {
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      } });
+    }
     if (this.players.size >= MAX_PLAYERS) return new Response('Campus is full', { status: 503 });
     const { 0: client, 1: server } = new WebSocketPair();
     const id = crypto.randomUUID();
@@ -38,7 +43,9 @@ export class CampusRoom {
     server.serializeAttachment({ id });
     const peers = [...this.players.values()].filter(player => player.p).map(({ id, p }) => ({ id, p }));
     this.players.set(server, { id, p: null, moved: 0, spoken: 0 });
-    server.send(JSON.stringify({ type: 'hello', id, now: Date.now(), peers }));
+    const players = this.players.size;
+    server.send(JSON.stringify({ type: 'hello', id, now: Date.now(), peers, players }));
+    this.broadcast({ type: 'presence', players }, server);
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -82,7 +89,7 @@ export class CampusRoom {
   webSocketClose(socket) {
     const player = this.players.get(socket);
     this.players.delete(socket);
-    if (player) this.broadcast({ type: 'leave', id: player.id });
+    if (player) this.broadcast({ type: 'leave', id: player.id, players: this.players.size });
   }
 
   webSocketError(socket) { this.webSocketClose(socket); }

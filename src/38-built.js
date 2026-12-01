@@ -7,20 +7,49 @@ const flush=(list)=>{const M2=new Map();for(const q of list){const k=Math.floor(
 const addG=(G,m,cast=true)=>{if(!G.p.length)return;const o=new T.Mesh(G.build(),m);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o};
 /* garages: open decks, spandrels, columns, stair towers, portals, rooftop cars */
 for(const b of GARS){if(b.name==='1230 West MLK Parking Garage'||b.name==='San Antonio Garage'||b.name==='The Quarters Garage'||b.name==='University Co-op Parking Garage')continue;const G=new Geo(),cc=C('#cfc8bb').lerp(C(b.col),.35),lt=C('#e2dccf'),dk=C('#2c2d30');/* level count from street to roof: one deck every 3.2 m, counted down from the roof */
- const gs=b.poly.map(p=>Y(p[0],p[1])).sort((a,b)=>a-b),gy=gs[gs.length>>1],n=Math.max(2,Math.round((b.roof-gy)/3.2)),h=(b.roof-gy)/n;let ent=null,lng=null;
+ const gs=b.poly.map(p=>Y(p[0],p[1])).sort((a,b)=>a-b),gy=gs[gs.length>>1],n=Math.max(2,Math.round((b.roof-gy)/3.2)),h=(b.roof-gy)/n;const sanJac=b.name==='San Jacinto Garage';let ent=null,lng=null;
  b.poly.forEach((a,i)=>{const c=b.poly[(i+1)%b.poly.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<2.5)return;const nx=(c[1]-a[1])/L,nz=-(c[0]-a[0])/L,mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2,rot=Math.atan2(c[1]-a[1],c[0]-a[0]),ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,loc=Math.min(Y(a[0]+nx*2,a[1]+nz*2),Y(c[0]+nx*2,c[1]+nz*2),Y(mx+nx*2,mz+nz*2));
+  const accessEdge=sanJac&&a[0]<584&&c[0]<585&&a[1]>-160&&c[1]<-170;
   for(let k=0;k<n+3;k++){const y=b.roof-k*h;if(y-.45<loc+1.6)break;box(G,mx+nx*.18,y-.42,mz+nz*.18,L+.3,k===0?1.5:1.34,.42,k%2?cc:lt,rot);if(k)for(const o of[1.2,1.5])box(G,mx+nx*.1,y+o-.3,mz+nz*.1,L,.04,.04,C('#8d9092'),rot)}
-  if(loc<b.roof-3)box(G,mx+nx*.16,loc-1.5,mz+nz*.16,L,1.5+Math.max(.5,(b.roof-loc)%h*.25),.36,cc,rot);
+  if(loc<b.roof-3&&!accessEdge)box(G,mx+nx*.16,loc-1.5,mz+nz*.16,L,1.5+Math.max(.5,(b.roof-loc)%h*.25),.36,cc,rot);
   const nc=Math.max(1,Math.round(L/8.4));for(let k=0;k<=nc;k++){const t=k/nc,x=a[0]+(c[0]-a[0])*t+nx*.2,z=a[1]+(c[1]-a[1])*t+nz*.2,y=Y(x,z)-1;box(G,x,y,z,.62,b.roof-y+.4,.7,lt,rot)}
   if(L>12){const r=roadNear(mx+nx*6,mz+nz*6,40),sc=(r?r.d:45)-Math.min(L,40)*.2;if(free(mx+nx*5,mz+nz*5)&&(!ent||sc<ent.sc))ent={sc,a,c,L,nx,nz,mx,mz,rot,ux,uz};if(!lng||L>lng.L)lng={a,c,L,nx,nz,rot,ux,uz}}});
  if(lng){const x=lng.a[0]+lng.ux*2.6+lng.nx*.8,z=lng.a[1]+lng.uz*2.6+lng.nz*.8,y=Y(x,z)-1;box(G,x,y,z,5,b.roof-y+3.2,4.2,C('#b98a66').lerp(cc,.35),lng.rot);box(G,x+lng.nx*2.12,y+1.6,z+lng.nz*2.12,2,b.roof-y+.2,.1,C('#5d7583'),lng.rot)}
- if(ent){const w=Math.min(8,ent.L-3),y=Y(ent.mx+ent.nx*2,ent.mz+ent.nz*2),P=(d,u=0)=>[ent.mx+ent.nx*d+ent.ux*u,ent.mz+ent.nz*d+ent.uz*u];let q=P(.45);box(G,q[0],y-.3,q[1],w,2.9,.3,dk,ent.rot);q=P(.8);box(G,q[0],y+2.5,q[1],w+1,1.1,1,lt,ent.rot);q=P(1.1);box(G,q[0],y+2.15,q[1],w-.6,.22,.22,C('#f2c230'),ent.rot);for(const u of[-w/2-.3,0,w/2+.3]){q=P(.9,u);box(G,q[0],y-.3,q[1],.5,3,.6,lt,ent.rot)}q=P(1.9,-w/4);box(G,q[0],y,q[1],.5,1.15,.5,C('#f2f2f0'),ent.rot);q=P(1.9,-w/4+1.7);box(G,q[0],y+.95,q[1],2.8,.1,.1,C('#d8402c'),ent.rot);
+ if(ent&&!sanJac){const w=Math.min(8,ent.L-3),y=Y(ent.mx+ent.nx*2,ent.mz+ent.nz*2),P=(d,u=0)=>[ent.mx+ent.nx*d+ent.ux*u,ent.mz+ent.nz*d+ent.uz*u];let q=P(.45);box(G,q[0],y-.3,q[1],w,2.9,.3,dk,ent.rot);q=P(.8);box(G,q[0],y+2.5,q[1],w+1,1.1,1,lt,ent.rot);q=P(1.1);box(G,q[0],y+2.15,q[1],w-.6,.22,.22,C('#f2c230'),ent.rot);for(const u of[-w/2-.3,0,w/2+.3]){q=P(.9,u);box(G,q[0],y-.3,q[1],.5,3,.6,lt,ent.rot)}q=P(1.9,-w/4);box(G,q[0],y,q[1],.5,1.15,.5,C('#f2f2f0'),ent.rot);q=P(1.9,-w/4+1.7);box(G,q[0],y+.95,q[1],2.8,.1,.1,C('#d8402c'),ent.rot);
   const sg=new T.Mesh(new T.PlaneGeometry(Math.min(w,7),.9),new T.MeshLambertMaterial({map:signTex(b.garage.toUpperCase(),'#333f48')}));q=P(1.34);sg.position.set(q[0],y+3.05,q[1]);sg.lookAt(q[0]+ent.nx*5,y+3.05,q[1]+ent.nz*5);scene.add(sg);const ps=new T.Mesh(new T.PlaneGeometry(1.5,1.5),new T.MeshLambertMaterial({map:canvas(96,96,(g,W)=>{g.fillStyle='#1f5fa8';g.fillRect(0,0,W,W);g.fillStyle='#fff';g.font='900 74px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('P',W/2,W/2+4)})}));q=P(1.36,-w/2-1.6);ps.position.set(q[0],y+3.4,q[1]);ps.lookAt(q[0]+ent.nx*5,y+3.4,q[1]+ent.nz*5);scene.add(ps)}
  /* roof deck: lines and a few cars */
  if(lng){const ux=lng.ux,uz=lng.uz,vx=-uz,vz=ux;let k=0;for(let u=-70;u<=70;u+=2.9)for(let v=-60;v<=60;v+=8.5){const x=b.cx+ux*u+vx*v,z=b.cz+uz*u+vz*v;if(![[2,3],[-2,3],[2,-3],[-2,-3]].every(([p,q])=>insideP(b.poly,x+ux*p+vx*q,z+uz*p+vz*q)))continue;k++;box(G,x+ux*1.4,b.roof+.02,z+uz*1.4,.12,.03,4.6,C('#f4f2ec'),lng.rot);if((k*37%100)<38)PARK.push([x,b.roof+.05,z,-lng.rot])}
   for(let u=-40;u<=40;u+=26){const x=b.cx+ux*u,z=b.cz+uz*u;if(insideP(b.poly,x,z)){cyl(G,x,b.roof,z,.09,.07,5.5,C('#8d9092'),6);box(G,x,b.roof+5.4,z,2.4,.14,.4,C('#8d9092'),lng.rot)}}}
  addG(G,mats.r)}
-function addDrapedPaving(G,outline,color,lift){
+// The real west entrance is a covered drive, with a shared entry and exit.
+{
+ const G=new Geo(),p=sanJacAccess.p,deck=sanJacAccess.deck;
+ const edge=offset=>p.map(([x,z],i)=>{
+  const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)];
+  const span=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  return [x-offset*(b[1]-a[1])/span,z+offset*(b[0]-a[0])/span];
+ });
+ const concrete=C('#aaa396'),asphalt=C('#696a69'),curb=C('#bbb5a6');
+ ribbon(G,p,sanJacAccess.w,asphalt,0,4,0,deck.map(y=>y+.06));
+ const nearEdge=edge(-3.72),farEdge=edge(3.72);
+ for(const side of [nearEdge,farEdge]){
+  ribbon(G,side,.28,curb,0,3,0,deck.map(y=>y+.16));
+  for(let i=0;i<side.length-1;i++)addSeg(side[i],side[i+1]);
+ }
+ ribbon(G,p.slice(1),.13,C('#d5b151'),0,4,0,deck.slice(1).map(y=>y+.085));
+ const roof=deck.at(-1)+3.08,canopyX=582.5,canopyZ=-164.1;
+ box(G,canopyX,roof,canopyZ,10.3,.56,9.05,concrete,.08);
+ for(const x of [578.3,582.2,586.1])for(const z of [-168.55,-159.65]){
+  const ground=Y(x,z);
+  box(G,x,ground,z,.33,roof-ground,.33,concrete,.08);
+ }
+ const sign=new T.Mesh(new T.PlaneGeometry(3.15,.64),new T.MeshLambertMaterial({map:signTex('SAN JACINTO GARAGE','#244674')}));
+ sign.position.set(577.33,roof+.33,canopyZ);
+ sign.rotation.y=-Math.PI/2;
+ scene.add(sign);
+ addG(G,mats.r);
+}
+function addDrapedPaving(G,outline,color,lift,holes=[]){
   const c=C(color), point=([x,z])=>[x,Y(x,z)+lift,z], uv=([x,z])=>[x/2,z/2];
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
   const split=(a,b,d)=>{
@@ -31,8 +60,9 @@ function addDrapedPaving(G,outline,color,lift){
    const ab=mid(a,b),bd=mid(b,d),da=mid(d,a);
    split(a,ab,da);split(ab,b,bd);split(da,bd,d);split(ab,bd,da);
   };
-  const ring=outline.map(([x,z])=>new T.Vector2(x,z));
-  for(const [a,b,d] of T.ShapeUtils.triangulateShape(ring,[]))split(outline[a],outline[b],outline[d]);
+  const vec=ring=>ring.map(([x,z])=>new T.Vector2(x,z));
+  const vertices=outline.concat(...holes);
+  for(const [a,b,d] of T.ShapeUtils.triangulateShape(vec(outline),holes.map(vec)))split(vertices[a],vertices[b],vertices[d]);
  }
 
 // Keep pavement close to terrain and leave adjoining lawns and road markings visible.
@@ -45,7 +75,7 @@ function addDrapedPaving(G,outline,color,lift){
   else if(surface.material==='lawn')addDrapedPaving(lawn,surface.outline,'#638b3a',.12);
   else if(surface.material==='gravel')addDrapedPaving(asphalt,surface.outline,'#a39a8d',.113);
   else if(surface.material==='brick')addDrapedPaving(brick,surface.outline,'#cd9e90',.176);
-  else addDrapedPaving(asphalt,surface.outline,'#727476',.105);
+  else addDrapedPaving(asphalt,surface.outline,'#727476',.105,surface.holes);
   for(const path of surface.stalls||[])ribbon(paint,path,.11,paintColor,surface.material==='driveway'?.195:.156);
   for(const [x,z,angle] of surface.cars||[]){
    if(free(x,z))parkCar(x,Y(x,z)+.105,z,angle);
@@ -66,6 +96,51 @@ function addDrapedPaving(G,outline,color,lift){
  }
  addG(lawn,gmat(noiseTex('#ffffff',.23,1250),6),false);
  addG(paint,gmat(null,9),false);
+}
+// Payment equipment and yellow curbs on the Guadalupe frontage of the UUMC lot.
+{
+ const G=new Geo(),yellow=C('#d8ab38'),frame=C('#24364a');
+ ribbon(G,[[-220.7,-320.5],[-213.9,-320.05],[-213.96,-314.9],[-219.8,-315.3],[-221.2,-316.5],[-220.7,-320.5]],.16,yellow,.2);
+ for(let x=-265.7;x<-215;x+=2.8){
+  const z=-284.05+(x+265.7)*.069;
+  box(G,x,Y(x,z)+.105,z,1.62,.14,.18,yellow,.069);
+ }
+ const sign=canvas(192,160,(g,w,h)=>{
+  g.fillStyle='#203751';g.fillRect(0,0,w,h);
+  g.fillStyle='#e4b653';g.fillRect(8,8,w-16,h-16);
+  g.fillStyle='#15233f';g.font='900 34px Arial';g.textAlign='center';
+  g.fillText('PUBLIC',w/2,62);g.fillText('PARKING',w/2,104);
+  g.font='700 18px Arial';g.fillText('PAY TO PARK',w/2,132);
+ });
+ for(const [x,z] of [[-211.3,-312.2],[-211.6,-295.6]]){
+  const y=Y(x,z)+.12;
+  for(const offset of [-.42,.42])box(G,x,y,z+offset,.075,2.13,.075,frame);
+  const face=new T.Mesh(new T.PlaneGeometry(.94,.78),new T.MeshLambertMaterial({map:sign,side:T.DoubleSide}));
+  face.position.set(x+.05,y+1.76,z);
+  face.rotation.y=Math.PI/2;
+  scene.add(face);
+ }
+ const meterX=-217.91,meterZ=-316.32,meterY=Y(meterX,meterZ)+.15;
+ box(G,meterX,meterY,meterZ,.42,1.46,.43,frame);
+ box(G,meterX+.216,meterY+1.03,meterZ,.03,.28,.22,C('#9db4bc'));
+ addG(G,mats.r);
+}
+// ZBT's rectangular pool sits on the terrace south of the basketball court.
+{
+ const G=new Geo(),x=-505.13,z=-847.87,w=10.25,d=5.2,angle=.05;
+ const y=Math.max(...[-1,1].flatMap(a=>[-1,1].map(b=>Y(x+a*w/2,z+b*d/2))))+.15;
+ const rim=.24,cap=C('#c1bdb0'),c=Math.cos(angle),s=Math.sin(angle);
+ const part=(u,v,width,depth,color,height)=>box(G,x+u*c-v*s,y,z+u*s+v*c,width,height,depth,color,angle);
+ part(0,0,w,d,C('#4e9eae'),.045);
+ for(const side of [-1,1]){
+  part(0,side*(d-rim)/2,w,rim,cap,.15);
+  part(side*(w-rim)/2,0,rim,d-2*rim,cap,.15);
+ }
+ const water=new T.Mesh(new T.PlaneGeometry(w-2*rim,d-2*rim),waterM('#359ebe'));
+ water.rotation.set(-Math.PI/2,0,-angle);
+ water.position.set(x,y+.058,z);
+ scene.add(water);
+ addG(G,mats.r);
 }
 /* surface lots: asphalt, stall lines, parked cars */
 {const A=new Geo(),Ln=new Geo(),ag=C('#6f7276');for(const[name,side,f]of OLOTS){const p=pts(f);let ux=1,uz=0,m=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;p.forEach((a,i)=>{const c=p[(i+1)%p.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L>m){m=L;ux=(c[0]-a[0])/L;uz=(c[1]-a[1])/L}x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);z0=Math.min(z0,a[1]);z1=Math.max(z1,a[1])});
