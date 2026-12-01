@@ -91,6 +91,58 @@ const TUNX=[-12.8,-5.6],TUNZ=70;
 /* south geometry: concourse band z 97.6..108.4, suites band, board behind */
 const SC0=AZ+DC0,SC1=AZ+DC1,SS0=AZ+DS0,SS1=AZ+DS1;
 const kind0=(x,z)=>{/* which plan zone: 'S' south stand, 'R' ring */return(z>AZ+.4&&ab(x)<AX+.4)?'S':'R'};
+/* Numbered ramps in the round towers. Tower centers and radii are surveyed
+   (DKR_RAMP_TOWERS). The levels each ramp serves come from the UT Athletics
+   information card. Pitch, turn count and the links to this simplified bowl
+   are modeled. */
+const fieldEast=FIELD[0].map((p,i)=>(p-FIELD[3][i])/hyp(FIELD[0][0]-FIELD[3][0],FIELD[0][1]-FIELD[3][1]));
+const dkrLocal=(x,z)=>[(x-FC[0])*fieldEast[0]+(z-FC[1])*fieldEast[1],-(x-FC[0])*fieldEast[1]+(z-FC[1])*fieldEast[0]];
+const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const rampBore=1.65,dockAngle=.42,rampEnd=.46,upperTurns=6;
+const SE_DOOR=[SL-6.6,SL-1.8],SE_UPPER=[SL-9,SL-4.5];
+const makeRamp=(spec)=>{
+ const tower=DKR_RAMP_TOWERS[spec.tower],[cx,cz]=dkrLocal(tower.x,tower.z),edge=tower.r-.22,ring=ringOf(cx,cz);
+ const inward=Math.atan2(-CZ-cz,-cx),half=edge*Math.sin(dockAngle);
+ /* width of the opening a straight dock needs where it meets the ring at distance d */
+ const door=d=>{if(spec.corner)return SE_DOOR;const h=Math.asin(half/(RC+d))*RC;return[ring.s-h,ring.s+h]};
+ const ringEnd=(d)=>{const[a,b]=door(d);return[RP(a,d-.08),RP(b,d-.08)]};
+ const ends=spec.corner?[
+  [[AX+DC1-.08,cz-half],[AX+DC1-.08,cz+half]],
+  ringEnd(DC2),
+  [RP(SL-.05,DUT+.8),RP(SL-.05,DUT+4.6)],
+ ]:[ringEnd(DC1),ringEnd(DC2),ringEnd(DUT+.3)];
+ const ramp={...spec,cx,cz,edge,ring,door,stops:[]};
+ const heads=ends.map(([a,b])=>spec.corner?Math.atan2((a[1]+b[1])/2-cz,(a[0]+b[0])/2-cx):inward);
+ ramp.base=heads[0];
+ ramp.point=(a,r)=>[cx+r*Math.cos(a+ramp.base),cz+r*Math.sin(a+ramp.base)];
+ ramp.angleOf=(x,z)=>Math.atan2(z-cz,x-cx)-ramp.base;
+ const turns=[0,1,1+upperTurns],ys=[LCY,SLY,YUT],lvs=[1,2,10];
+ spec.levels.forEach((level,i)=>{
+  let off=wrapAngle(heads[i]-ramp.base);if(off<-.01)off+=TAU;
+  const angle=TAU*turns[i]+(i?off:0),m=ramp.point(angle+dockAngle,edge),n=ramp.point(angle-dockAngle,edge);
+  let[l,r]=ends[i];if(hyp(l[0]-m[0],l[1]-m[1])+hyp(r[0]-n[0],r[1]-n[1])>hyp(r[0]-m[0],r[1]-m[1])+hyp(l[0]-n[0],l[1]-n[1]))[l,r]=[r,l];
+  ramp.stops.push({lv:lvs[i],y:ys[i],angle,level,name:spec.names[i],l,r,m,n,walls:[[...l,...m],[...r,...n]]});
+ });
+ ramp.top=ramp.stops.at(-1).angle;
+ ramp.near=a=>a<0?ramp.stops[0]:a>ramp.top?ramp.stops.at(-1):ramp.stops.find(q=>ab(a-q.angle)<dockAngle+.015);
+ ramp.y=a=>{const q=ramp.near(a);if(q)return q.y;if(a<=0)return LCY;if(a>=ramp.top)return YUT;
+  const i=a<ramp.stops[1].angle?0:1,lo=ramp.stops[i],hi=ramp.stops[i+1];
+  return lerp(lo.y,hi.y,clamp((a-lo.angle-dockAngle)/(hi.angle-lo.angle-2*dockAngle),0,1))};
+ /* the Level 6 and 7 link: from the corridor edge to just inside the tower */
+ const b=ramp.stops[1],cross=(p,q,x,z)=>(q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0]),poly=[b.l,b.m,b.n,b.r];
+ ramp.onLink=(x,z)=>{let pos=0,neg=0;for(let i=0;i<4;i++){const c=cross(poly[i],poly[(i+1)%4],x,z);if(c>.05)pos++;else if(c<-.05)neg++}return!(pos&&neg)||hyp(x-cx,z-cz)<edge+.3};
+ return ramp};
+const DKR_RAMPS=[
+ {id:1,tower:0,key:'NW',levels:['1','6','10'],names:['North concourse','Terrace Club concourse','Upper deck concourse']},
+ {id:2,tower:2,key:'SB',levels:['1','6','10'],names:['North concourse','North Level 6','Upper deck concourse']},
+ {id:3,tower:3,levels:['1','6 and 7','10'],names:['Northeast concourse','East side club levels','Upper deck concourse']},
+ {id:4,tower:4,corner:true,levels:['1','7','10'],names:['Southeast lobby','East side Level 7','Upper deck concourse']},
+].map(makeRamp);
+const rampDoors=d=>DKR_RAMPS.filter(r=>!r.corner).map(r=>r.door(d));
+const linkDoors=d=>DKR_RAMPS.map(r=>r.door(d));
+const upperDoors=[...rampDoors(DUT+.3),SE_UPPER].sort((a,b)=>a[0]-b[0]);
+const between=(doors)=>{const out=[];let a=0;for(const[p,q]of doors.slice().sort((x,y)=>x[0]-y[0])){if(p>a)out.push([a,p]);a=Math.max(a,q)}if(a<SL)out.push([a,SL]);return out};
+
 /* shared state */
 let S=null,ACT=null,GBB=null;
 const nz2=(x,z)=>{const r=ringOf(x,z);return r};
@@ -100,7 +152,7 @@ const rampY=(r,x,z)=>{const u=clamp((r.ax==='z'?(r.rev?(r.z1-z):(z-r.z0)):(x-r.x
 const rampU=(r,z)=>clamp(r.rev?(r.z1-z)/(r.z1-r.z0):(z-r.z0)/(r.z1-r.z0),0,1);
 const inR=(r,x,z)=>x>r.x0-.01&&x<r.x1+.01&&z>r.z0-.01&&z<r.z1+.01;
 /* ================= build helpers ================= */
-const NEWZ=()=>({G:new Geo(),GS:new Geo(),GB:new Geo(),GF:new Geo(),GG:new Geo(),GR:new Geo(),GL:new Geo(),GK:new Geo(),GH:new Geo(),GC:new Geo(),sg:{0:[],1:[],2:[],4:[],5:[]},fans:[],busts:[],PP:[],spots:[],cards:[],bld:{}});
+const NEWZ=()=>({G:new Geo(),GS:new Geo(),GB:new Geo(),GF:new Geo(),GG:new Geo(),GR:new Geo(),GL:new Geo(),GK:new Geo(),GH:new Geo(),GC:new Geo(),sg:{0:[],1:[],2:[],4:[],5:[],10:[]},fans:[],busts:[],PP:[],spots:[],cards:[],bld:{}});
 const seatCol=(kind,i,r)=>{if(kind==='L'){const sec=i+1;if(sec<=8)return r<22?'#c9600c':'#4a4d54';if(sec>=25)return(sec>=27&&sec<=30)?'#c9600c':(r<10?'#c9600c':'#4a4d54');if(sec>=13&&sec<=19)return r>=26?'#d4690f':(r%12<9?'#c9600c':'#4a4d54');return(sec+Math.floor(r/9))%3===0?'#c9600c':'#4a4d54'}if(kind==='S')return(i+Math.floor(r/8))%2?'#c9600c':'#4a4d54';return null};
 const rail=(G,pa,pb,y0,y1,c)=>{c=col(c);Qd(G,[pa[0],y0+.92,pa[1]],[pa[0],y0+1.03,pa[1]],[pb[0],y1+1.03,pb[1]],[pb[0],y1+.92,pb[1]],c);Qd(G,[pa[0],y0+.5,pa[1]],[pa[0],y0+.56,pa[1]],[pb[0],y1+.56,pb[1]],[pb[0],y1+.5,pb[1]],mul(c,.8))};
 /* one stand of rows along a path: B = section bounds, kind L/U, number fn */
@@ -132,9 +184,12 @@ const stepBowl=(Z,R)=>{
  /* south end zone lower stand, sections 33-39 */
  standRows(Z,{R,B:SB,pf:(s,d)=>[s,AZ+d],sf:()=>1,ia:()=>false,n:NRL,d0:D0,dep:DEPL,y0:Y0L,rise:RISL,yf:0,col:(i,r)=>seatCol('S',i,r),num:i=>33+i,up:false,skip:(i,r)=>i===3&&r<8,fan:()=>1,fp:(i)=>.3});
  /* upper-deck approach: 6 stair steps from the suite corridor (y 17) to the first row (y 21) around the whole ring */
- {const n=6,dd=(DU0-DC2)/n;for(let k=0;k<n;k++){const da=DC2+k*dd,db=da+dd,y=SLY+(k+1)*(YU0-SLY)/n;ringStep(0,SL,da+dd/2,(u,v)=>{const a=RP(u,da),b=RP(v,da),a2=RP(u,db),b2=RP(v,db);flatQ(Z.G,a,a2,b2,b,y,mul(col('#b7b2a6'),k%2?.94:1));wallQ(Z.G,a,b,y-(YU0-SLY)/n,y,k===n-1?OR:'#7e7b74')},3.6)}}
+ {const n=6,dd=(DU0-DC2)/n;for(let k=0;k<n;k++){const da=DC2+k*dd,db=da+dd,y=SLY+(k+1)*(YU0-SLY)/n;for(const [start,end] of between(linkDoors(da+dd/2)))ringStep(start,end,da+dd/2,(u,v)=>{const a=RP(u,da),b=RP(v,da),a2=RP(u,db),b2=RP(v,db);flatQ(Z.G,a,a2,b2,b,y,mul(col('#b7b2a6'),k%2?.94:1));wallQ(Z.G,a,b,y-(YU0-SLY)/n,y,k===n-1?OR:'#7e7b74')},3.6)}}
  /* upper deck rear wall, rail, front lip */
- ringWall(Z,Z.G,DUT+.3,YUT,YUT+3.4,'#8d8a82',[],Z.sg[2]);
+ ringWall(Z,Z.G,DUT+.3,YUT,YUT+3.4,'#8d8a82',upperDoors,Z.sg[2]);
+ Z.sg[10].push(...Z.sg[2]);
+ /* guard walls where the club-level links pass under the upper-deck steps */
+ for(const ramp of DKR_RAMPS){const [a,b]=ramp.door(DC2),[c,d]=ramp.door(DU0);for(const[p,q]of[[a,c],[b,d]]){sgm(Z.sg[2],RP(p,DC2),RP(q,DU0));wallQ(Z.G,RP(p,DC2),RP(q,DU0),SLY,YU0+1.05,'#8d8a82')}sgm(Z.sg[2],RP(c,DU0),RP(d,DU0));rail(Z.G,RP(c,DU0),RP(d,DU0),YU0,YU0,'#d8d4cb')}
  ringStep(0,SL,DUT+.3,(u,v)=>{const a=RP(u,DUT+.3),b=RP(v,DUT+.3);wallQ(Z.G,a,b,YUT+3.4,YUT+3.6,OR)},4);
  /* lower front wall (padded, orange cap) and animated sideline ribbon; collision with aisle gaps */
  {const g=aisleGaps(LB,1.2,.75);ringWall(Z,Z.G,1.2,0,1.5,'#2c2f35',g,Z.sg[0]);ringStep(0,SL,1.2,(u,v)=>{const a=RP(u,1.2-.02),b=RP(v,1.2-.02);wallQ(Z.G,a,b,1.5,1.62,OR)},4);
@@ -154,20 +209,28 @@ const stepBowl=(Z,R)=>{
 const lowNum=i=>i+1;
 /* ================= step: lower concourse (lv 1), gates, stands, lobbies, ramps ================= */
 const GW6=6;/* gate opening width */
-const GSR=[{n:'West gate',k:'W',s:VS+20,s2:null},{n:'Hall of Fame',k:'N',s:SWL+ARC/2},{n:'East gate',k:'E',s:SWL+ARC+22}];
+/* ring positions follow the 2026 stadium map, scaled on the field corners. Gates whose
+   mapped spot falls outside the modeled ring sit at its nearest end. */
+const GSR=[{n:'Gate 2B',k:'G2B',s:3.2},{n:'Gate 3',k:'G3',s:19.5},{n:'Gate 4',k:'G4',s:37.5},{n:'Gate 5',k:'W',s:68.6},{n:'Gate 6',k:'G6',s:85},{n:'Gate 7',k:'G7',s:99.5},
+ {n:'Hall of Fame',k:'N',s:SWL+ARC/2},{n:'Gate 27',k:'G27',s:178.9},{n:'Gate 28',k:'E',s:217},{n:'Gate 29',k:'G29',s:241.6},{n:'Gate 30',k:'G30',s:256.3},{n:'Gate 31',k:'G31',s:270}];
+const lobbyGates=[{n:'Gate 1',k:'G1',sx:-1,z:101.9,w:4},{n:'LLH Gate',k:'LLH',sx:1,z:86.5,w:5}];
+const rampSpot=r=>{const[x,z]=r.point(0,r.edge+3);return{x,z,yaw:Math.atan2(Math.cos(r.base),-Math.sin(r.base))}};
 const hallGates=[{key:'N',x:-18,z:-141.5,yaw:0},{key:'N16',x:18,z:-141.5,yaw:0}];
 const gateSpot={
- W:{x:-(AX+DC1-4.6),z:-20,yaw:-PI/2},E:{x:AX+DC1-4.6,z:-8,yaw:PI/2},
+ ...Object.fromEntries(GSR.map(g=>{const p=RP(g.s,DC1-4.6),n=rs(g.s);return[g.k,{x:p[0],z:p[1],yaw:Math.atan2(-n[2],n[3])-PI}]})),
+ ...Object.fromEntries(lobbyGates.map(g=>[g.k,{x:g.sx*(AX+DC1-4.6),z:g.z,yaw:g.sx*PI/2}])),
  S:{x:-9,z:AZ+DC1-4.6+.2,yaw:PI},
+ ...Object.fromEntries(DKR_RAMPS.filter(r=>r.key).map(r=>[r.key,rampSpot(r)])),
  ...Object.fromEntries(hallGates.map(g=>[g.key,g])),
 };
 const outDir={W:[-1,0],N:[0,-1],E:[1,0],S:[0,1]};
 const stepConc=(Z,R)=>{const G=Z.G,GF=Z.GF,L=Z.sg[1],cm=mul(col('#b9b3a6'),1);
  /* ring band floor, ceiling, outer wall with gates and window glass */
  ringStep(0,SL,(DC0+DC1)/2,(u,v)=>{const a=RP(u,DC0),b=RP(v,DC0),c=RP(v,DC1),d=RP(u,DC1);flatQ(GF,a,d,c,b,LCY,WH,a[0]/5,d[0]/5,a[1]/5,b[1]/5);flatQ(G,a,d,c,b,CEIL1,col('#6b6f78'))},3.6);
- const gp=[];for(const g of GSR)gp.push([g.s-GW6/2*sf(g.s,DC1),g.s+GW6/2*sf(g.s,DC1)]);
+ const gp=rampDoors(DC1);for(const g of GSR)gp.push([g.s-GW6/2*sf(g.s,DC1),g.s+GW6/2*sf(g.s,DC1)]);
  ringWall(Z,G,DC1,LCY,LCY+1.0,'#454953',gp,L);
- ringStep(0,SL,DC1,(u,v)=>{const a=RP(u,DC1),b=RP(v,DC1);if(gp.some(q=>u>=q[0]-.01&&v<=q[1]+.01))return;Qd(Z.GG,[a[0],LCY+1,a[1]],[a[0],CEIL1,a[1]],[b[0],CEIL1,b[1]],[b[0],LCY+1,b[1]],WH);const p=a;bx(G,p[0],LCY,p[1],.4,CEIL1-LCY,.16,'#202226',Math.atan2(b[1]-a[1],b[0]-a[0]))},3.4);
+ const glassCuts=[0,...gp.flat().sort((a,b)=>a-b),SL];
+ for(let i=0;i<glassCuts.length-1;i+=2)ringStep(glassCuts[i],glassCuts[i+1],DC1,(u,v)=>{const a=RP(u,DC1),b=RP(v,DC1);Qd(Z.GG,[a[0],LCY+1,a[1]],[a[0],CEIL1,a[1]],[b[0],CEIL1,b[1]],[b[0],LCY+1,b[1]],WH);const p=a;bx(G,p[0],LCY,p[1],.4,CEIL1-LCY,.16,'#202226',Math.atan2(b[1]-a[1],b[0]-a[0]))},3.4);
  for(const g of GSR){const p=RP(g.s,DC1),n=rs(g.s),nn=[n[2],n[3]];plate2(g.n.toUpperCase(),OR,'#ffffff',p[0]-nn[0]*.1,CEIL1-.55,p[1]-nn[1]*.1,-nn[0],-nn[1],4.2,.8);const q=RP(g.s,DC1-.4);for(const sd of[-1,1]){const w=RP(g.s+sd*GW6/2*sf(g.s,DC1),DC1-.4);bx(G,w[0],LCY,w[1],.5,CEIL1-LCY,.5,'#2b2f36')}Z.bld['gate'+g.k]={p:RP(g.s,DC1-4.6),s:g.s};if(g.k!=='N'){const h=GW6/2*sf(g.s,DC1),p0=RP(g.s-h,DC1),p1=RP(g.s+h,DC1),q0=RP(g.s-h,DC1+1.6),q1=RP(g.s+h,DC1+1.6);sgm(L,p0,q0);sgm(L,p1,q1);sgm(L,q0,q1)}}
  /* the north gate leads to the Hall of Fame: no outdoor opening there, see stepHall */
  /* ring-edge: back-of-bowl lights */
@@ -183,9 +246,9 @@ const stepConc=(Z,R)=>{const G=Z.G,GF=Z.GF,L=Z.sg[1],cm=mul(col('#b9b3a6'),1);
   if(!isR&&kind!=='merch')for(let i=0;i<3;i++){const q=RP(s-3+i*3,dd+.05);art('m'+kind+i,160,200,(g,W,H)=>{g.fillStyle='#16181b';g.fillRect(0,0,W,H);g.fillStyle='#e07a1a';g.fillRect(0,0,W,30);g.fillStyle='#fff';g.font='800 20px '+FNT;g.textAlign='center';g.textBaseline='middle';g.fillText('MENU',W/2,16);const it=[['NACHOS','7'],['BURGER','9'],['FRIES','5'],['PRETZEL','6'],['LEMONADE','5'],['TACOS','8'],['POPCORN','6'],['COOKIE','4']];g.font='700 16px '+FNT;for(let r=0;r<5;r++){const q2=it[(r+i*2)%it.length];g.fillStyle='#f3efe6';g.textAlign='left';g.fillText(q2[0],10,50+r*28);g.textAlign='right';g.fillStyle='#ffb25a';g.fillText('$'+q2[1],W-10,50+r*28)}},q[0]-nn[0]*.12,LCY+1.5+.0,q[1]-nn[1]*.12,-nn[0],-nn[1],.9,1.1)}
   if(kind==='merch'){for(let i=0;i<5;i++){const q=RP(s-2.6+i*1.3,dd+.5);bx(Z.GH,q[0],LCY+1.2,q[1],.8,.9,.15,['#bf5700','#f4f1ea','#2b2b2e','#e0701f','#8a3d00'][i],Math.atan2(RP(s+1,dd)[1]-RP(s-1,dd)[1],RP(s+1,dd)[0]-RP(s-1,dd)[0]))}}
   sgm(L,a,b);sgm(L,a,a2);sgm(L,b,b2);Z.spots.push({k:kind,lv:1,x:RP(s,dd-1.3)[0],z:RP(s,dd-1.3)[1],r:3.3,lab:k[0]})};
- const SP=[[8,'taco'],[22,'rest'],[36,'burg'],[50,'aid'],[64,'pretz'],[98,'rest'],[111,'merch'],[124,'lemon'],[151,'cafe'],[165,'rest'],[178,'burg'],[193,'water'],[222,'taco'],[236,'rest'],[250,'pretz'],[264,'aid']];for(const q of SP)mkStand(q[0],q[1]);
+ const SP=[[10.2,'taco'],[28,'rest'],[45,'burg'],[53,'aid'],[61,'pretz'],[77,'rest'],[92.5,'water'],[113,'merch'],[124,'lemon'],[151,'cafe'],[172.5,'rest'],[189.5,'burg'],[205,'taco'],[228,'rest'],[249,'pretz'],[263,'aid']];for(const q of SP)mkStand(q[0],q[1]);
  /* trophy wall: glass cases with gold, on the outer wall of the north arc */
- {const s=SWL+ARC*.72,dd=DC1-.3,a=RP(s-5*sf(s,dd),dd),b=RP(s+5*sf(s,dd),dd),n=rs(s),nn=[n[2],n[3]];wallQ(G,a,b,LCY,CEIL1,'#2a1a10');for(let i=0;i<4;i++){const q=RP(s-4.2+i*2.8,dd-.15),yr=['1963','1969','1970','2005'][i];card('NATIONAL CHAMPIONS '+yr,['Texas Football','Plain name plate'],q[0]-nn[0]*.02,LCY+1.9,q[1]-nn[1]*.02,-nn[0],-nn[1],2.3,1.7,'#17120e','#f4f1ea','#d9b24c');cyl(Z.GH,q[0]-nn[0]*.5,LCY,q[1]-nn[1]*.5,.32,.32,.9,col('#2a2a2e'),8);cyl(Z.GH,q[0]-nn[0]*.5,LCY+.9,q[1]-nn[1]*.5,.18,.3,.5,col('#d9b24c'),8);cyl(Z.GH,q[0]-nn[0]*.5,LCY+1.4,q[1]-nn[1]*.5,.3,.12,.25,col('#d9b24c'),8)}
+ {const s=162,dd=DC1-.3,a=RP(s-5*sf(s,dd),dd),b=RP(s+5*sf(s,dd),dd),n=rs(s),nn=[n[2],n[3]];wallQ(G,a,b,LCY,CEIL1,'#2a1a10');for(let i=0;i<4;i++){const q=RP(s-4.2+i*2.8,dd-.15),yr=['1963','1969','1970','2005'][i];card('NATIONAL CHAMPIONS '+yr,['Texas Football','Plain name plate'],q[0]-nn[0]*.02,LCY+1.9,q[1]-nn[1]*.02,-nn[0],-nn[1],2.3,1.7,'#17120e','#f4f1ea','#d9b24c');cyl(Z.GH,q[0]-nn[0]*.5,LCY,q[1]-nn[1]*.5,.32,.32,.9,col('#2a2a2e'),8);cyl(Z.GH,q[0]-nn[0]*.5,LCY+.9,q[1]-nn[1]*.5,.18,.3,.5,col('#d9b24c'),8);cyl(Z.GH,q[0]-nn[0]*.5,LCY+1.4,q[1]-nn[1]*.5,.3,.12,.25,col('#d9b24c'),8)}
   plate2('TROPHY WALL','#17120e','#d9b24c',RP(s,DC1-.5)[0],CEIL1-.55,RP(s,DC1-.5)[1],-nn[0],-nn[1],3.4,.7);Z.cards.push({x:RP(s,DC1-2)[0],z:RP(s,DC1-2)[1],lv:1,t:'Trophy wall',tx:'National championships: 1963, 1969, 1970 and 2005. Two Heisman winners: Earl Campbell in 1977 and Ricky Williams in 1998.'});sgm(L,a,b)}
  /* lobbies (SW team lobby, SE club lobby) and the south band; all floor y = LCY, ceiling higher */
  const LOB=(sx)=>{const xa=sx<0?-AX-DC1:AX+DLT-4.8,xb=sx<0?-AX-DLT+4.8:AX+DC1;return[Math.min(xa,xb),Math.max(xa,xb)]};
@@ -196,7 +259,10 @@ const stepConc=(Z,R)=>{const G=Z.G,GF=Z.GF,L=Z.sg[1],cm=mul(col('#b9b3a6'),1);
   fl(GF,-AX-1.2,SC0,AX+1.2,ZB,LCY,WH,-AX/5,AX/5,SC0/5,ZB/5);fl(GF,AX+1.2,59,X1,ZB,LCY,WH,AX/5,X1/5,59/5,ZB/5);
   for(const[x0,x1]of[[X0,-AX-1.2],[AX+1.2,X1]])fl(G,x0,59,x1,ZB,19,'#6b6f78');fl(G,-AX-1.2,SC0,AX+1.2,ZB,CEIL1,'#6b6f78');
   /* walls: outer (west/east/south), stand flanks (done in the bowl step), band inner wall already portal wall */
-  const gS=[-9-3,-9+3];wallH(G,L,X0,X1,ZB,LCY,19,'#454953',[gS]);wallV(G,L,59,ZB,X0,LCY,19,'#454953');wallV(G,L,59,ZB,X1,LCY,19,'#454953');
+  const gS=[-9-3,-9+3];wallH(G,L,X0,X1,ZB,LCY,19,'#454953',[gS]);const se=DKR_RAMPS.find(r=>r.corner),lg=sx=>lobbyGates.filter(g=>g.sx===sx).map(g=>[g.z-g.w/2,g.z+g.w/2]);
+  wallV(G,L,59,ZB,X0,LCY,19,'#454953',lg(-1));wallV(G,L,59,ZB,X1,LCY,19,'#454953',[...lg(1),[se.stops[0].l[1],se.stops[0].r[1]].sort((a,b)=>a-b)]);
+  wl(G,X1,se.cz-2.7,X1,se.cz+2.7,LCY+3.4,19,'#454953');
+  for(const g of lobbyGates){const x=g.sx*(AX+DC1),o=x+g.sx*1.6,a=g.z-g.w/2,b=g.z+g.w/2;lineSeg(L,x,a,o,a);lineSeg(L,x,b,o,b);lineSeg(L,o,a,o,b);wl(G,x,a,x,b,LCY+4,19,'#454953');plate2(g.n.toUpperCase(),OR,'#ffffff',x-g.sx*.12,LCY+4.6,g.z,-g.sx,0,3.6,.8);for(const z of[a,b])bx(G,x-g.sx*.3,LCY,z,.5,4,.5,'#2b2f36');Z.bld['gate'+g.k]={p:[x-g.sx*3.6,g.z]}}
   wallV(G,L,59,SC0,-AX-1.2,LCY,19,'#454953');wallV(G,L,59,SC0,AX+1.2,LCY,19,'#454953');
   lineSeg(L,-AX-1.2,59,-AX-DC0,59);lineSeg(L,AX+1.2,59,AX+DC0,59);
   lineSeg(L,-12,ZB,-12,ZB+1.6);lineSeg(L,-6,ZB,-6,ZB+1.6);lineSeg(L,-12,ZB+1.6,-6,ZB+1.6);plate2('SOUTH GATE',OR,'#ffffff',-9,CEIL1-.1,ZB-.1,0,-1,4.2,.8);Z.bld.gateS={p:[-9,ZB-4.6]};for(const sd of[-1,1])bx(G,-9+sd*3,LCY,ZB-.5,.5,6.5,.5,'#2b2f36');
@@ -385,6 +451,70 @@ const stepHall=(Z,R)=>{const GH=Z.GH,G=Z.G,L=Z.sg[1],GF=Z.GF,H=5.2,Y=LCY;
  Z.bld.hall={x:0,z:-127};Z.bld.rot={x:cx,z:cz+13};Z.bld.hallA=[0,-116];Z.bld.gateN=Z.bld.gateN||{}};
 /* ================= step: field, goalposts, light towers, board, Smokey, Bevo ================= */
 const mtB=c=>new T.MeshBasicMaterial({color:c});
+/* The same points define the treads, handrails and collision boundaries. */
+const stepRamp=(Z,ramp)=>{
+ const G=Z.G,metal='#dbd5c8',concrete='#b5aea1',{point,edge,stops,top}=ramp;
+ const angles=new Set([-rampEnd,top+rampEnd]);
+ for(const q of stops)for(const e of[-dockAngle,dockAngle])angles.add(q.angle+e);
+ const nStep=Math.round(top/TAU*32);for(let i=0;i<=nStep;i++)angles.add(top*i/nStep);
+ const cuts=[...angles].filter(a=>a>=-rampEnd&&a<=top+rampEnd).sort((a,b)=>a-b);
+ for(let i=0;i<cuts.length-1;i++){
+  const a=cuts[i],b=cuts[i+1];if(b-a<1e-5)continue;
+  const inA=point(a,rampBore),inB=point(b,rampBore),outA=point(a,edge),outB=point(b,edge),ya=ramp.y(a),yb=ramp.y(b);
+  Qd(G,[inA[0],ya,inA[1]],[inB[0],yb,inB[1]],[outB[0],yb,outB[1]],[outA[0],ya,outA[1]],col(concrete));
+  Qd(G,[inA[0],ya-.23,inA[1]],[inB[0],yb-.23,inB[1]],[outB[0],yb-.23,outB[1]],[outA[0],ya-.23,outA[1]],col('#8f897f'));
+  Qd(G,[inA[0],ya-.23,inA[1]],[inB[0],yb-.23,inB[1]],[inB[0],yb,inB[1]],[inA[0],ya,inA[1]],col('#797268'));
+  rail(G,inA,inB,ya,yb,metal);
+  if(!stops.some(q=>ab((a+b)/2-q.angle)<dockAngle)){
+   Qd(G,[outA[0],ya-.23,outA[1]],[outB[0],yb-.23,outB[1]],[outB[0],yb+1.02,outB[1]],[outA[0],ya+1.02,outA[1]],col('#a39b8e'));
+  }
+  if(i%3===0)bx(G,inA[0],ya,inA[1],.08,1.02,.08,'#858178');
+ }
+ for(const a of[-rampEnd,top+rampEnd])wallQ(G,point(a,rampBore),point(a,edge),ramp.y(a),ramp.y(a)+1.05,metal);
+ /* round shell: piers with open bays between them, clear of every landing, and a roof */
+ const heads=stops.map(q=>q.angle),roof=YUT+3.8,bays=14;
+ for(let i=0;i<bays;i++){const a=i*TAU/bays;if(heads.some(h=>ab(wrapAngle(a-h))<dockAngle+.06))continue;const p=point(a,edge+.28);bx(G,p[0],LCY-8.5,p[1],.55,roof-LCY+8.5,.5,'#a5623c',-(a+ramp.base))}
+ for(let i=0;i<24;i++){const a=i*TAU/24,b=(i+1)*TAU/24,p=point(a,edge+.5),q=point(b,edge+.5);
+  wallQ(G,p,q,roof,roof+1.1,'#e9e3d4');G.tri([ramp.cx,roof,ramp.cz],[p[0],roof,p[1]],[q[0],roof,q[1]],[0,-1,0],col('#6d675f'));G.tri([ramp.cx,roof+1.1,ramp.cz],[p[0],roof+1.1,p[1]],[q[0],roof+1.1,q[1]],[0,1,0],col('#8b857b'));wallQ(G,p,q,LCY-8.5,LCY-.2,'#cfc6b3')}
+ /* landings: a covered walk from the spiral to each level */
+ for(const q of stops){
+  const{l,r,m,n}=q,y=q.y;
+  flatQ(G,l,r,n,m,y,col(concrete));flatQ(G,l,r,n,m,y-.3,col('#7d776d'));
+  for(const[p,e]of[[l,m],[r,n]]){
+   const L=hyp(e[0]-p[0],e[1]-p[1]),k=Math.max(2,Math.round(L/5));
+   wallQ(G,p,e,y-.3,y+1.05,'#a39b8e');
+   if(q.lv!==10){for(let i=1;i<k;i++){const x=lerp(p[0],e[0],i/k),z=lerp(p[1],e[1],i/k);bx(G,x,y,z,.4,3.2,.4,'#a5623c',-Math.atan2(e[1]-p[1],e[0]-p[0]))}wallQ(G,p,e,y+2.9,y+3.5,'#cfc6b3')}
+  }
+  if(q.lv!==10){flatQ(G,l,r,n,m,y+3.2,col('#696b6b'));flatQ(G,l,r,n,m,y+3.5,col('#8b857b'))}
+  const ox=Math.cos(q.angle+ramp.base),oz=Math.sin(q.angle+ramp.base),c=point(q.angle,edge+1.45),e=[(l[0]+r[0])/2,(l[1]+r[1])/2];
+  plate2('RAMP '+ramp.id,OR,'#fff',e[0]+ox*.2,y+2.75,e[1]+oz*.2,ox,oz,2.9,.55);
+  plate2('LEVEL '+q.level+'  ·  '+q.name.toUpperCase(),'#14233a','#fff',c[0],y+2.65,c[1],-ox,-oz,3.9,.5);
+  if(q.lv!==2)for(const w of q.walls)Z.sg[q.lv].push(w);
+ }
+ if(ramp.key)Z.bld['gate'+ramp.key]={p:point(0,edge+6)};
+ const inner=[],outer=[];
+ for(let i=0;i<32;i++){const a=i*TAU/32,b=(i+1)*TAU/32;sgm(inner,point(a,rampBore),point(b,rampBore));sgm(outer,point(a,edge),point(b,edge))}
+ const atStop=stops.map(q=>{
+  const list=[...inner,...q.walls],edges=[q.angle+dockAngle];
+  for(let i=0;i<64;i++){const a=q.angle+i*TAU/32;if(a>q.angle+dockAngle&&a<q.angle+TAU-dockAngle)edges.push(a)}
+  edges.push(q.angle+TAU-dockAngle);
+  for(let i=1;i<edges.length;i++)sgm(list,point(edges[i-1],edge),point(edges[i],edge));
+  const end=q===stops[0]?-rampEnd:q===stops.at(-1)?top+rampEnd:null;
+  if(end!==null)sgm(list,point(end,rampBore),point(end,edge));
+  return list});
+ ramp.segs={closed:[...inner,...outer],atStop,link:stops[1].walls};
+};
+/* the open walk behind the top row, outside the rear wall of the north and east decks */
+const stepUpperWalk=Z=>{
+ const G=Z.G,out=rampDoors(DUT+5);
+ ringStep(SWL,SL,DUT+3,(a,b)=>{flatQ(G,RP(a,DUT+.3),RP(b,DUT+.3),RP(b,DUT+5),RP(a,DUT+5),YUT,col('#b5aea1'));flatQ(G,RP(a,DUT+.3),RP(b,DUT+.3),RP(b,DUT+5),RP(a,DUT+5),YUT-.4,col('#7d776d'))},3.4);
+ ringWall(Z,G,DUT+5,YUT-.4,YUT+1.05,'#b7b0a4',out,Z.sg[10],SWL,SL);
+ {const a=RP(SWL,DUT+.3),b=RP(SWL,DUT+5);wallQ(G,a,b,YUT,YUT+1.05,'#b7b0a4');sgm(Z.sg[10],a,b)}
+ /* at the southeast end the wall opens onto the Ramp 4 landing */
+ for(const[p,q]of[[DUT+.3,DUT+.8],[DUT+4.6,DUT+5]]){const a=RP(SL,p),b=RP(SL,q);wallQ(G,a,b,YUT,YUT+1.05,'#b7b0a4');sgm(Z.sg[10],a,b)}
+ for(const[a,b]of upperDoors){const s=(a+b)/2,p=RP(s,DUT+.2),n=rs(s);plate2('TO RAMPS','#14233a','#fff',p[0],YUT+3,p[1],-n[2],-n[3],2.2,.5)}
+};
+
 /* ================= step: dressing (concourse, gates, lobbies, press box, coach cameo) ================= */
 const stepDress=(Z,R)=>{const ZB=AZ+DC1,G=Z.G,GH=Z.GH,L1=Z.sg[1],mid=(DC0+DC1)/2,nrm=s=>{const n=rs(s);return[n[2],n[3]]},near=(s,l,r)=>l.some(v=>ab(v-s)<r),gs=GSR.map(g=>g.s),PP=Z.PP;
  const pers=o=>{const p=Object.assign({x:0,y:LCY,z:0,yaw:0,ph:R()*6,sh:pick(SHN),sk:pick(SKN),hr:pick(HRN),pt:pick(PTN),f:null,talk:false,role:'fan',A:0,B:0,sw:0,hop:0,hide:false,sit:0,lv:1},o);PP.push(p);return p};
@@ -397,7 +527,7 @@ const stepDress=(Z,R)=>{const ZB=AZ+DC1,G=Z.G,GH=Z.GH,L1=Z.sg[1],mid=(DC0+DC1)/2
  for(let i=0;i<32;i++){const s=(LB[i]+LB[i+1])/2,p=RP(s,DC0+.06),n=nrm(s),m=mural(i%3);art(m[0],m[1],m[2],m[3],p[0],LCY+1.75,p[1],n[0],n[1],2.7,1.55);plate('SECTION '+(i+1),'#14233a','#ffffff',p[0]+n[0]*.01,LCY+3.15,p[1]+n[1]*.01,n[0],n[1],2.0,.5)}
  for(let i=0;i<7;i++){const x=(SB[i]+SB[i+1])/2,m=mural(i%3);art(m[0],m[1],m[2],m[3],x,LCY+1.75,SC0+.06,0,1,2.7,1.55);plate('SECTION '+(33+i),'#14233a','#ffffff',x,LCY+3.15,SC0+.07,0,1,2.0,.5)}
  /* welcome signs facing each gate, turnstiles, banners */
- for(const g of GSR){const s=g.s+3.2,p=RP(s,DC0+.08),n=nrm(s);plate('WELCOME TO DKR',OR,'#ffffff',p[0],LCY+2.6,p[1],n[0],n[1],5.2,1.0);for(const k of[-2.2,2.2]){const q=RP(g.s+k,DC1-2.8),t=Math.atan2(RP(g.s+1,DC1-2.8)[1]-RP(g.s-1,DC1-2.8)[1],RP(g.s+1,DC1-2.8)[0]-RP(g.s-1,DC1-2.8)[0]);bx(G,q[0],LCY,q[1],.5,1.05,1.1,'#2b2f36',t);bx(Z.GL,q[0],LCY+1.06,q[1],.2,.03,.5,'#3fbf5a',t)}}
+ for(const g of GSR){const s=g.s+3.2,p=RP(s,DC0+.08),n=nrm(s);if(g.k==='N')plate('WELCOME TO DKR',OR,'#ffffff',p[0],LCY+2.6,p[1],n[0],n[1],5.2,1.0);for(const k of[-2.2,2.2]){const q=RP(g.s+k,DC1-2.8),t=Math.atan2(RP(g.s+1,DC1-2.8)[1]-RP(g.s-1,DC1-2.8)[1],RP(g.s+1,DC1-2.8)[0]-RP(g.s-1,DC1-2.8)[0]);bx(G,q[0],LCY,q[1],.5,1.05,1.1,'#2b2f36',t);bx(Z.GL,q[0],LCY+1.06,q[1],.2,.03,.5,'#3fbf5a',t)}}
  {const p=[-9.2,SC0+.08];plate('WELCOME TO DKR',OR,'#ffffff',p[0],LCY+2.6,p[1],0,1,5.2,1.0)}
  for(let s=18;s<SL-10;s+=22){if(near(s,gs,6))continue;const p=RP(s,mid),n=nrm(s);bx(G,p[0],CEIL1-2.4,p[1],.05,2.4,.05,'#2a2a2e');for(const sd of[1,-1])art('bn',160,360,(g,W,H)=>{g.fillStyle='#bf5700';g.fillRect(0,0,W,H);g.fillStyle='#8a3d00';g.fillRect(0,H-26,W,26);if(typeof drawSteer==='function'){g.save();g.translate(W/2,H*.38);g.scale(56,-56);drawSteer(g,'#fff',false,false);g.restore()}g.fillStyle='#fff';g.font='900 34px '+FNT;g.textAlign='center';g.fillText('HOOK EM',W/2,H*.72)},p[0]-n[1]*sd*.02,CEIL1-1.3,p[1]+n[0]*sd*.02,-n[1]*sd,n[0]*sd,1.0,2.2)}
  /* vendors behind stands and queues in front */
@@ -414,9 +544,9 @@ const stepDress=(Z,R)=>{const ZB=AZ+DC1,G=Z.G,GH=Z.GH,L1=Z.sg[1],mid=(DC0+DC1)/2
   for(let i=0;i<13;i++){const z=-12.5+i*2.08;cyl(GH,xw-1.5,SLY,z,.2,.2,.62,col('#1b1d22'),8);cyl(GH,xw-1.5,SLY+.62,z,.26,.26,.06,col('#bf5700'),8);bx(GH,xw-1.0,SLY+.85,z+.4,.3,.02,.22,'#fbfbf5');bx(GH,xw-.95,SLY+.85,z-.2,.5,.03,.4,'#cfd2d6');bx(GH,xw-.8,SLY+.85,z-.2,.04,.34,.42,'#0e1014');bx(Z.GL,xw-.83,SLY+1.0,z-.2,.02,.26,.36,'#7fb2ff')}
   bx(GH,xw-4.9,SLY+1.4,0,.1,.5,24,'#bf5700')}
  /* backdrop walls just outside the outer glass: no more flat ground and boxes visible from the gates */
- {const g=[];for(const q of GSR)if(q.k==='N')g.push([q.s-3.2*sf(q.s,DC1),q.s+3.2*sf(q.s,DC1)]);ringWall(Z,G,DC1+1.7,LCY-1,CEIL1+2.2,'#8d5a3e',g,null);
-  for(let s=4;s<SL;s+=12){const p=RP(s,DC1+1.66),n=nrm(s);if(near(s,gs,8))continue;art('sky',256,128,(gg,W,H)=>{const q=gg.createLinearGradient(0,0,0,H);q.addColorStop(0,'#8fbfe6');q.addColorStop(1,'#dce9f2');gg.fillStyle=q;gg.fillRect(0,0,W,H);gg.fillStyle='#e9eef2';gg.beginPath();gg.ellipse(70,50,40,14,0,0,TAU);gg.ellipse(180,70,50,16,0,0,TAU);gg.fill()},p[0]-n[0]*.02,LCY+2.5,p[1]-n[1]*.02,-n[0],-n[1],5,1.8)}
-  wallH(G,null,X0w(),X1w(),ZB+1.7,LCY-1,19,'#8d5a3e');wallV(G,null,59,ZB+1.7,X0w()-1.7,LCY-1,19,'#8d5a3e');wallV(G,null,59,ZB+1.7,X1w()+1.7,LCY-1,19,'#8d5a3e')}
+ {const g=rampDoors(DC1+1.7);for(const q of GSR)if(q.k==='N')g.push([q.s-3.2*sf(q.s,DC1),q.s+3.2*sf(q.s,DC1)]);ringWall(Z,G,DC1+1.7,LCY-1,CEIL1+2.2,'#8d5a3e',g,null);
+  for(let s=4;s<SL;s+=12){const p=RP(s,DC1+1.66),n=nrm(s);if(near(s,[...gs,...DKR_RAMPS.map(r=>r.ring.s)],8))continue;art('sky',256,128,(gg,W,H)=>{const q=gg.createLinearGradient(0,0,0,H);q.addColorStop(0,'#8fbfe6');q.addColorStop(1,'#dce9f2');gg.fillStyle=q;gg.fillRect(0,0,W,H);gg.fillStyle='#e9eef2';gg.beginPath();gg.ellipse(70,50,40,14,0,0,TAU);gg.ellipse(180,70,50,16,0,0,TAU);gg.fill()},p[0]-n[0]*.02,LCY+2.5,p[1]-n[1]*.02,-n[0],-n[1],5,1.8)}
+  wallH(G,null,X0w(),X1w(),ZB+1.7,LCY-1,19,'#8d5a3e');wallV(G,null,59,ZB+1.7,X0w()-1.7,LCY-1,19,'#8d5a3e');const se=DKR_RAMPS.find(r=>r.corner);wallV(G,null,59,ZB+1.7,X1w()+1.7,LCY-1,19,'#8d5a3e',[[se.cz-2.9,se.cz+2.9]])}
  /* head coach on the west sideline: friendly 'cameo, parody' (Sarkisian confirmed as Texas head coach, November 2026) */
  pers({x:-27.4,y:0,z:6,yaw:PI/2,sh:'#bf5700',pt:'#2d2d30',hr:'#f4f1ea',role:'head coach (cameo, parody)',talk:true,lv:0,gd:true,say:['Cameo, parody: I only have the visor and the headset. The play call is: one game at a time.','Cameo, parody: Great crowd. Tell the band the volume is perfect.','Cameo, parody: Hydrate, stretch, and keep your hands up for the horns.'],f:(p,dt,t)=>{p.A=2.6+Math.sin(t*.8)*.2;p.B=.1}})};
 const X0w=()=>-AX-DC1,X1w=()=>AX+DC1;
@@ -474,7 +604,7 @@ function build(){
  const world=new T.Group();sc.add(world);
  S={scene:sc,world,pl:[],anim:[],t:0,noise:0,noiseShow:0,lv:0,H:LCY,hi:6,sitT:0,seat:null,sitOff:0,game:{h:24,v:17,clock:512,q:3,play:22,ev:0,dn:'2ND & 6'},wave:{on:0,t:0},crowdOn:true,night:nt,run:null,cards:[],spots:[],drawT:0};
  const Z=NEWZ(),R=rng(11);S.Z=Z;
- stepBowl(Z,R);stepConc(Z,R);stepSuites(Z,R);stepTeam(Z,R);stepHall(Z,R);stepField(Z,R);stepPeople(Z,R);stepDress(Z,R);
+ stepBowl(Z,R);stepConc(Z,R);stepSuites(Z,R);stepTeam(Z,R);stepHall(Z,R);for(const ramp of DKR_RAMPS)stepRamp(Z,ramp);stepUpperWalk(Z);stepField(Z,R);stepPeople(Z,R);stepDress(Z,R);
  S.spots=Z.spots;S.cards=Z.cards;S.PP=Z.PP;S.bld=Z.bld;S.rec=Z.rec;
  const dim=[],mk=(geo,mat,name,d)=>{const m=new T.Mesh(geo.build?geo.build():geo,mat);m.name=name||'';world.add(m);if(d)dim.push(mat);return m};
  const mV=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
@@ -510,10 +640,35 @@ function build(){
  return S}
 /* ================= runtime: levels, floors, ceilings, transitions ================= */
 const RK=['A','A2','D'],inRamp=(x,z)=>{for(const k of RK)if(inR(RMP[k],x,z))return k;return null};
+const linkAt=(x,z)=>{if(S?.lv!==2)return null;
+ if(S.link)return S.link.onLink(x,z)?S.link:null;
+ if(S.ramp)return S.ramp;
+ if(S.H>SLY+2)return null;
+ return DKR_RAMPS.find(r=>r.onLink(x,z)&&ringOf(x,z).d>=DC2-.1)||null};
 const fyOf=(lv,x,z)=>{const rk=inRamp(x,z);if(rk&&((lv===1)||(lv===2&&rk!=='D')||(lv===4&&rk==='D')))return rampY(RMP[rk],x,z);
- if(lv===0){if(kind0(x,z)==='S'){if(x>TUNX[0]&&x<TUNX[1]&&z<AZ+14)return 0;return f0(z-AZ)}return f0(ringOf(x,z).d)}if(lv===1)return LCY;if(lv===2){if(z>VS+.5)return SLY;return f2(ringOf(x,z).d)}if(lv===4)return 0;return SLY};
+ if(lv===10)return YUT;
+ if(lv===0){if(kind0(x,z)==='S'){if(x>TUNX[0]&&x<TUNX[1]&&z<AZ+14)return 0;return f0(z-AZ)}return f0(ringOf(x,z).d)}if(lv===1)return LCY;if(lv===2){if(z>VS+.5)return SLY;return linkAt(x,z)?SLY:f2(ringOf(x,z).d)}if(lv===4)return 0;return SLY};
+const updateRamps=()=>{
+ if(!S.ramp){
+  const bowl=ringOf(me.x,me.z),inDoor=upperDoors.some(([a,b])=>bowl.s>a&&bowl.s<b);
+  if(S.lv===2&&!S.link&&S.H>YUT-1&&inDoor&&bowl.d>DUT+.36){S.lv=10;ins.segs=S.segs[10]}
+  else if(S.lv===10&&inDoor&&bowl.d<DUT+.24){S.lv=2;ins.segs=S.segs[2]}
+  const link=linkAt(me.x,me.z);
+  if(link!==S.link){S.link=link;if(S.lv===2)ins.segs=link?link.segs.link:S.segs[2]}
+  for(const ramp of DKR_RAMPS){
+   if(hyp(me.x-ramp.cx,me.z-ramp.cz)>=ramp.edge-.06)continue;
+   const a=ramp.angleOf(me.x,me.z),stop=ramp.stops.find(q=>q.lv===S.lv&&ab(wrapAngle(a-q.angle))<=dockAngle);
+   if(!stop||(stop.lv===2&&S.link!==ramp))return;
+   S.ramp=ramp;S.rampAngle=clamp(stop.angle+wrapAngle(a-stop.angle),-rampEnd,ramp.top+rampEnd);break}
+  if(!S.ramp)return;
+ }else S.rampAngle=clamp(S.rampAngle+wrapAngle(S.ramp.angleOf(me.x,me.z)-S.rampAngle),-rampEnd,S.ramp.top+rampEnd);
+ const ramp=S.ramp,stop=ramp.near(S.rampAngle);
+ if(stop&&hyp(me.x-ramp.cx,me.z-ramp.cz)>ramp.edge+.06){
+  S.ramp=null;S.rampAngle=null;S.lv=stop.lv;S.link=stop.lv===2?ramp:null;ins.segs=S.link?ramp.segs.link:S.segs[S.lv];
+ }else{S.link=null;ins.segs=stop?ramp.segs.atStop[ramp.stops.indexOf(stop)]:ramp.segs.closed}
+};
 const ceilAt=(lv,x,z)=>{const H=fyOf(lv,x,z);const rk=inRamp(x,z);if(rk&&lv!==0)return rk==='D'?H+3.6+(lv===1?1.6:0):CEIL2+2.4;
- if(lv===0)return 70;if(lv===1){if(z<-108)return LCY+5.2;if(z>59&&ab(x)>32.2)return 19;return CEIL1}if(lv===2){if(z<=VS){const d=ringOf(x,z).d;if(d<DC2)return CEIL2;return 70}return CEIL2}if(lv===4)return 3.6;return CEIL2};
+ if(lv===0||lv===10)return 70;if(lv===1){if(z<-108)return LCY+5.2;if(z>59&&ab(x)>32.2)return 19;return CEIL1}if(lv===2){if(linkAt(x,z))return SLY+3.2;if(z<=VS){const d=ringOf(x,z).d;if(d<DC2)return CEIL2;return 70}return CEIL2}if(lv===4)return 3.6;return CEIL2};
 const nextLv=(lv,x,z)=>{
  if(lv===0){if(z>AZ+2.6&&x>TUNX[0]&&x<TUNX[1])return 4;if(kind0(x,z)==='S'){if(z-AZ>DC0+.25)return 1}else if(z<=VS){const r=ringOf(x,z);if(r.d>DC0+.25)return 1}return 0}
  if(lv===1){const rk=inRamp(x,z);if(rk==='D'){if(rampU(RMP.D,z)>.9)return 4;return 1}if(rk){if(rampU(RMP[rk],z)>.9)return 2;return 1}
@@ -545,14 +700,14 @@ function updCrowd(dt,t){const f=S.fans,A=.012+S.noise*.1,a1=S.fTor.instanceMatri
  for(let i=0;i<f.length;i++){const q=f[i];let w=Math.sin(t*(2+(q.ph%1.3))+q.ph),bob=w*(q.st?(.04+A*2.2):(.006+A*.25));if(wv.on>0){const ds=Math.min(ab(q.s-wp),SL-ab(q.s-wp)),k=Math.max(0,1-ds/14);bob+=k*k*.7}a1[i*16+13]=b[i*2]+bob;a2[i*16+13]=b[i*2+1]+bob*1.1}
  S.fTor.instanceMatrix.needsUpdate=true;S.fHead.instanceMatrix.needsUpdate=true}
 /* ================= actions ================= */
-const put=(x,z,yaw,lv)=>{S.lv=lv||0;S.seat=null;ACT=null;S.run=null;me.x=x;me.z=z;me.v=0;me.y=0;me.vy=0;me.air=false;if(yaw!==undefined)me.yaw=camYaw=yaw;S.H=fyOf(S.lv,x,z);S.world.position.y=-S.H;S.sitOff=0;ins.segs=S.segs[S.lv]||[]};
+const put=(x,z,yaw,lv)=>{S.lv=lv||0;S.ramp=null;S.rampAngle=null;S.link=null;S.seat=null;ACT=null;S.run=null;me.x=x;me.z=z;me.v=0;me.y=0;me.vy=0;me.air=false;if(yaw!==undefined)me.yaw=camYaw=yaw;S.H=fyOf(S.lv,x,z);S.world.position.y=-S.H;S.sitOff=0;ins.segs=S.segs[S.lv]||[]};
 const faceMid=(x,z)=>Math.atan2(-x,z);
 const bump=()=>{const o=S.noise;S.noise=Math.min(1.05,S.noise+.14);S.noiseShow=3.5;blip(260+S.noise*260,.07);if(o<.5&&S.noise>=.5)chime([392,523]);if(o<.9&&S.noise>=.9){chime([523,659,784]);toast('The whole bowl is on its feet.',2.2);try{if(typeof roar==='function')roar()}catch{}}};
 const seatAt=(kind,i,row,label)=>{let x,z,y,lv=0,ox,oz;
  if(kind==='L'){const s=(LB[i]+LB[i+1])/2,d=D0+(row+.42)*DEPL,p=RP(s,d),o=RP(LB[i+1],d);x=p[0];z=p[1];y=Y0L+row*RISL;ox=o[0];oz=o[1]}
  else if(kind==='S'){x=(SB[i]+SB[i+1])/2;z=AZ+D0+(row+.42)*DEPL;y=Y0L+row*RISL;ox=SB[i+1];oz=z}
  else{const s=(UB[i]+UB[i+1])/2,d=DU0+(row+.42)*DEPU,p=RP(s,d),o=RP(UB[i+1],d);x=p[0];z=p[1];y=YU0+row*RISU;ox=o[0];oz=o[1];lv=2}
- S.lv=lv;S.sitT=0;S.run=null;ACT=null;S.seat={x,z,y,out:{x:ox,z:oz,lv},label};me.x=x;me.z=z;me.v=0;me.y=0;me.vy=0;me.yaw=camYaw=faceMid(x,z);S.H=y;S.sitOff=.34;S.world.position.y=-(y-.34);ins.segs=S.segs[lv];toast(label+'. Walk to stand up. Press E to make some noise.',4.5)};
+ S.lv=lv;S.ramp=null;S.rampAngle=null;S.link=null;S.sitT=0;S.run=null;ACT=null;S.seat={x,z,y,out:{x:ox,z:oz,lv},label};me.x=x;me.z=z;me.v=0;me.y=0;me.vy=0;me.yaw=camYaw=faceMid(x,z);S.H=y;S.sitOff=.34;S.world.position.y=-(y-.34);ins.segs=S.segs[lv];toast(label+'. Walk to stand up. Press E to make some noise.',4.5)};
 const standUp=()=>{const o=S.seat&&S.seat.out;S.seat=null;S.sitOff=0;if(o)put(o.x,o.z,me.yaw,o.lv)};
 const suiteAt=(num)=>{const sp=S.spots.find(q=>q.k==='suite'&&q.num===num);if(!sp)return;const w=sp.x<0?PI/2:-PI/2;put(sp.x,sp.z,w,2);toast('Suite '+num+'. Warm lights, a very big window. Walk out the door when you are ready.',4.5)};
 const gateOut=(k)=>{const g=GATES.find(q=>q.key===k);return g?{x:g.x,z:g.z,y:typeof Y==='function'?Y(g.x,g.z):0,yaw:Math.atan2(g.x-FC[0],-(g.z-FC[1]))}:{x:me.x,z:me.z,y:me.y,yaw:me.yaw}};
@@ -579,7 +734,7 @@ const menu=()=>{mode='card';release();const b=(t,f)=>[t,()=>{mode='play';f()}];
  const secs=(title,items)=>{mode='card';release();sheet(`<h2>${title}</h2><p>Pick a section. The aisle stairs are steep.</p>`,[...items,b('Back',menu)])};
  const L=(a,z2)=>{const o=[];for(let i=a;i<z2;i++)o.push(b('Section '+(i+1),()=>seatAt('L',i,i>=8&&i<24?16:18,'Section '+(i+1))));return o};
  const sec=(lbl,kind,a,z2,num,row)=>{const o=[];for(let i=a;i<z2;i++)o.push(b(lbl+num(i),()=>seatAt(kind,i,row,lbl+num(i))));return o};
- const placesM=()=>{mode='card';release();sheet('<h2>Places</h2><p>Elevators and ramps reach every level.</p>',[b('Field level',()=>put(0,34,0,0)),b('Concourse (west)',()=>put(gateSpot.W.x,gateSpot.W.z,PI/2,1)),b('Team lobby',()=>put(-60,72,0,1)),b('Hall of Fame',()=>put(0,-122,0,1)),b('Timeline rotunda',()=>put(0,-150,0,1)),b('Locker room',()=>put(-34,86,0,4)),b('Players tunnel',()=>put(-9.2,90,0,4)),b('Suite level',()=>put(-75.6,30,0,2)),b('Press box',()=>put(-70.8,3,PI/2,2)),b('Upper deck, west',()=>{const p=RP(VS-20,DU0+10);put(p[0],p[1],PI/2,2)}),b('South end zone suites',()=>put(50,104,0,5)),b('Back',menu)])};
+ const placesM=()=>{mode='card';release();sheet('<h2>Places</h2><p>Elevators and ramps reach every level.</p>',[b('Field level',()=>put(0,34,0,0)),b('Concourse (west)',()=>put(gateSpot.W.x,gateSpot.W.z,PI/2,1)),...DKR_RAMPS.map(r=>b('Ramp '+r.id+', Level 1',()=>{const q=rampSpot(r);put(q.x,q.z,q.yaw+PI,1)})),b('Team lobby',()=>put(-60,72,0,1)),b('Hall of Fame',()=>put(0,-122,0,1)),b('Timeline rotunda',()=>put(0,-150,0,1)),b('Locker room',()=>put(-34,86,0,4)),b('Players tunnel',()=>put(-9.2,90,0,4)),b('Suite level',()=>put(-75.6,30,0,2)),b('Press box',()=>put(-70.8,3,PI/2,2)),b('Upper deck, west',()=>{const p=RP(VS-20,DU0+10);put(p[0],p[1],PI/2,2)}),b('South end zone suites',()=>put(50,104,0,5)),b('Back',menu)])};
  sheet('<h2>Darrell K Royal Texas Memorial Stadium</h2><p>About 100,000 seats. Pick a view or an action.</p>',[
   b('Walk onto the field',()=>put(0,36,0,0)),
   b('Sit: west sideline (1-8)',()=>secs('West sideline',sec('Section ','L',0,8,i=>i+1,12))),
@@ -599,9 +754,9 @@ function chatTick(dt){S.ch=(S.ch||0)-dt;for(const q of GBB){q.t-=dt;if(q.n){if(q
  if(S.ch>0||S.seat)return;S.ch=3+Math.random()*2;const q=GBB.find(q=>!q.n);if(!q)return;const c=S.PP.filter(p=>p.talk&&!p.hide&&!(p.mute>0)&&!GBB.some(g=>g.n===p)).map(p=>[hyp(p.x-me.x,p.z-me.z),p]).filter(a=>a[0]<13&&a[0]>.8&&ab(a[1].y-S.H)<4.5).sort((a,b)=>a[0]-b[0]).slice(0,4);if(!c.length)return;const n=pick(c)[1];q.n=n;q.t=3.8;q.b.s.visible=true;write(q.b,deal('dkr'));for(const x of S.PP)if(x.mute>0)x.mute-=2}
 function tick(){if(!S||!ins||ins.scene!==S.scene)return null;const now=performance.now()/1000,dt=Math.min(.1,S.last?now-S.last:.016);S.last=now;S.t+=dt;const t=S.t;
  if(S.run){const r=S.run;r.t+=dt;const k=clamp(r.t/r.dur,0,1),e=k*k*(3-2*k);me.x=(TUNX[0]+TUNX[1])/2;me.z=89+(40-89)*e;me.v=0;me.yaw=camYaw=0;if(r.t>.1)me.yaw=0;S.noise=1.05;if(k>=1){S.run=null;toast('You are on the field. Hook em.',2.4)}}
- if(!S.seat){const n=nextLv(S.lv,me.x,me.z);if(n!==S.lv){S.lv=n;ins.segs=S.segs[n]||[]}}
+ if(!S.seat){updateRamps();const n=S.rampAngle===null?nextLv(S.lv,me.x,me.z):S.lv;if(n!==S.lv){S.lv=n;ins.segs=S.segs[n]||[]}}
  if(S.seat){S.sitT+=dt;if(S.sitT>.7&&me.v>1.2)standUp();else{me.x=S.seat.x;me.z=S.seat.z}}
- const target=S.seat?S.seat.y:fyOf(S.lv,me.x,me.z);S.H+=(target-S.H)*Math.min(1,dt*(S.seat?6:13));if(ab(S.H-target)<.01)S.H=target;S.world.position.y=-(S.H-(S.sitOff||0));ins.hi=Math.max(2.6,ceilAt(S.lv,me.x,me.z)-S.H);ins.n=S.lv===0?0:S.lv===4?-1:S.lv;
+ const target=S.seat?S.seat.y:S.rampAngle===null?fyOf(S.lv,me.x,me.z):S.ramp.y(S.rampAngle);S.H+=(target-S.H)*Math.min(1,dt*(S.seat?6:13));if(ab(S.H-target)<.01)S.H=target;S.world.position.y=-(S.H-(S.sitOff||0));ins.hi=S.rampAngle===null?Math.max(2.6,ceilAt(S.lv,me.x,me.z)-S.H):3.1;ins.n=S.lv===0?0:S.lv===4?-1:S.lv;
  if(S.seat){me.L.rotation.x=me.R.rotation.x=1.4;me.A.rotation.x=me.B.rotation.x=.9+Math.sin(t*8)*S.noise*1.4}
  {const g=S.game;g.ev+=dt;if(g.ev>=1){g.ev-=1;g.clock=g.clock>0?g.clock-1:900;g.play=g.play>0?g.play-1:25;if(g.clock%23===0){if(Math.random()<.55)g.h+=Math.random()<.3?3:7;else g.v+=Math.random()<.3?3:7}}}
  S.noise=Math.max(0,S.noise-dt*.17);S.noiseShow=Math.max(0,S.noiseShow-dt);S.fx=Math.max(0,(S.fx||0)-dt);if(S.wave.on>0){S.wave.on-=dt;S.wave.t+=dt}
@@ -628,6 +783,7 @@ function prompt(){
  if(ACT&&ACT.k==='kick'){if(ACT.fl>0)return null;return ACT.ph==='meter'?['E  Kick now',kickPress]:[`E  Line up the kick  (${ACT.made}/${ACT.n})`,kickPress]}
  if(ACT&&ACT.k==='pass'){if(ACT.fl>0)return null;return[`E  Throw  (${ACT.made}/${ACT.n})`,passPress]}
  const B=S.bld;
+ if(S.rampAngle!==null)return null;
  if(S.lv===1)for(const {key,n} of GATES){const g=B['gate'+key];if(g&&hyp(g.p[0]-me.x,g.p[1]-me.z)<4.2)return['E  Exit • '+n,()=>leaveAt(key)]}
  if(S.lv===4){for(const sp of S.spots){if(sp.lv!==4)continue;if(hyp(sp.x-me.x,sp.z-me.z)<sp.r){if(sp.k==='run')return['E  Run out of the tunnel',runOut];if(sp.k==='tap')return['E  Tap the horns plaque',()=>{toast('You tap the plaque. Luck, speed, swagger.',2.6);chime([392,523]);S.noise=Math.min(1,S.noise+.3)}]}}}
  if(S.lv===0){for(const sp of S.spots){if(sp.lv!==0)continue;if(hyp(sp.x-me.x,sp.z-me.z)<sp.r){if(sp.k==='smokey')return S.smk.cd>0?null:['E  Fire Smokey the Cannon',fire];if(sp.k==='smokeyCard')return['E  Read about Smokey and the Cowboys',readSmokey];if(sp.k==='bevo')return['E  Say hello to Bevo',()=>toast('Bevo is the live mascot. Stay behind the handlers and keep your hands to yourself.',4)]}}
@@ -659,7 +815,7 @@ function enter(opt){opt=opt||{};if(typeof T==='undefined'||!T.Scene)return false
 function dkrAct(){if(ins||st.fly||st.leg)return null;const g=nearGate();if(!g||hyp(g.x-me.x,g.z-me.z)>=6)return null;
  return['E  Enter DKR • '+g.n,()=>{mode='card';release();const k=g.key;sheet('<h2>Darrell K Royal Texas Memorial Stadium</h2><p>Inside: concourses, portals into every section, suites, the press box, the Hall of Fame, the locker room and the tunnel.</p>',[[hallGates.some(h=>h.key===k)?'Enter Hall of Fame':'Enter concourse',()=>{mode='play';if(!DKRI.enter({gate:k}))goFld(g)}],['Field',()=>{mode='play';if(!DKRI.enter({gate:k,field:true}))goFld(g)}],['Never mind',()=>{mode='play'}]])}]}
 const goFld=(g)=>{/* fallback: the old outdoor 'Go onto the field' */const t=TUN.slice().sort((a,b)=>Math.hypot(a.x-g.x,a.z-g.z)-Math.hypot(b.x-g.x,b.z-g.z))[0];st.ride=0;me.sc.visible=false;place({x:t.x+t.nx*2,z:t.z+t.nz*2},Math.atan2(t.nx,-t.nz));toast('You are on the field at DKR. Press G for game day.',3.5);chime([392,523,659,784])};
-return{enter,tick,dkrAct,fyOf,ceilAt,nextLv,ringOf,RP,get S(){return S},build:()=>S,ent:{LCY,SLY,GATES:gateSpot,LB,UB,SB,RMP,TUNX,AX,AZ,DC0,DC1,DU0,CEIL2,f0,f2},test:{put,seatAt,menu}}
+return{enter,tick,dkrAct,fyOf,ceilAt,nextLv,ringOf,RP,get S(){return S},build:()=>S,ent:{LCY,SLY,GATES:gateSpot,LB,UB,SB,RMP,TUNX,AX,AZ,DC0,DC1,DU0,CEIL2,f0,f2},test:{put,seatAt,menu,ramps:DKR_RAMPS}}
 })();
 window.__dkr=DKRI;
 CUSTOM_IN.DKR=(room)=>{const ok=DKRI.enter({});return ok!==false};

@@ -15,4 +15,17 @@ The information card also provides the numbered ramp connections. It predates th
 | 7 and 8 | West interior, Levels 3 and 5 |
 | 9 and 10 | Gate 7 south and north ramps. Ramp 10 connects to west Levels 7 and 10 |
 
-The existing stadium scene groups circulation into fewer levels and uses schematic ramps. The table records source routes to model and verify against the appropriate plans or site photographs. It does not establish exact grades, switchbacks, or the widths of the paths.
+## Modeled in the interior
+
+| Item | Evidence | What is modeled |
+| --- | --- | --- |
+| Tower positions and radii | January 2025 City aerial, 2017 LiDAR tops at 197.3 | Five exterior towers. Ramps 1 to 4 stand in four of them at the same positions inside |
+| Ramps 1 and 2 | Information card | Walkable from Level 1 to Levels 6 and 10. Ramp 2's Level 5 stop (Stark Center) has no floor in this scene |
+| Ramp 3 | Information card | Walkable from Level 1 to the Level 6 and 7 band and Level 10. The scene has one floor for Levels 6 and 7 |
+| Ramp 4 | Information card | Walkable from the southeast lobby to Level 7 and Level 10 |
+| Numbered gates | 2026 stadium map, scaled on the field corners. The map's towers fall within 4 m of the surveyed ones | Gates 1, 2B, 3 to 7, 14, 16, 27 to 31, Huntington Bank, ShopBack and LLH, each with its own entrance and exit. Gates 1, 2B, 31 and LLH sit at the nearest point of the simplified ring |
+
+The turn count, pitch, landing widths and covered links are modeled, because no source gives
+them. Ramps 5 to 10 are not built: the aerial does not show them and no plan or photograph
+found so far fixes their layout. "South gate" is a gameplay entrance that the 2026 map does not show.
+The light-roofed tower at (594.5, 127.2) is exterior only, since the card does not number it.

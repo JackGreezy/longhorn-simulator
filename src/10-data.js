@@ -117,9 +117,26 @@ function raster(rings,h,replace=false){let z0=1e9,z1=-1e9;for(const q of rings[0
 const APRON=(()=>{const c=[0,1].map(k=>FIELD.reduce((s,p)=>s+p[k],0)/4),ux=[FIELD[0][0]-FIELD[3][0],FIELD[0][1]-FIELD[3][1]],L=Math.hypot(...ux),e=[ux[0]/L,ux[1]/L],n=[-e[1],e[0]];return FIELD.map(p=>{const u=(p[0]-c[0])*e[0]+(p[1]-c[1])*e[1],v=(p[0]-c[0])*n[0]+(p[1]-c[1])*n[1],U=u+Math.sign(u)*7,V=v+Math.sign(v)*6;return[c[0]+e[0]*U+n[0]*V,c[1]+e[1]*U+n[1]*V]})})();
 const FC=[APRON.reduce((s,p)=>s+p[0],0)/4,APRON.reduce((s,p)=>s+p[1],0)/4];
 const onField=(x,z)=>{let k=false;for(let i=0,j=3;i<4;j=i++){const a=APRON[i],b=APRON[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])k=!k}return k};
+// Roof centers and radii traced from the January 2025 aerial. Tops are in the
+// terrain datum, from LiDAR returns within the circular roof perimeters.
+const DKR_RAMP_TOWERS=[
+ {x:564,z:153.2,r:6.1,top:200.1},
+ {x:594.5,z:127.2,r:7.1,top:197.3,light:true},
+ {x:749,z:141.1,r:7.0,top:197.3},
+ {x:776.5,z:170.5,r:6.8,top:197.3},
+ {x:752.5,z:375.7,r:6.8,top:197.3},
+];
+/* Gate names and order follow the 2026 stadium map. Positions project that map through
+   the field corners (it lands within 4 m of the surveyed towers), except the north
+   gates and Gates 5 and 28, which sit on the paths in the January 2025 aerial. */
 const GATES=[
- ['W','West gate',527,250],['N','Gate 14',649,116],['E','East gate',792,262],
- ['S','South gate',650,402],['N16','Gate 16',694,120],
+ ['W','Gate 5',527,250],['N','Gate 14',649,116],['E','Gate 28',792,262],
+ ['S','South gate',690,400],['N16','Gate 16',694,120],
+ ['NW','Huntington Bank Gate',554,148],
+ ['G1','Gate 1',537,349],['G2B','Gate 2B',533,320],['G3','Gate 3',531,298],['G4','Gate 4',530,280],
+ ['G6','Gate 6',534,232],['G7','Gate 7',546,188],
+ ['SB','ShopBack Gate',761,152],['G27','Gate 27',787,222],['G29','Gate 29',778,305],
+ ['G30','Gate 30',775,322],['G31','Gate 31',772,339],['LLH','LLH Gate',758,360],
 ].map(([key,n,x,z])=>({key,n,x,z}));
 // Open roofs leave the covered parking navigable, with collision at the posts.
 const OPEN_ROOF_POST_HALF=.12;
