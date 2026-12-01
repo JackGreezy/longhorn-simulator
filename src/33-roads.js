@@ -15,6 +15,8 @@ await loading?.phase(62,'Paving streets and sidewalks…');
  for(let run=0;run<RUN.length;run++){
   if(run%32===0&&loading?.frameDue())await loading.phase(62+5*run/RUN.length,'Paving streets and sidewalks…');
   const r=RUN[run],p=simp(r.p,.55),h=r.w/2,off=r.p[0][0]<-185||r.p[0][1]>440||/Guadalupe|Martin Luther|Lavaca|Nueces|Rio Grande|San Antonio/.test(r.name||'');strip(A,p,-h,h,asp,.085,4,Math.max(2,Math.round(r.w/3)));
+  // The mapped Old 19th access lane has isolated driveway aprons on the hillside.
+  if(r.name==='Old 19th Street')continue;
   for(const c of runs(p))for(const s of[-1,1]){strip(Cb,c,s>0?h-.02:-h-.28,s>0?h+.28:-h+.02,cur,.17,1);if(off&&r.name)strip(Wk,c,s>0?h+.28:-h-2.5,s>0?h+2.5:-h-.28,wlk,.13,1.5)}}
  /* intersections: one clean pad each, with rounded corners */
  for(const L of JUNC.values())for(const j of L){const r=j.w/2+1.4;if(!inB(j.x-r,j.z-r)||!inB(j.x+r,j.z+r)||onHwy(j.x,j.z))continue;const G=cell2(A,j.x,j.z),n=20,y=(x,z)=>Y(x,z)+.095;for(let k=0;k<n;k++){const a=k/n*TAU,b=(k+1)/n*TAU,P=[j.x+Math.cos(a)*r,j.z+Math.sin(a)*r],Q=[j.x+Math.cos(b)*r,j.z+Math.sin(b)*r],m=[j.x+Math.cos(a)*r*.5,j.z+Math.sin(a)*r*.5],o=[j.x+Math.cos(b)*r*.5,j.z+Math.sin(b)*r*.5],v=q=>[q[0],y(q[0],q[1]),q[1]],t=q=>[q[0]/4,q[1]/4],c=[j.x,j.z];G.tri(v(c),v(o),v(m),UP,asp,t(c),t(o),t(m));G.tri(v(m),v(o),v(Q),UP,asp,t(m),t(o),t(Q));G.tri(v(m),v(Q),v(P),UP,asp,t(m),t(Q),t(P))}}
