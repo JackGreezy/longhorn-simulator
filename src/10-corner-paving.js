@@ -566,6 +566,10 @@ const westCampusPaving = [
     outline: [[-607.82,-948.68],[-606.00,-948.55],[-606.27,-943.31],[-608.28,-943.47],
               [-613.35,-944.05],[-613.06,-947.02]],
   },
+  // Parking pad beneath the two-space cover at 2819 San Gabriel.
+  { material: 'driveway',
+    outline: [[-708.05,-1014.02],[-700.43,-1013.59],[-700.74,-1006.73],[-708.44,-1007.14]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };

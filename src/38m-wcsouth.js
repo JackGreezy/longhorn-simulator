@@ -913,6 +913,7 @@ const SHOAL_AREA_SURVEY=[
 ];
 
 const NORTH_SURVEY_HOMES=[
+ ['2810 San Pedro Middle Cottage',{wall:'#aaa798',trim:'#c6c3b5',door:'#655e52',roof:'hip',porch:.19,bays:[.23,.76],offset:.49,facing:[1,0]}],
  ['905 West 28½ Street',{wall:'#d9d8cc',trim:'#e2dfd2',door:'#565b57',roof:'front',porch:.53,offset:.70,porchOffset:.71,bays:[.19,.43],highGable:true,entryGable:true,gableColor:'#deddd2',facing:[0,-1]}],
  ['605 West 28th Street',{wall:'#c5bcae',trim:'#ddd8cc',door:'#665a51',roof:'side',porch:.24,posts:2,flatPorch:true,offset:.48,bays:[.21,.78],facing:[0,-1]}],
  ['806 West 28½ Street',{wall:'#cbc9be',trim:'#e6e2d6',door:'#656861',roof:'hip',porch:.30,posts:2,entryGable:true,offset:.47,bays:[.19,.79],facing:[0,1]}],
@@ -937,7 +938,7 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
- {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?) Parking Canopy$/},
+ {k:'openParkingCanopy',re:/^(?:Zeta Tau Alpha (?:East|West)|Chi Omega|Nob Hill (?:East|Middle|West)|606 West 28th (?:East|West)|281[24] San Pedro(?: Unit [12])?|2819 San Gabriel) Parking Canopy$/},
  {k:'boardwalkLeon',re:/^Boardwalk Townhomes$/,sign:{t:'BOARDWALK',c:'#4f473c'}},
  {k:'hardinGrant',re:/^Hardin House Grant House$/,wing:{facade:'wedgewoodBrick',wall:'#ad925e',trim:'#b5a279',rail:'#5a6759',levels:1,rise:1.42,frontDirection:[0,-1]},sign:{t:'GRANT HOUSE',c:'#4c473b'}},
  {k:'hardinApartments',re:/^Hardin House Apartments$/,wing:{facade:'wedgewoodBrick',wall:'#bfad90',trim:'#b6aa91',rail:'#4e5246',levels:2,rise:.19,frontDirection:[1,0]}},
@@ -963,6 +964,8 @@ const SP=[
  {k:'georgianCondos',re:/^Georgian Condominiums$/,sign:{t:'THE GEORGIAN',c:'#ded9c5'}},
  {k:'phiKappaPsiEast',re:/^Phi Kappa Psi East Wing$/},
  {k:'neillCochranMuseum',re:/^Neill-Cochran House Museum$/},
+ {k:'pedroCottageC',re:/^2810 San Pedro Cottage C$/,sign:{t:'2810C',c:'#313638'}},
+ {k:'gabriel2819',re:/^2819 San Gabriel Street Duplex$/,sign:{t:'2819',c:'#706755'}},
  {k:'sanPedroPlexes',re:/^(?:2812 San Pedro (?:Street|Accessory Building)|2814 San Pedro Street Unit [12])$/},
  {k:'west28RearApartment',re:/^805 West 28½ Street Rear Apartment$/},
  {k:'sanPedro2833',re:/^2833 San Pedro Street$/},
@@ -8162,6 +8165,76 @@ function surveyedOffsetWings(G,b,eave,divide,profile){
  }
 }
 
+function pedroCottageC(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=edges.filter(e=>e.nx>.94&&e.L>3.8).sort((a,c)=>c.L-a.L)[0];
+ if(!front)return false;
+ const grade=Y(front.mx,front.mz),floor=grade+.25,eave=floor+2.63;
+ const wall='#b8b8a5',trim='#e8e1d1',brick='#a76f59',glass='#505955',door='#494d3f';
+ const inset=1.48,L=front.L;
+ for(const e of edges){
+  if(e===front)continue;
+  const d0=(e.ax-front.ax)*front.nx+(e.az-front.az)*front.nz;
+  const dd=e.ux*front.nx+e.uz*front.nz;
+  let start=0,end=e.L;
+  if(Math.abs(dd)>.05){
+   const at=(-inset-d0)/dd;
+   if(dd<0)start=clamp(at,0,e.L);else end=clamp(at,0,e.L);
+  }else if(d0>-inset)continue;
+  if(end-start<.27)continue;
+  const piece={...e,L:end-start,ax:e.ax+e.ux*start,az:e.az+e.uz*start};
+  const lower=yMinAlong(piece)-.13;
+  strip(G,piece,lower,eave,1,'saladoLaps',wall,0,()=>0,0);
+  if(piece.L>3.2)for(const k of [.31,.70])
+   historicSash(G,piece,piece.L*k,floor+.59,.044,Math.min(1.08,piece.L*.29),1.34,2,2,trim,glass);
+ }
+ strip(G,front,floor-.16,eave,1,'saladoLaps',wall,0,()=>0,-inset);
+ midrisePart(G,front,L/2,grade-.12,-inset/2,L,.37,inset+.07,brick);
+ midrisePart(G,front,L*.45,floor,-inset+.032,1.00,2.10,.10,door);
+ for(const u of [L*.19,L*.76])
+  historicSash(G,front,u,floor+.57,-inset+.045,1.03,1.37,2,2,trim,glass);
+ for(const k of [.055,.35,.65,.945]){
+  const u=L*k;
+  midrisePart(G,front,u,floor,.017,.102,eave-floor,.112,trim);
+  midrisePart(G,front,u,floor-.014,.024,.178,.14,.19,trim);
+ }
+ midrisePart(G,front,L/2,eave-.16,.02,L+.20,.14,.21,trim);
+ surveyedRoof(G,b.poly,front,eave,b.roof,'hip',b.roofColor,wall);
+ for(let j=0;j<5;j++){
+  const [x,,z]=PT(front,L*.45+(j%2?.04:-.09),0,.58+j*.62);
+  if(free(x,z))box(G,x,Y(x,z)+.015,z,.49,.035,.39,CO('#b9b4a4'),Math.atan2(front.uz,front.ux));
+ }
+ s._sign=sign(front,L*.055,floor+1.73,.064,s.sign.i,s.sign.c,.081);
+ return true;
+}
+
+function gabriel2819(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const front=edges.find(e=>e.nx<-.93&&e.L>7);
+ if(!front)return false;
+ const floor=Y(front.mx,front.mz)+.18,eave=floor+2.80,L=front.L;
+ const wall='#c4bca5',trim='#bab19f',glass='#505d61',wood='#7b7061';
+ for(const e of edges){
+  strip(G,e,yMinAlong(e)-.19,eave,1,'wedgewoodBrick',wall,0,()=>0,0);
+  const bays=Math.max(1,Math.round(e.L/4.6));
+  if(e===front)continue;
+  for(let j=0;j<bays;j++)
+   historicSash(G,e,(j+.5)*e.L/bays,floor+.70,.043,Math.min(1.42,e.L*.24),1.36,2,1,trim,glass);
+ }
+ surveyedRoof(G,b.poly,front,eave,b.roof,'hip',b.roofColor,wall);
+ const entry=L*.48,depth=1.13,width=Math.min(3.9,L*.48);
+ midrisePart(G,front,entry,floor-.17,depth/2,width,.18,depth+.16,'#a6a092');
+ midrisePart(G,front,entry,eave-.34,depth/2,width+.19,.24,depth+.21,wood);
+ for(const u of [entry-width*.44,entry+width*.44])
+  midrisePart(G,front,u,floor,depth-.04,.13,eave-floor-.26,.14,wood);
+ midrisePart(G,front,entry,floor,.085,1.05,2.16,.13,trim);
+ midrisePart(G,front,entry,floor+.04,.167,.91,2.09,.062,'#8e372c');
+ for(const u of [L*.19,L*.77])
+  historicSash(G,front,u,floor+.72,.063,Math.min(2.15,L*.29),1.39,3,1,trim,glass);
+ s._sign=sign(front,entry-.95,floor+1.61,.19,s.sign.i,s.sign.c,.089);
+ return true;
+}
+
 function pearlSanPedroApartments(b,s){
  const pearl=s.k==='pearl2800',G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
  const face=edges.filter(e=>e.nz>.87&&e.L>4).sort((a,c)=>c.L-a.L)[0];
@@ -9640,6 +9713,8 @@ function build(b,s){
  if(s.k==='phiKappaPsiEast')return phiKappaPsiEastWing(b);
  if(s.k==='neillCochranMuseum')return neillCochranMuseum(b);
  if(s.k==='pearl2800'||s.k==='pedro2816')return pearlSanPedroApartments(b,s);
+ if(s.k==='pedroCottageC')return pedroCottageC(b,s);
+ if(s.k==='gabriel2819')return gabriel2819(b,s);
  if(s.k==='sanPedroPlexes')return sanPedroPlexes(b);
  if(s.k==='west28RearApartment')return west28RearApartment(b);
  if(s.k==='sanPedro2833')return sanPedro2833(b);

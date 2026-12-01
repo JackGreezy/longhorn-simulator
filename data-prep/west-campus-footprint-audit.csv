@@ -418,7 +418,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 567606,-427.8,281.5,191.5,1911 NUECES ST,1911 Nueces Street,lidar,0.867,#8f8e95,West Campus,street-photo,1911 Nueces Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1062 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 568290,-406.6,-845.4,191.4,606 W 28TH ST,606 West 28th West Parking Canopy,austin-2023,0.998,#655150,West Campus,aerial,606 West 28th Street parking canopies,https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer | https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0
 353367,-1184.6,-37.1,191.3,1207 W 22ND HALF ST,,lidar,0.756,#716f73,West Campus,unreviewed,,
-569040,-721.7,-1005.4,191.2,2819 SAN GABRIEL ST,,austin-2023,0.998,#554f50,West Campus,unreviewed,,
+569040,-721.7,-1005.4,191.2,2819 SAN GABRIEL ST,2819 San Gabriel Street Duplex,austin-2023,0.998,#67645f,West Campus,partial-photo,2819 San Gabriel Street,https://www.atproperties.com/7746055/2819-san-gabriel-st-a-austin-texas-78705-unlockmls | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 677133,-688.3,-1210.4,191.1,909 W 29TH ST,909 W 29th Street,austin-2023,0.993,#454347,West Campus,street-photo,909 W 29th Street,https://texanacommercial.com/wp-content/uploads/2025/02/909-W-29th-St-Flyer.pdf | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 674885,-609.8,-1025.9,190.2,805 W 28TH HALF ST,805 West 28½ Street,austin-2023,0.996,#4a464a,West Campus,street-photo,805 West 28½ Street,https://austin.widen.net/view/pdf/4eqq2o6nmh/Appendix-C_Survey-Forms-1-page_FINAL_Part-1.pdf#page=108 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 718121,-564.4,-1014.8,190.0,2822 SALADO ST,2822 Salado Street,austin-2023,0.997,#6e6b6f,West Campus,street-photo,2822 Salado Street,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1287 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -597,7 +597,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 484713,-576.8,-1104.1,109.6,,,austin-2023,0.994,#737680,West Campus,unreviewed,,
 512899,-640.2,165.4,109.2,,,lidar,0.744,#817c83,West Campus,unreviewed,,
 484981,-987.5,227.3,109.1,1900 ROBBINS PL,1900 Robbins Place,lidar,0.82,#898a91,West Campus,street-photo,1900 Robbins Place,https://austin.widen.net/view/pdf/sxrczdj6gr/Appendix-C_Survey-Forms-1-page_FINAL_Part-2.pdf#page=1228 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
-699683,-664.2,-917.0,108.9,,,austin-2023,0.992,#534d49,West Campus,unreviewed,,
+699683,-664.2,-917.0,108.9,,2810 San Pedro Cottage C,austin-2023,0.992,#726e65,West Campus,street-photo,2810 San Pedro Cottage C,https://www.rent.com/r/2810-san-pedro-st-austin-tx-lv1580363353 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 224623,-1059.1,-10.9,106.8,,,austin-2023,0.998,#4c4c4f,West Campus,unreviewed,,
 698614,-464.6,-16.3,104.5,,,lidar,0.875,,West Campus,unreviewed,,
 530424,-396.3,-786.3,103.6,605 W 28TH ST,605 West 28th Street,austin-2023,0.998,#66646b,West Campus,aerial,605 West 28th Street,https://services.austintexas.gov/edims/document.cfm?id=26966#page=29 | https://data.austintexas.gov/resource/3syk-w9eu.json?permit_number=1983-003961%20BP | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
@@ -644,7 +644,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 530305,-649.2,177.1,74.1,,,osm,0.74,#716e76,West Campus,unreviewed,,
 720454,-481.4,-1053.0,73.8,,2826 Rio Grande Garage Apartment,austin-2023,0.998,#614a49,West Campus,street-photo,2826 Rio Grande garage apartment,https://www.atptx.org/wp-content/uploads/2021/01/Appendix_E6_Attachment_E_THC_Historic_Resources_Survey_Forms_January2025.pdf#page=127 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 526594,-769.4,-1162.2,71.5,,,austin-2023,1.0,#5c5856,West Campus,unreviewed,,
-714956,-643.0,-919.3,71.1,,,austin-2023,0.996,#47464a,West Campus,unreviewed,,
+714956,-643.0,-919.3,71.1,,2810 San Pedro Middle Cottage,austin-2023,0.996,#4b484c,West Campus,aerial,2810 San Pedro Middle Cottage,https://maps.austintexas.gov/gis/rest/Shared/AppraisalDistricts/MapServer/0 | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 568145,-594.8,-1090.0,71.0,,,austin-2023,0.994,#39333d,West Campus,unreviewed,,
 220038,-1024.0,176.8,70.4,,,lidar,0.828,#8a878b,West Campus,unreviewed,,
 714870,-857.6,-1176.6,70.0,,,austin-2023,1.0,#3c3d3b,West Campus,unreviewed,,
@@ -700,7 +700,7 @@ city_footprint_id,x_m,z_m,area_m2,city_street_address,simulator_building_label,f
 550730,-773.7,-1152.7,48.2,,,austin-2023,0.992,,West Campus,unreviewed,,
 391423,-1104.3,-185.6,47.8,,,osm,0.786,,West Campus,unreviewed,,
 676064,-401.6,213.5,47.8,,,lidar,0.8,#33333f,West Campus,unreviewed,,
-675945,-704.4,-1010.4,47.4,,,austin-2023,0.988,#6d6a71,West Campus,unreviewed,,
+675945,-704.4,-1010.4,47.4,,2819 San Gabriel Parking Canopy,austin-2023,0.988,#b8b8b1,West Campus,aerial,2819 San Gabriel Street,https://www.atproperties.com/7746055/2819-san-gabriel-st-a-austin-texas-78705-unlockmls | https://maps.austintexas.gov/image/rest/services/AerialMosaics/Aerials2025/ImageServer
 614080,-775.2,-1138.1,46.2,,,austin-2023,0.969,#444344,West Campus,unreviewed,,
 502573,-774.1,-1100.3,46.0,,,austin-2023,0.998,#66666b,West Campus,unreviewed,,
 656397,-988.3,92.5,46.0,,,lidar,0.776,#46444c,West Campus,unreviewed,,
