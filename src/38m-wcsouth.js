@@ -1312,6 +1312,14 @@ const SP=[
  {k:'longviewTerrace',re:/^Longview Terrace$/,sign:{t:'LONGVIEW TERRACE',c:'#e5e7df'}},
  {k:'preservationSquare',re:/^Preservation Square South Wing$/},
  {k:'westMlkGarage',re:/^1230 West MLK Parking Garage$/},
+ {k:'lamar2001',re:/^2001 North Lamar Boulevard$/,lamar:{style:'office',floors:1,rise:0,wall:'#ddd7c4',frame:'#4f5552',facing:[-1, 0.35]}},
+ {k:'lamar2003',re:/^2003 North Lamar Boulevard$/,lamar:{style:'office',floors:2,rise:0,wall:'#bd946f',frame:'#75644f',facing:[-1, 0]}},
+ {k:'lamar2201',re:/^2201 North Lamar Boulevard$/,lamar:{style:'designOffice',floors:2,rise:0,wall:'#b9b0a4',frame:'#50544d',facing:[-1, 0.1]}},
+ {k:'lamar2101west',re:/^2101 North Lamar West Building$/,lamar:{style:'residential',floors:3,rise:2.03,wall:'#aa8c71',frame:'#e0d5c2',facing:[-1, 0]}},
+ {k:'lamar2101east',re:/^2101 North Lamar East Building$/,lamar:{style:'residential',floors:3,rise:1.74,wall:'#b09577',frame:'#e1d6c4',facing:[-1, 0]}},
+ {k:'caswellSouthwest',re:/^Caswell Lofts Southwest Building$/,lamar:{style:'loft',floors:3,rise:0,wall:'#8f7468',frame:'#5c5e59',facing:[-1, 0]}},
+ {k:'caswellNorthwest',re:/^Caswell Lofts Northwest Building$/,lamar:{style:'loft',floors:3,rise:0,wall:'#8c766e',frame:'#5c5e59',facing:[-0.87, -0.49]}},
+ {k:'caswellSoutheast',re:/^Caswell Lofts Southeast Building$/,lamar:{style:'loft',floors:3,rise:0,wall:'#8d7569',frame:'#5c5e59',facing:[-1, 0]}},
  {k:'lamar1901',re:/^1901 North Lamar Boulevard$/},
  {k:'caswellClubhouse',re:/^Caswell Tennis Center$/},
  {k:'caswellCanopy',re:/^Caswell Tennis Center Canopy$/},
@@ -10719,6 +10727,55 @@ function westMlkGarage(b){
  return true;
 }
 
+function northLamarFrontage(b,s){
+ const G=gOf(GA,b.cx,b.cz),edges=edgesOf(b.poly,(x,z)=>insideP(b.poly,x,z));
+ const {style,floors,rise,wall,frame,facing}=s.lamar;
+ const front=edges.filter(e=>e.nx*facing[0]+e.nz*facing[1]>.70).sort((a,b)=>b.L-a.L)[0];
+ if(!front)return false;
+ const loft=style==='loft',residential=style==='residential',design=style==='designOffice';
+ const eave=b.roof-rise,roof=b.roof;
+ const ceiling=loft?3.13:residential?2.78:design?3.22:3.18;
+ const floor=eave-floors*ceiling-(loft?.32:.22);
+ const flatTrim=design?'#565a52':loft?'#b2aea6':frame;
+ const material=loft||style==='office'||design?'kirbyBrick':'saladoLaps';
+ for(const e of edges){
+  const base=Math.min(floor-.19,yMinAlong(e)-.24);
+  const onStreet=e.nx*facing[0]+e.nz*facing[1]>.68;
+  if(floor>base+.20)strip(G,e,base,floor,1,'dosRiosStone',loft?'#b1a698':'#b5ab9a',0,()=>0,0);
+  strip(G,e,floor,eave,Math.max(floors,1),material,wall,0,()=>0,0);
+  if(loft&&e.L>5&&!onStreet)
+   strip(G,e,floor+ceiling,eave,floors-1,'saladoLaps','#92908b',0,()=>0,.015);
+  midrisePart(G,e,e.L/2,eave-.20,.12,e.L+.19,.26,loft?.32:.43,flatTrim);
+  if(e.L<2.7)continue;
+  const bays=Math.max(1,Math.round(e.L/(loft?3.35:residential?3.64:3.45)));
+  const span=e.L/bays;
+  for(let level=0;level<floors;level++){
+   const y=floor+ceiling*level;
+   const glassWall=onStreet&&(!loft&&!residential)&&(floors===1||design&&level===1);
+   if(loft&&level>0&&!onStreet&&e.L>6){
+    midrisePart(G,e,e.L/2,y-.10,.57,e.L-.16,.19,1.11,'#878581');
+    midriseRail(G,e,.18,e.L-.18,y,1.08,'#4e504b');
+   }
+   for(let i=0;i<bays;i++){
+    const u=span*(i+.5),[x,,z]=PT(e,u,0,.12),ground=Y(x,z);
+    if(y+1.8<ground)continue;
+    const entry=e===front&&level===0&&i===Math.floor(bays/2);
+    const width=span*(glassWall?.93:residential?.48:loft?.62:.72);
+    if(entry){
+     const bottom=Math.max(y+.05,ground);
+     midrisePart(G,e,u,bottom,.09,Math.min(width,1.72),2.12,.15,loft?'#9c4034':'#4c5452');
+    }else{
+     const sill=glassWall?.18:.58;
+     historicSash(G,e,u,y+sill,.086,width,glassWall?ceiling-.39:loft?1.79:1.56,glassWall?2:residential?1:2,1,frame,'#48595b');
+    }
+   }
+  }
+ }
+ if(rise>0)surveyedRoof(G,b.poly,front,eave,roof,'hip',b.roofColor,wall);
+ else fillUp(G,[b.poly,...b.holes],roof,CO(b.roofColor));
+ return true;
+}
+
 function lamar1901(b){
  const G=gOf(GA,b.cx,b.cz),inside=(x,z)=>insideP(b.poly,x,z),edges=edgesOf(b.poly,inside);
  const facade=edges.filter(e=>e.nz>.5&&e.L>6).sort((a,c)=>c.L-a.L)[0];
@@ -11678,6 +11735,7 @@ function waltersOffice(b,s){
 }
 
 function build(b,s){
+ if(s.lamar)return northLamarFrontage(b,s);
  if(s.parkside)return parksideResidence(b,s.parkside);
  if(s.k==='waltersOffice')return waltersOffice(b,s);
  if(s.k==='openParkingCanopy')return openParkingCanopy(b);

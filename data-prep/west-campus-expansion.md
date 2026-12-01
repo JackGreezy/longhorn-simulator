@@ -33,7 +33,13 @@ Run `python data-prep/extend-west-campus.py ORIGINAL SOURCES OUTPUT` with Python
 - `osm-west.xml` from the same endpoint, bbox `-97.7536,30.2867,-97.7509,30.2922`.
 - `north.tif` and `west.tif` floating-point TIFF exports from USGS 3DEP with WGS84 input and output. The local extents are `(-1270, -1400, 1250, -630)` and `(-1270, -690, -1160, 1580)`; the raster sizes are `1261 × 386` and `56 × 1136`. Coordinates use the latitude and longitude origin in the script. TIFF georeferencing is read from its scale and tie point.
 
-The output bounds are `x [-1270, 1250]` and `z [-1400, 1580]`. Compile with the matching bounds in `src/00-head.js`.
+The first expansion outputs bounds `x [-1270, 1250]` and `z [-1400, 1580]`. The current playable bounds start at `x = -1360` after the North Lamar addition.
+
+### North Lamar addition
+
+Run `python data-prep/extend-north-lamar.py ORIGINAL SOURCES OUTPUT` after applying the West Campus site updates to the first expansion. The script retains the original elevation samples and adds a 90 m strip. Use the original `campus.json`, `mask.webp`, `mask-preview.webp` and `tone.jpg` as input and copy the four generated files to the project root. Supply the City footprint export above, an `osm.xml` extract for `-97.75375,30.28265,-97.75155,30.29085`, and `west.tif`. Prepare the TIFF as a GeoTIFF of 2 m elevation samples in the local coordinate system described above with WGS84 scale and tie point. Include the entire north–south map range and approximately 30 m of overlap east of the original west edge so the elevation datums can be aligned. The elevation samples came from the USGS 1 m Central Texas data tiles x61y335, x61y336, x62y335 and x62y336. [USGS National Map data](https://www.usgs.gov/programs/national-geospatial-program/national-map)
+
+The corridor uses the city's [West Campus boundary description](https://services.austintexas.gov/edims/document.cfm?id=277262#page=1) and [street centerlines](https://maps.austintexas.gov/gis/rest/Shared/Property/MapServer/1) to check omissions outside the earlier audit polygon. The audit includes 18 additional surveyed footprints along this edge. The addition places eight previously missing buildings and connects the Lamar road segments to the original map. The other ten already have geometry and await exterior verification. The web build pins terrain rasters and campus data to the game bundle by content hash so a cached asset from another build cannot shift the map.
 
 ## Roof colors
 

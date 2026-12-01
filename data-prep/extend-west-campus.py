@@ -60,9 +60,9 @@ def tags(item):
     return {t.get('k'): t.get('v') for t in item.findall('tag')}
 
 
-def read_osm(path):
+def read_osm(path, filenames=('osm.xml', 'osm-west.xml')):
     nodes, ways = {}, {}
-    for filename in ('osm.xml', 'osm-west.xml'):
+    for filename in filenames:
         for item in ET.parse(path / filename).getroot():
             if item.tag == 'node':
                 nodes[int(item.get('id'))] = (
@@ -75,18 +75,21 @@ def read_osm(path):
     return nodes, ways
 
 
-def terrain(row, sources):
+def terrain(row, sources, old_bounds=OLD, new_bounds=NEW):
+    x0, z0, x1, z1 = new_bounds
     _, step, ow, oh, encoded = row[:5]
     old = np.array(Image.open(BytesIO(base64.b64decode(encoded))), dtype=np.float32)
     old = (old[:, :, 0] * 256 + old[:, :, 1]) / 50
-    xs, zs = np.meshgrid(np.arange(X0, X1 + 1, step), np.arange(Z0, Z1 + 1, step))
-    xx, zz = (xs - OLD[0]) // step, (zs - OLD[1]) // step
+    xs, zs = np.meshgrid(np.arange(x0, x1 + 1, step), np.arange(z0, z1 + 1, step))
+    xx, zz = (xs - old_bounds[0]) // step, (zs - old_bounds[1]) // step
     extended = old[zz.clip(0, oh - 1), xx.clip(0, ow - 1)]
     inside = (xx >= 0) & (zz >= 0)
     for name, mask in (
-        ('north', zs < OLD[1]),
-        ('west', (xs < OLD[0]) & (zs >= OLD[1])),
+        ('north', zs < old_bounds[1]),
+        ('west', (xs < old_bounds[0]) & (zs >= old_bounds[1])),
     ):
+        if not np.any(mask):
+            continue
         img = Image.open(sources / (name + '.tif'))
         sx, sy, _ = img.tag_v2[33550]
         _, _, _, lon, lat, _ = img.tag_v2[33922]
@@ -96,7 +99,7 @@ def terrain(row, sources):
         valid = (ix > 0) & (iz > 0) & (ix < img.width - 1) & (iz < img.height - 1)
         samples = map_coordinates(elev, [iz, ix], order=1, mode='nearest')
         valid &= np.isfinite(samples) & (samples > 80) & (samples < 300)
-        seam = (zs - OLD[1]) if name == 'north' else (xs - OLD[0])
+        seam = (zs - old_bounds[1]) if name == 'north' else (xs - old_bounds[0])
         calibrate = inside & valid & (seam >= 0) & (seam <= 55)
         if not np.any(calibrate):
             raise ValueError('Missing terrain overlap for ' + name)
@@ -118,7 +121,12 @@ def building_polygon(row):
     return Polygon(rings[0], rings[1:]).buffer(0)
 
 
-def expand(rows, footprints, nodes, ways, ground, step):
+def expand(rows, footprints, nodes, ways, ground, step, old_bounds=OLD, new_bounds=NEW):
+    x0, z0, _, _ = new_bounds
+    world = box(*new_bounds)
+    old_area = box(*old_bounds)
+    new_area = world.difference(old_area)
+    extensions = new_area.buffer(20).intersection(world)
     previous = [building_polygon(r) for r in rows if r[0] == 'b']
     tree = STRtree(previous)
     osm_buildings, osm_tags = [], []
@@ -132,12 +140,12 @@ def expand(rows, footprints, nodes, ways, ground, step):
     added = []
     for f in sorted(footprints, key=lambda f: f['properties']['OBJECTID']):
         for poly in parts(transform(shape(f['geometry']), local, interleaved=False).buffer(0), 'Polygon'):
-            if poly.area < 14 or not EXTENSIONS.covers(poly.centroid):
+            if poly.area < 14 or not extensions.covers(poly.centroid):
                 continue
             if any(poly.intersection(previous[i]).area > poly.area * .4 for i in tree.query(poly)):
                 continue
             x, z = poly.representative_point().coords[0]
-            mid = float(ground[round((z - Z0) / step), round((x - X0) / step)])
+            mid = float(ground[round((z - z0) / step), round((x - x0) / step)])
             props = f['properties']
             height = props.get('MAX_HEIGHT')
             label, type_ = '', ''
@@ -159,7 +167,7 @@ def expand(rows, footprints, nodes, ways, ground, step):
             kind = 'l' if poly.area > 650 else 'u'
             added.append(['b', label, '', round(mid - 1.5, 1), round(mid, 1), round(mid + h, 1),
                           kind, rings, [], [], '#cbc3b2', 'austin-2023'])
-    road_area = NEW_AREA.buffer(8).intersection(WORLD)
+    road_area = new_area.buffer(8).intersection(world)
     for ids, t in ways.values():
         hw = t.get('highway')
         if hw not in ROAD_WIDTHS or t.get('tunnel') == 'yes' or t.get('area') == 'yes':
@@ -183,7 +191,7 @@ def expand(rows, footprints, nodes, ways, ground, step):
         if row[0] == 'r' and row[2] < 14:
             for x, z in zip(row[3][::2], row[3][1::2]):
                 p = Point(x, z)
-                if NEW_AREA.distance(p) < 23:
+                if new_area.distance(p) < 23:
                     old_points[x, z] = p
     if old_points:
         keys = list(old_points)
@@ -194,7 +202,7 @@ def expand(rows, footprints, nodes, ways, ground, step):
                 continue
             for x, z in zip(row[3][::2], row[3][1::2]):
                 p = Point(x,z)
-                if NEW_AREA.distance(p) > 9 or OLD_AREA.distance(p) > 8:
+                if new_area.distance(p) > 9 or old_area.distance(p) > 8:
                     continue
                 i = seam.nearest(p)
                 ox, oz = keys[i]
@@ -209,7 +217,7 @@ def expand(rows, footprints, nodes, ways, ground, step):
     def poi(x, z, tag):
         name = tag.get('name') or tag.get('brand')
         kind = tag.get('shop') or tag.get('amenity')
-        if not name or not kind or not EXTENSIONS.covers(Point(x,z)):
+        if not name or not kind or not extensions.covers(Point(x,z)):
             return
         if any(n == name and math.hypot(x-ox,z-oz) < 14 for n,ox,oz in old_pois):
             return
@@ -217,7 +225,7 @@ def expand(rows, footprints, nodes, ways, ground, step):
         added.append(['po',round(x, 1),round(z, 1),name,kind,''])
     for (x,z), tag in nodes.values():
         poi(x,z,tag)
-        if tag.get('natural') == 'tree' and NEW_AREA.covers(Point(x,z)):
+        if tag.get('natural') == 'tree' and new_area.covers(Point(x,z)):
             added.append(['t',round(x,1),round(z,1),8,2.8,0])
     for ids, tag in ways.values():
         if len(ids) < 4 or ids[0] != ids[-1]:
@@ -227,7 +235,7 @@ def expand(rows, footprints, nodes, ways, ground, step):
             q = p.representative_point()
             poi(q.x,q.y,tag)
             if ((tag.get('amenity') == 'parking' or tag.get('leisure') in ('park','garden'))
-                    and NEW_AREA.covers(q)):
+                    and new_area.covers(q)):
                 added.append(['g2' if tag.get('amenity') == 'parking' else 'g',flat(p.exterior.coords[:-1])])
     return added
 
@@ -287,7 +295,9 @@ def infill_existing(rows, footprints):
     return [r for r in rows if id(r) not in replace] + result
 
 
-def cover(rows, old_mask, old_tone, output):
+def cover(rows, old_mask, old_tone, output, old_bounds=OLD, new_bounds=NEW):
+    x0, z0, x1, z1 = new_bounds
+    new_area = box(*new_bounds).difference(box(*old_bounds))
     pavement = []
     for r in rows:
         if r[0] == 'r' and r[1] == 'r' and len(r[3]) > 2:
@@ -296,11 +306,13 @@ def cover(rows, old_mask, old_tone, output):
             p = Polygon(list(zip(r[1][::2], r[1][1::2]))).buffer(0)
         else:
             continue
-        if p.intersects(NEW_AREA):
+        if p.intersects(new_area):
             pavement.append(p)
     p = unary_union(pavement)
-    result = Image.new('RGB', ((X1-X0)*2, (Z1-Z0)*2))
-    for x,z,w,h in [(X0,Z0,X1-X0,OLD[1]-Z0), (X0,OLD[1],OLD[0]-X0,Z1-OLD[1])]:
+    result = Image.new('RGB', ((x1-x0)*2, (z1-z0)*2))
+    for x,z,w,h in [(x0,z0,x1-x0,old_bounds[1]-z0), (x0,old_bounds[1],old_bounds[0]-x0,z1-old_bounds[1])]:
+        if not w or not h:
+            continue
         surface = Image.new('L',(w,h))
         draw = ImageDraw.Draw(surface)
         for polygon in parts(p.intersection(box(x,z,x+w,z+h)),'Polygon'):
@@ -311,11 +323,11 @@ def cover(rows, old_mask, old_tone, output):
         dist = distance_transform_edt(a) - distance_transform_edt(~a)
         sd = (128+dist*39.7).clip(0,255).astype('uint8')
         layer = Image.fromarray(np.stack((255-sd,sd,sd*0),axis=-1))
-        result.paste(layer.resize((w*2,h*2),Image.Resampling.BILINEAR),((x-X0)*2,(z-Z0)*2))
-    result.paste(Image.open(old_mask),((OLD[0]-X0)*2,(OLD[1]-Z0)*2))
+        result.paste(layer.resize((w*2,h*2),Image.Resampling.BILINEAR),((x-x0)*2,(z-z0)*2))
+    result.paste(Image.open(old_mask),((old_bounds[0]-x0)*2,(old_bounds[1]-z0)*2))
     result.save(output / 'mask.webp',lossless=True,method=1)
-    tone = Image.new('L',((X1-X0)//2,(Z1-Z0)//2),132)
-    tone.paste(Image.open(old_tone),((OLD[0]-X0)//2,(OLD[1]-Z0)//2))
+    tone = Image.new('L',((x1-x0)//2,(z1-z0)//2),132)
+    tone.paste(Image.open(old_tone),((old_bounds[0]-x0)//2,(old_bounds[1]-z0)//2))
     tone.save(output/'tone.jpg',quality=92)
 
 

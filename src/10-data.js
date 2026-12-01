@@ -1,5 +1,7 @@
 /* ---------- data ---------- */
 let data,groundT,toneT,maskPx=null,maskWidth=0,maskHeight=0;
+const campusAssetUrls=/*CAMPUS_ASSET_URLS*/ {};
+const campusAsset=file=>campusAssetUrls[file]||file;
 const terrainPreview=document.querySelector('link[data-terrain-preview]')?.getAttribute('href');
 const loadCampusTexture=url=>new Promise((resolve,reject)=>new T.TextureLoader().load(url,texture=>{
   texture.colorSpace=T.NoColorSpace;
@@ -8,7 +10,7 @@ const loadCampusTexture=url=>new Promise((resolve,reject)=>new T.TextureLoader()
 },undefined,reject));
 async function loadCampusData(){
   if(window.CAMPUS)return window.CAMPUS;
-  const response=await fetch('campus.json',{signal:AbortSignal.timeout(25000)});
+  const response=await fetch(campusAsset('campus.json'),{signal:AbortSignal.timeout(25000)});
   if(!response.ok)throw new Error('Campus map request failed: '+response.status);
   return response.json();
 }
@@ -22,8 +24,8 @@ const countDownload=(points,promise)=>promise.then(result=>{
 try{
   [data,groundT,toneT]=await Promise.all([
     countDownload(20,loadCampusData()),
-    countDownload(12,loadCampusTexture(window.GROUND||terrainPreview||'mask.webp')),
-    countDownload(2,loadCampusTexture(window.TONE||'tone.jpg')),
+    countDownload(12,loadCampusTexture(window.GROUND||terrainPreview||campusAsset('mask.webp'))),
+    countDownload(2,loadCampusTexture(window.TONE||campusAsset('tone.jpg'))),
   ]);
   await loading?.phase(43,'Reading the campus map…');
   const mask=document.createElement('canvas');

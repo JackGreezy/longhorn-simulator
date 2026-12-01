@@ -1,4 +1,4 @@
-import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -27,8 +27,11 @@ try {
 
   const [webBundle] = (await readFile(join(dist, 'index.html'), 'utf8')).match(/game\.[0-9a-f]{16}\.js/) || [];
   if (!webBundle) throw new Error('Missing versioned game bundle.');
+  const versionedCampusAssets = (await readdir(dist)).filter(name =>
+    /^(campus|mask|mask-preview|tone)\.[0-9a-f]{16}\.(json|webp|jpg)$/.test(name)
+  );
   await mkdir(output);
-  for (const name of ['index.html', 'game.js', webBundle, 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'weather.json', 'directory', 'sitemap.xml', 'robots.txt']) {
+  for (const name of ['index.html', 'game.js', webBundle, 'vendor', 'guide-images', 'brand', 'favicon.ico', 'campus.json', 'mask.webp', 'mask-preview.webp', 'tone.jpg', 'weather.json', 'directory', 'sitemap.xml', 'robots.txt', ...versionedCampusAssets]) {
     await cp(join(dist, name), join(output, name), { recursive: true });
   }
   await writeFile(join(output, 'rooms.json'), JSON.stringify(archive));

@@ -5,7 +5,7 @@ const C=h=>new T.Color(h);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(pointer: coarse)').matches;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('pp.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pp.'+k,JSON.stringify(v))}catch{}}};
 const loading=window.campusLoading;
-const X0=-1270,X1=1250,Z0=-1400,Z1=1580;
+const X0=-1360,X1=1250,Z0=-1400,Z1=1580;
 
 /* ---------- title form ---------- */
 const YEARS={Freshman:'Route painted on the ground. Generous clock.',Junior:'Class marked on the map. Fair clock.',Senior:'Building code only. Tight clock.'};

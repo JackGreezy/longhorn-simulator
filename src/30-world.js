@@ -276,7 +276,7 @@ diffuseColor.rgb=col*mix(.82+.36*tn,1.,wall);`)};
  groundT.colorSpace=T.NoColorSpace;groundT.generateMipmaps=true;toneT.colorSpace=T.NoColorSpace;
  if(terrainPreview&&!window.GROUND)loadTerrainDetail=async()=>{
    try{
-     const detail=await loadCampusTexture('mask.webp');
+     const detail=await loadCampusTexture(campusAsset('mask.webp'));
      tm.map=detail;
      groundT.dispose();
      groundT=detail;

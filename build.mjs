@@ -1,6 +1,8 @@
 // Bundles src/*.js into dist/: web build, single-file build, and a wrapper-less page for artifact hosting.
 import{readFileSync as r,writeFileSync as w,mkdirSync,readdirSync,cpSync}from'node:fs';
 import{createHash}from'node:crypto';
+import { extname } from 'node:path';
+
 import {buildDirectory} from './build-directory.mjs';
 mkdirSync('dist',{recursive:true});
 const guideSteps=['classes','activities','routes','utrp-source','hornslink-source'];
@@ -10,7 +12,16 @@ const inlineGuide=Object.fromEntries(guideSteps.map(step=>[
 const webGuide=Object.fromEntries(guideSteps.map(step=>[step,'guide-images/'+step+'.jpg']));
 const source=readdirSync('src').sort().map((f,i)=>(i>0&&process.env.PROF?`(window.__t=window.__t||[]).push(['${f}',performance.now()|0]);\n`:'')+r('src/'+f,'utf8')).join('\n');
 const withGuide=images=>source.replace('/*PLAN_GUIDE_IMAGES*/ {}',()=>JSON.stringify(images));
-const game=withGuide(webGuide);
+const campusFiles=['campus.json','mask.webp','mask-preview.webp','tone.jpg'];
+const campusAssets=Object.fromEntries(campusFiles.map(file=>{
+ const content=r(file);
+ const extension=extname(file);
+ const hash=createHash('sha256').update(content).digest('hex').slice(0,16);
+ const name=file.slice(0,-extension.length)+'.'+hash+extension;
+ w('dist/'+name,content);
+ return [file,name];
+}));
+const game=withGuide(webGuide).replace('/*CAMPUS_ASSET_URLS*/ {}',()=>JSON.stringify(campusAssets));
 const webBundle='game.'+createHash('sha256').update(game).digest('hex').slice(0,16)+'.js';
 w('dist/'+webBundle,game);
 w('dist/game.js',game);
@@ -47,8 +58,8 @@ const meta=`<title>${title}</title>
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="${image}">
 <meta name="twitter:image:alt" content="${imageAlt}">`;
-const preloads='<link rel="preload" as="fetch" href="campus.json" crossorigin>'+
-  '<link rel="preload" as="image" href="mask-preview.webp" crossorigin data-terrain-preview>';
+const preloads='<link rel="preload" as="fetch" href="'+campusAssets['campus.json']+'" crossorigin>'+
+  '<link rel="preload" as="image" href="'+campusAssets['mask-preview.webp']+'" crossorigin data-terrain-preview>';
 const doc=(b,isWeb=false)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+meta+(isWeb?preloads:'')+'</head><body>'+b.replace(/^<title>Longhorn Simulator<\/title>/,'')+'</body></html>';
 const inlineLogo=b=>b.replace('src="brand/logo.png"', 'src="data:image/png;base64,'+r('brand/logo.png').toString('base64')+'"');
 w('dist/artifact.html',inlineLogo(h));
