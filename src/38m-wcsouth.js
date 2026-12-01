@@ -1203,6 +1203,12 @@ const SP=[
   yard:{facing:[-0.66,0.75],roof:'side',rise:0.46}},
  {k:'rear512847',re:/^2837 Pearl Street North Outbuilding$/,
   yard:{facing:[0,1],roof:'side',rise:0.48}},
+ {k:'rear215060',re:/^1211 West 22½ Street Rear Outbuilding$/,
+  yard:{facing:[0,1],roof:'side',rise:.56}},
+ {k:'rear592495',re:/^2830 Shoal Crest Avenue Outbuilding$/,
+  yard:{facing:[0,1],roof:'hip',rise:.84}},
+ {k:'rear724686',re:/^French House Co-op West Roof Extension$/,
+  yard:{facing:[-1,0],roof:'flat',rise:.18,door:false}},
  {k:'west22Estate1101',re:/^1101 West 22nd Street House$/,house:{facing:[0,-1],trim:'#e7dfcb',door:'#c4c2ad',stories:2,roof:'side',rise:1.23,finish:'saladoLaps',shutters:'#3f685c',bays:[.11,.28,.50,.72,.87],window:.92,sill:.60,plinth:'#966b53',porch:{kind:'portico',arched:true,depth:1.14,width:3.05,peak:.70}}},
  {k:'west22Triplex1101',re:/^1101 West 22nd Street Triplex$/,house:{facing:[0,-1],trim:'#708579',door:'#775e54',stories:2,roof:'hip',rise:1.26,finish:'saladoLaps',entries:3,bays:[.20,.80],window:1.55,sill:.40,porch:{kind:'portico',depth:1.35,width:4.26,peak:.77,rail:'#4f5755'}}},
  {k:'robbins1918',re:/^1918 Robbins Place$/,house:{facing:[1,0],trim:'#728276',door:'#d4cdb9',stories:2,roof:'hip',rise:1.43,finish:'wedgewoodBrick',bays:[.19,.79],window:1.28,porch:{kind:'portico',depth:.88,width:2.02,peak:.46}}},
@@ -9934,6 +9940,7 @@ function pearlAccessory(b,s){
  }
  if(s.roof==='flat')fillUp(G,[b.poly],roof,CO(b.roofColor));
  else surveyedRoof(G,b.poly,front,eave,roof,s.roof,b.roofColor,wall);
+ if(s.door===false)return true;
  const grade=Y(front.mx,front.mz),width=Math.min(s.wideEntry?3.4:.94,front.L*.73);
  const h=Math.min(s.wideEntry?2.15:1.91,eave-grade-.16);
  midrisePart(G,front,front.L*.5,grade,.061,width+.14,h+.09,.10,trim);

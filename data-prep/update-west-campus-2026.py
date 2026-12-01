@@ -4175,6 +4175,9 @@ def detail_historic_aerial_rear_roofs(records):
         ("909 West 23rd Street North Outbuilding", (-761.2, -84.5), "#b1aba0", "#77756b", None),
         ("2313 Shoal Creek Boulevard East Outbuilding", (-1124.3, -166.9), "#a9a69d", "#727778", None),
         ("2837 Pearl Street North Outbuilding", (-613.7, -1149.5), "#afafa2", "#92948b", None),
+        ("1211 West 22½ Street Rear Outbuilding", (-1212.9, -28.9), "#aaa497", "#795f50", None),
+        ("2830 Shoal Crest Avenue Outbuilding", (-876, -1098.7), "#a3a49b", "#757a7d", None),
+        ("French House Co-op West Roof Extension", (-650.3, 161.6), "#a8a59a", "#a6a7a0", None),
     ]
     for name, anchor, wall, roof, entry in sites:
         building, = [row for row in records if row[0] == "b" and tuple(row[7][0][:2]) == anchor]
