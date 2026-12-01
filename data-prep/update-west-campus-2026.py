@@ -3572,6 +3572,49 @@ def correct_historic_nueces_frontages(records):
             records.append(spur)
 
 
+def detail_san_gabriel_pearl_and_villas(records):
+    sites = [
+        ("2110 San Gabriel Street", (-853, 83.4), "#b5bb90", "#635e55",
+         (-844.7, 78.5), [(-848.20, 82.25), (-851.85, 87.05)]),
+        ("1907 Pearl Street", (-671.2, 274.1), "#e9e3cf", "#55554d",
+         (-691.53, 267.3), [(-690.9, 267.1)]),
+        ("Villas on 24th", None, "#d8d8ce", "#4a7379",
+         (-492.4, -194.37), [(-492.62, -193.08)]),
+    ]
+    for name, start, wall, roof, node, approach in sites:
+        row, = [r for r in records if r[0] == "b"
+                and (r[1] == name or (not r[1] and tuple(r[7][0][:2]) == start))]
+        row[1] = name
+        row.extend([None] * (15-len(row)))
+        row[10], row[13], row[14] = wall, roof, list(approach[-1])
+        if name == "2110 San Gabriel Street":
+            # One porch and roof model replaces the raw lidar step tier.
+            row[5], row[8] = 46.6, []
+        if name == "Villas on 24th":
+            grade = row[4]
+            tower = [(-496.2, -190.4), (-464.0, -187.6), (-466.7, -158.0), (-498.9, -160.8)]
+            crown = [(-493.8, -187.8), (-465.4, -185.4), (-467.1, -164.8), (-495.5, -167.2)]
+            row[5] = grade + 12.54
+            row[8] = [
+                [row[5], grade + 85.6, [[survey.flat(tower)]]],
+                [grade + 85.6, grade + 94.1, [[survey.flat(crown)]]],
+            ]
+        path = ["r", "f", 1.2, [value for point in [node, *approach] for value in point], ""]
+        if path not in records:
+            records.append(path)
+
+    for start, end, node in [
+        ((-692.3, 277.6), (-691.0, 260.3), sites[1][4]),
+        ((-498.9, -195.1), (-475.7, -192.5), sites[2][4]),
+    ]:
+        walk, = [r for r in records if r[:3] == ["r", "f", 2.6]
+                 and {start, end} <= set(zip(r[3][::2], r[3][1::2]))]
+        vertices = list(zip(walk[3][::2], walk[3][1::2]))
+        if node not in vertices:
+            offset = 2*vertices.index(end)
+            walk[3][offset:offset] = node
+
+
 def detail_pizza_press_and_north_housing(records):
     sites = [
         ("The Pizza Press", (-245.4, -516.9), "#efede5", "#96928a",
@@ -3781,6 +3824,7 @@ def main():
     detail_the_chimneys(records)
     detail_three_west_campus_apartments(records)
     detail_hole_in_the_wall(records)
+    detail_san_gabriel_pearl_and_villas(records)
     detail_pizza_press_and_north_housing(records)
     detail_longview_and_mark_twain(records)
     correct_avia_footprint(records)

@@ -81,7 +81,6 @@ slot('retail',[1,2].map(v=>(g)=>{const y0=TH-84;fr(g,'#8a8c8d',0,0,TW,TH);fr(g,'
 slot('gdoor',[(g)=>{fr(g,'#1b1d1f',0,0,TW,TH);for(let y=TH-84;y<TH;y+=5)fr(g,'#2d3033',0,y,TW,2);fr(g,'#d9b43a',0,TH-5,TW,5)}]);
 slot('union',[0,1].map(v=>(g,R)=>{fr(g,'#aeb6ba',0,0,TW,TH);for(let x=0;x<TW;x+=4)fr(g,'rgba(40,50,55,.12)',x,0,1,TH);
  flo((y,f)=>{fr(g,'rgba(70,80,85,.22)',0,y,TW,2);const c=GL[(R()*3)|0];if(v){fr(g,'#e9ecec',17,y+14,38,38);fr(g,'#3b3f42',19,y+16,34,34)}fr(g,c,23,y+19,26,26);fr(g,'rgba(255,255,255,.22)',23,y+19,26,6)})}));
-slot('villas',[(g,R)=>{fr(g,'#ecebe6',0,0,TW,TH);flo((y)=>{fr(g,'#cfcac0',16,y+4,40,4);fr(g,'#17181a',15,y+8,9,50);fr(g,'#17181a',48,y+8,9,50);fr(g,GL[(R()*3)|0],24,y+8,24,50);fr(g,'rgba(255,255,255,.2)',24,y+8,24,8);fr(g,'#d3cec4',0,y+60,TW,3)})}]);
 slot('glassbox',[(g)=>{fr(g,'#2c4d5a',0,0,TW,TH);for(let x=0;x<TW;x+=18)fr(g,'#6f9aa6',x,0,2,TH);flo((y)=>{fr(g,'#1b2d36',0,y+56,TW,8);fr(g,'rgba(255,255,255,.12)',0,y+6,TW,18)})}]);
 slot('moon',[0,1,2].map(v=>(g,R)=>{
  fr(g,v===1?'#515863':'#e9edeb',0,0,TW,TH);
@@ -938,6 +937,8 @@ const RECENT_SURVEY_FRONTAGES=[
 ];
 
 const SP=[
+ {k:'sanGabriel2110',re:/^2110 San Gabriel Street$/},
+ {k:'pearl1907',re:/^1907 Pearl Street$/,sign:{t:'1907',c:'#36493d'}},
  {k:'pizzaPress26',re:/^The Pizza Press$/,sign:{t:'THE PIZZA PRESS',c:'#292823'}},
  {k:'sanPedro2800',re:/^2800 San Pedro Street Duplex$/},
  {k:'rioHeights2813',re:/^Rio Heights Condominiums$/,sign:{t:'RIO HEIGHTS CONDOS',c:'#ffffff'}},
@@ -1140,7 +1141,7 @@ const SP=[
   ctint:'#c8c6bf',crown:'cap',bal:{p:4,c:'#dbd8cb'},sign:{t:'2400 NUECES',c:'#922f1f'}},
  {k:'sag',re:/^San Antonio Garage$/,sign:{t:'SAN ANTONIO GARAGE',c:'#f2eee4'}},
  {k:'union24',re:/^Union on 24th$/,sign:{t:'UNION ON 24TH',c:'#eae2d1'},cafe:{t:"JO'S",c:'#ffefe5'}},
- {k:'villas24',re:/^Villas on 24th$/,fl:29,pod:5,set:3,pst:'villas',tst:'villas',crown:'glass',pool:1,sign:{t:'VILLAS ON 24TH',c:'#15171a',on:'pod'}},
+ {k:'villas24',re:/^Villas on 24th$/,sign:{t:'VILLAS ON 24TH',c:'#e2ded1'}},
  {k:'standard',re:/^The Standard$/,fl:17,pod:6,measuredTower:true,pst:'stdP',psel:standardPodiumPanel,tst:'stdT',mech:1,sign:{t:'THE STANDARD',c:'#ffffff',on:'pod'}},
  {k:'icon',re:/^Icon$/,sign:{t:'ICON',c:'#ece9df'}},
  {k:'castilian',re:/^The Castilian$/,sign:{t:'AMERICAN CAMPUS',c:'#273d50'}},
@@ -3127,6 +3128,158 @@ function westCampusLoftGallery(b,profile){
   part(u,y,-1.35,1.29,1.08,2.58,profile.siding);
   historicSash(G,front,u,y+.51,-.034,1.02,.42,2,1,'#b8af9e','#56616a');
   part(u,y+1.08,-1.35,1.43,.09,2.67,b.roofColor||'#656057');
+ }
+ return true;
+}
+
+function sanGabriel2110(b){
+ const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+ const front=edges.find(e=>e.nx>.95&&e.L>7&&e.mx>-854);
+ if(!front)return false;
+ const grade=Y(...b.entrance),floor=grade+.22,eave=b.roof-3.22;
+ const blue='#657e83',wall=b.col,glass='#485e5d',sash='#879995',beam='#d4bd89',roof=b.roofColor;
+ for(const e of edges){
+  const porch=e===front;
+  const offset=porch?-1.6:0;
+  strip(G,e,b.base,floor,1,'flat','#999184',0,undefined,offset);
+  strip(G,e,floor,eave,1,'saladoLaps',wall,64,undefined,offset);
+  midrisePart(G,e,e.L/2,eave-.16,.051,e.L+.05,.20,.23,blue);
+  if(porch||e.L<3.2)continue;
+  const bays=Math.max(1,Math.floor(e.L/3.35));
+  for(let i=0;i<bays;i++)historicSash(G,e,e.L*(i+.5)/bays,floor+.55,.065,.93,1.36,2,2,blue,glass);
+ }
+ fillUp(G,[ring],eave-.05,CO(roof));
+ surveyedRoof(G,ring,front,eave,b.roof-.25,'hip',roof,wall);
+ const part=(u,y,d,w,h,t,col)=>midrisePart(G,front,u,y,d,w,h,t,col);
+ const L=front.L,entry=L*.53;
+ part(L/2,floor-.17,-.61,L+.02,.20,2.28,'#a49c89');
+ part(L/2,eave-.22,.16,L+.53,.22,.66,blue);
+ part(L/2,eave-.40,.28,L+.22,.17,.28,beam);
+ for(const u of [.28,L*.31,L-.22])part(u,floor,.15,.23,eave-floor-.32,.23,beam);
+ for(const u of [entry-.53,entry+.50]){
+  part(u,floor,-1.50,.92,2.12,.12,beam);
+  historicSash(G,front,u,floor+.89,-1.41,.69,1.03,1,1,beam,glass);
+ }
+ historicSash(G,front,L*.17,floor+1.14,-1.46,1.14,.80,4,3,blue,'#aeb6aa');
+ historicSash(G,front,L*.85,floor+.52,-1.46,.92,1.48,1,2,blue,glass);
+ for(const u of [L*.22,L*.77]){
+  const width=u<L*.5?1.63:1.36,top=u<L*.5?b.roof-.48:b.roof;
+  historicRoof(G,front,u-width,u+width,-.77,-5.15,eave+.40,top,0,[roof,roof,wall]);
+  if(u>L*.5){
+   historicSash(G,front,u-.48,eave+.55,-.70,.69,1.20,1,2,sash,glass);
+   historicSash(G,front,u+.48,eave+.55,-.70,.69,1.20,1,2,sash,glass);
+  }else part(u,eave+.73,-.70,.60,.42,.085,blue);
+ }
+ return true;
+}
+
+function pearl1907(b,s){
+ const G=gOf(GA,b.cx,b.cz),ring=b.poly,edges=edgesOf(ring,(x,z)=>insideP(ring,x,z));
+ const front=edges.find(e=>e.nx<-.95&&e.L>10);
+ if(!front)return false;
+ const grade=Y(...b.entrance),floor=grade+.18,eave=b.roof-2.17;
+ const wall=b.col,trim='#314d46',glass='#485553',roof=b.roofColor;
+ for(const e of edges){
+  strip(G,e,b.base,floor,1,'flat','#b7af9d',0,undefined,0);
+  strip(G,e,floor,eave,2,e===front?'flat':'saladoLaps',wall,0,undefined,0);
+  midrisePart(G,e,e.L/2,eave-.18,.105,e.L+.16,.21,.54,trim);
+  if(e===front||e.L<3.9)continue;
+  const bays=Math.max(1,Math.round(e.L/4.1));
+  for(let i=0;i<bays;i++)for(const y of [floor+.73,floor+3.63])
+   historicSash(G,e,e.L*(i+.5)/bays,y,.054,1.55,1.09,2,1,'#d8d3c0',glass);
+ }
+ fillUp(G,[ring],eave-.045,CO(roof));
+ surveyedRoof(G,ring,front,eave,b.roof,'hip',roof,wall);
+ const part=(u,y,d,w,h,p,c)=>midrisePart(G,front,u,y,d,w,h,p,c);
+ const entry=front.L*.50,archBase=floor+1.62,r=.80,facade=1.10;
+ historicRoof(G,front,entry-1.47,entry+1.47,facade+.19,.012,floor+2.57,floor+4.05,0,[roof,roof,wall]);
+ historicRoof(G,front,entry-1.55,entry+1.55,-.55,-4.8,eave+.27,b.roof-.20,0,[roof,roof,wall]);
+ part(entry,floor,.07,1.61,2.33,.10,'#3e4640');
+ part(entry,floor-.13,.66,2.96,.16,1.47,'#a8a294');
+ for(const side of [-1,1])part(entry+side*1.11,floor,.56,.63,2.59,1.12,wall);
+ const n=[front.nx,0,front.nz];
+ for(let i=0;i<12;i++){
+  const a=r*(i/6-1),c=r*((i+1)/6-1);
+  const curve=u=>archBase+Math.sqrt(Math.max(0,r*r-u*u));
+  qf(G,PT(front,entry+a,curve(a),facade),PT(front,entry+c,curve(c),facade),
+    PT(front,entry+c,floor+2.60,facade),PT(front,entry+a,floor+2.60,facade),n,CO(wall));
+ }
+ s._sign=sign(front,entry,floor+2.77,.22,s.sign.i,s.sign.c,facade+.21);
+ for(const u of [front.L*.20,front.L*.80]){
+  historicSash(G,front,u,floor+.72,.07,1.11,1.45,2,2,trim,glass);
+  historicSash(G,front,u,floor+3.34,.07,1.17,1.56,3,3,trim,glass);
+  part(u,floor+2.23,.19,1.43,.13,.45,trim);
+  part(u,floor+3.29,.22,1.42,.10,.45,trim);
+  part(u,floor+3.92,.42,1.4,.048,.048,trim);
+  for(let i=-3;i<=3;i++)part(u+i*.19,floor+3.34,.42,.037,.56,.049,trim);
+ }
+ return true;
+}
+
+function villasOn24th(b,s){
+ const G=gOf(GA,b.cx,b.cz),pod=b.poly,[tower,crown]=b.tiers;
+ const towerRing=tower.s[0][0],crownRing=crown.s[0][0];
+ const podEdges=edgesOf(pod,(x,z)=>insideP(pod,x,z));
+ const north=podEdges.find(e=>e.nz<-.9&&e.L>25);
+ if(!north)return false;
+ const pale='#deddd7',dark='#353b3b',glass='#40575e',podTop=b.roof;
+ for(const e of podEdges){
+  const grade=Math.min(b.mid,yMinAlong(e)),street=e.nz<-.88||e.nx<-.89;
+  strip(G,e,b.base,grade+.29,1,'flat','#a3a096',0,undefined,0);
+  strip(G,e,grade+.26,b.mid+3.9,1,street?'retail':'flat',street?'#b1bab8':'#655f58',0,undefined,0);
+  const bays=Math.max(1,Math.round(e.L/3.7)),w=e.L/bays;
+  strip(G,e,b.mid+3.9,podTop,3,'flat',dark,0,undefined,0);
+  for(let j=0;j<bays;j++){
+   const a=j*w,c=(j+1)*w,mid=(a+c)/2,y=b.mid+3.96,top=podTop-.06;
+   const norm=[e.nx,0,e.nz];
+   if(street){
+    // Folded metal panels change shade at the diagonal crease.
+    const A=PT(e,a+.035,y,.049),B=PT(e,c-.035,y,.049),C=PT(e,c-.035,top,.049),D=PT(e,a+.035,top,.049);
+    const fold=PT(e,mid,lerp(y,top,j%2?.34:.67),.29);
+    for(const [u,v,col] of [[A,B,'#55514c'],[B,C,'#6c675d'],[C,D,'#65645e'],[D,A,'#777267']])
+     tf(G,u,v,fold,norm,CO(col));
+   }else{
+    for(let f=0;f<3;f++)midrisePart(G,e,mid,y+f*(top-y)/3,.055,w,.23,.25,'#aaa29a');
+    midrisePart(G,e,a+.13,y,.067,.24,top-y,.22,'#ada29a');
+   }
+  }
+ }
+ fillUp(G,[pod,towerRing],podTop,CO('#afada7'));
+ const u=(-492.62-north.ax)/north.ux;
+ midrisePart(G,north,u,b.mid-.06,.071,4.55,3.28,.19,dark);
+ historicSash(G,north,u,b.mid+.07,.19,3.91,2.89,4,1,'#a1a4a3',glass);
+ midrisePart(G,north,u,b.mid+3.09,.80,5.08,.21,1.69,dark);
+ midrisePart(G,north,u,b.mid+3.31,.105,6.25,.59,.12,'#4a4944');
+ s._sign=sign(north,u,b.mid+3.61,.34,s.sign.i,s.sign.c,.18);
+
+ for(const e of edgesOf(towerRing,(x,z)=>insideP(towerRing,x,z))){
+  const bands=Math.max(1,Math.round(e.L/3.14)),w=e.L/bands;
+  const floors=25,fh=(tower.y1-tower.y0)/floors,normal=[e.nx,0,e.nz];
+  strip(G,e,tower.y0,tower.y1,floors,'curtain','#909fa4',0,undefined,.005);
+  for(let j=0;j<bands;j++){
+   const a=j*w,c=(j+1)*w;
+   const glassSeam=e.nx>.89?j===bands-1:e.nz>.89&&j===0;
+   if(glassSeam)continue;
+   const vertical=(j%3===1?.52:.33);
+   midrisePart(G,e,a+vertical*.5,tower.y0,.16,vertical,tower.y1-tower.y0,.27,pale);
+   for(let f=0;f<floors;f++){
+    const y=tower.y0+f*fh,h=(j+Math.floor(f/3))%4===0?.49:.23;
+    const tilt=(j+f)%2===0?.095:-.095;
+    qf(G,PT(e,a,y,.20),PT(e,c,y+.08,.20+tilt),PT(e,c,y+.08+h,.20+tilt),PT(e,a,y+h,.20),
+      normal,CO(h>.3?'#c1c2b9':pale));
+   }
+  }
+ }
+ fillUp(G,[towerRing,crownRing],tower.y1,CO('#aba9a0'));
+ for(const e of edgesOf(towerRing,(x,z)=>insideP(towerRing,x,z)))midriseRail(G,e,.16,e.L-.16,tower.y1,.02,'#4b5253');
+ for(const e of edgesOf(crownRing,(x,z)=>insideP(crownRing,x,z)))
+  strip(G,e,crown.y0,crown.y1,2,'glassbox','#94bdbe',0,undefined,0);
+ fillUp(G,[crownRing],crown.y1,CO('#64696a'));
+ // The architect locates the pool on the roof amenity level. Its spacing follows the available terrace.
+ const deck=edgesOf(towerRing,(x,z)=>insideP(towerRing,x,z)).find(e=>e.nz>.9);
+ if(deck){
+  midrisePart(G,deck,deck.L*.46,tower.y1+.015,-3.17,12.3,.18,3.20,'#c8c1ad');
+  midrisePart(G,deck,deck.L*.46,tower.y1+.20,-3.17,11.47,.06,2.58,'#518f99');
  }
  return true;
 }
@@ -10479,6 +10632,9 @@ function build(b,s){
  if(s.k==='mark')return markAustin(b,s);
  if(s.k==='block25East'||s.k==='block25West')return blockOn25th(b,s);
  if(s.k==='loneStarLofts')return loneStarLofts(b,s);
+ if(s.k==='sanGabriel2110')return sanGabriel2110(b);
+ if(s.k==='pearl1907')return pearl1907(b,s);
+ if(s.k==='villas24')return villasOn24th(b,s);
  if(s.k==='pizzaPress26')return pizzaPress26(b,s);
  if(s.k==='sanPedro2800')return sanPedro2800(b);
  if(s.k==='rioHeights2813')return rioHeights2813(b,s);

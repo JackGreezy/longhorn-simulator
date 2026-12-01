@@ -753,6 +753,13 @@ const westCampusPaving = [
               [-397.02,-915.07],[-396.88,-911.17],[-411.34,-911.43],[-430.62,-910.63],
               [-440.30,-910.56]],
   },
+  // 2110 San Gabriel parking apron and 1907 Pearl's west walk.
+  { material: 'driveway',
+    outline: [[-851.97,80.8],[-843.83,81.31],[-843.52,91.7],[-851.96,91.01]],
+  },
+  { material: 'concrete',
+    outline: [[-692.15,263.83],[-689.09,264.06],[-689.40,270.66],[-692.55,270.42]],
+  },
 ].map(surface => {
   const xs = surface.outline.map(([x]) => x), zs = surface.outline.map(([,z]) => z);
   return { ...surface, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
