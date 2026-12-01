@@ -1418,7 +1418,7 @@ if(jennsRear){
 
 /* ---- build meshes ---- */
 const solidM=mats.r,glassM=new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false}),litM=new T.MeshBasicMaterial({vertexColors:true});
-for(const[M2,m,cast,rcv]of[[GS,solidM,true,true],[GG,glassM,false,false],[GLT,litM,false,false]])for(const g of M2.values())if(g.p.length){const o=new T.Mesh(g.build(),m);o.castShadow=cast;o.receiveShadow=rcv;scene.add(o)}
+for(const[M2,m,cast,rcv]of[[GS,solidM,true,true],[GG,glassM,false,false],[GLT,litM,false,false]])for(const g of M2.values())if(g.p.length){const o=new T.Mesh(g.finish(),m);o.castShadow=cast;o.receiveShadow=rcv;scene.add(o)}
 const byCell=new Map();for(const s of TL){const k=Math.floor(s.x/250)+'|'+Math.floor(s.z/250);(byCell.get(k)||byCell.set(k,[]).get(k)).push(s)}
 for(const list of byCell.values())for(let i0=0;i0<list.length;i0+=32){const part=list.slice(i0,i0+32),rows=Math.ceil(part.length/2),CW=1024,CH=rows*128;
  const tex=canvas(CW,CH,(g)=>{part.forEach((s,i)=>{const cx0=(i%2)*512,cy0=Math.floor(i/2)*128;g.save();g.beginPath();g.rect(cx0,cy0,512,128);g.clip();g.translate(cx0,cy0);s.draw(g,512,128);g.restore()})});

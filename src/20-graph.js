@@ -49,7 +49,7 @@ if(targets['Tradition on Rio'])Object.defineProperty(targets,'Pointe on Rio',{va
 if(targets['House of Audre Lorde'])Object.defineProperty(targets,'Seneca Falls Cooperative',{value:targets['House of Audre Lorde']});
 if(targets['Hardin House Red House'])Object.defineProperty(targets,'The Quarters at Hardin House',{value:targets['Hardin House Red House']});
 /* ---------- renderer ---------- */
-let ren;try{ren=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){const message='Turn on browser hardware acceleration to load the 3D campus.';$('start').textContent=message;loading?.fail(message);return}
+let ren;try{ren=new T.WebGLRenderer({canvas:$('gl'),antialias:!touch,powerPreference:touch?'default':'high-performance'})}catch(e){const message='Turn on browser hardware acceleration to load the 3D campus.';$('start').textContent=message;loading?.fail(message);return}
 ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.4:1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.2,2600);scene.fog=new T.Fog('#bfe0ea',260,1500);
 const hemi=new T.HemisphereLight('#d4ecff','#b79f78',1.5),sun=new T.DirectionalLight('#fff1d0',2.9);

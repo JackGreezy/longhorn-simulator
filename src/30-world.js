@@ -3,10 +3,37 @@ await loading?.phase(54,'Building campus and terrain…');
 class Geo{constructor(){this.p=[];this.n=[];this.u=[];this.c=[]}
   tri(a,b,c,n,col,ua=[0,0],ub=[0,0],uc=[0,0]){this.p.push(...a,...b,...c);this.n.push(...n,...n,...n);this.u.push(...ua,...ub,...uc);for(let i=0;i<3;i++)this.c.push(col.r,col.g,col.b)}
   quad(a,b,c,d,n,col,u0=0,u1=0,v0=0,v1=0){this.tri(a,b,c,n,col,[u0,v0],[u0,v1],[u1,v1]);this.tri(a,c,d,n,col,[u0,v0],[u1,v1],[u1,v0])}
-  build(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));return g}}
+  build(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));return g}
+  finish(){
+    const g=touch?new T.BufferGeometry():this.build();
+    if(touch){
+      g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));
+      g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));
+      const normals=Int16Array.from(this.n,value=>Math.round(clamp(value,-1,1)*32767));
+      const colors=Uint8Array.from(this.c,value=>Math.round(clamp(value,0,1)*255));
+      g.setAttribute('normal',new T.BufferAttribute(normals,3,true));
+      g.setAttribute('color',new T.BufferAttribute(colors,3,true));
+    }
+    this.p=[];this.n=[];this.u=[];this.c=[];
+    return g;
+  }
+}
 const cells=new Map(),cell=(m,x,z)=>{const k=m+'|'+Math.floor(x/240)+'|'+Math.floor(z/240);return cells.get(k)||cells.set(k,new Geo()).get(k)};
 const UP=[0,1,0],WH=C('#ffffff');
-function canvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+function canvas(w,h,fn){
+  const c=document.createElement('canvas');
+  // Use the same drawing coordinates at a smaller backing size on phones.
+  const scale=touch&&w*h>=131072?Math.min(.75,1024/Math.max(w,h)):1;
+  c.width=Math.max(1,Math.round(w*scale));
+  c.height=Math.max(1,Math.round(h*scale));
+  const g=c.getContext('2d');
+  g.scale(c.width/w,c.height/h);
+  fn(g,w,h);
+  const t=new T.CanvasTexture(c);
+  t.colorSpace=T.SRGBColorSpace;
+  t.anisotropy=touch?2:8;
+  return t;
+}
 const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
@@ -274,7 +301,7 @@ float cu=smoothstep(-.34-ew,-.34+ew,sd.g)*(1.-as);float gut=smoothstep(0.,ew,sd.
 float ny=abs(normalize(vWN).y);float wall=1.-smoothstep(.60,.72,ny);vec3 wp=vWP;vec2 sb=vec2((wp.x+wp.z)*.8,wp.y*1.7);sb.x+=step(1.,mod(sb.y,2.))*.5;vec3 lime=mix(vec3(.60,.535,.42),vec3(.70,.635,.51),h2(floor(sb)))*(1.-.25*fd*max(ln(sb.x,.02),ln(sb.y,.03)));col=mix(col,lime,wall);
 diffuseColor.rgb=col*mix(.82+.36*tn,1.,wall);`)};
  groundT.colorSpace=T.NoColorSpace;groundT.generateMipmaps=true;toneT.colorSpace=T.NoColorSpace;
- if(terrainPreview&&!window.GROUND)loadTerrainDetail=async()=>{
+ if(terrainPreview&&!window.GROUND&&!touch)loadTerrainDetail=async()=>{
    try{
      const detail=await loadCampusTexture(campusAsset('mask.webp'));
      tm.map=detail;
@@ -304,7 +331,7 @@ const noiseTex=(a,d,n=900)=>rep(canvas(128,128,(g,w,h)=>{g.fillStyle=a;g.fillRec
 const herring=rep(canvas(256,256,(g,w,h)=>{g.fillStyle='#b9976a';g.fillRect(0,0,w,h);const u=32,cols=['#cfae7c','#c5a26f','#d8b988','#bd9966','#cba877'];for(let y=-2;y<10;y++)for(let x=-2;x<10;x++){const k=((x-y)%4+4)%4;if(k===0){g.fillStyle=cols[R()*5|0];g.fillRect(x*u+1,y*u+1,u*2-2,u-2)}else if(k===3){g.fillStyle=cols[R()*5|0];g.fillRect(x*u+1,y*u+1,u-2,u*2-2)}}}));
 const concT=rep(canvas(128,128,(g,w,h)=>{g.fillStyle='#d8cdb6';g.fillRect(0,0,w,h);for(let i=0;i<700;i++){g.fillStyle=`rgba(${R()<.5?'70,60,40':'255,255,255'},${R()*.12})`;g.fillRect(R()*w,R()*h,2,2)}g.fillStyle='rgba(90,80,60,.35)';g.fillRect(0,0,w,2);g.fillRect(0,0,2,h)}));
 const stepT=rep(canvas(64,64,(g,w,h)=>{g.fillStyle='#d9ccb0';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){g.fillStyle='#b3a587';g.fillRect(0,y,w,5);g.fillStyle='#efe5cd';g.fillRect(0,y+5,w,2)}}));
-const chunkAdd=(list,fn,mat,size=300)=>{const M=new Map();for(const w of list){const k=Math.floor(w.p[0][0]/size)+'|'+Math.floor(w.p[0][1]/size);let G=M.get(k);if(!G)M.set(k,G=new Geo());fn(G,w)}for(const G of M.values())if(G.p.length){const m=new T.Mesh(G.build(),mat);m.receiveShadow=true;scene.add(m)}};
+const chunkAdd=(list,fn,mat,size=300)=>{const M=new Map();for(const w of list){const k=Math.floor(w.p[0][0]/size)+'|'+Math.floor(w.p[0][1]/size);let G=M.get(k);if(!G)M.set(k,G=new Geo());fn(G,w)}for(const G of M.values())if(G.p.length){const m=new T.Mesh(G.finish(),mat);m.receiveShadow=true;scene.add(m)}};
 const isSp=w=>w.cls==='p'&&w.name==='Speedway';
 chunkAdd(ways.filter(w=>w.cls==='r'&&w.w>=9&&w.w<14),(G,w)=>{for(const p of runs(w.p))for(const o of[-.16,.16])ribbon(G,p,.14,C('#e0b63a'),.11,0,o)},gmat(null,8));
 chunkAdd(ways.filter(w=>w.cls==='r'&&/San Jacinto|Guadalupe|Dean Keeton|21st|Whitis|Rio Grande|24th/.test(w.name)&&w.w>=8&&w.w<20),(G,w)=>{const o=w.w/2-1.9;for(const p of runs(w.p))for(const e of[-1,1]){ribbon(G,p,.13,C('#f2f0ea'),.11,0,e*o);if(w.w>=13)ribbon(G,p,.13,C('#f2f0ea'),.11,0,e*(o-.6))}},gmat(null,8));
@@ -335,7 +362,8 @@ for(const k in targets){const{b,n}=targets[k];if(b.code==='DKR'||!b.code)continu
     if(!b.door)b.door=b.doors[0];continue}
   const s=segOf(b,n.x,n.z);if(!s)continue;const y=Y(s.px+s.n[0]*1.2,s.pz+s.n[1]*1.2)-.2,rot=Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]),G=cell('r',s.px,s.pz),P=(d,u=0)=>[s.px+s.n[0]*d+Math.cos(rot)*u,s.pz+s.n[1]*d+Math.sin(rot)*u];
   const p0=P(.2),p1=P(.42);box(G,p0[0],y-1,p0[1],4.2,5.2,.5,LS,rot);box(G,p1[0],y-1,p1[1],3,4.2,.2,C('#2d3a44'),rot);for(const u of[-.75,.75]){const q=P(.5,u);box(G,q[0],y,q[1],1.2,2.6,.1,C('#7d97a6'),rot)}const c=P(1.1);box(G,c[0],y+3.5,c[1],4.6,.3,2.2,LD,rot);b.door=[...P(1.2),y]}
-for(const[k,G]of cells){const m=new T.Mesh(G.build(),mats[k.split('|')[0]]);m.castShadow=m.receiveShadow=true;scene.add(m)}
+for(const[k,G]of cells){const m=new T.Mesh(G.finish(),mats[k.split('|')[0]]);m.castShadow=m.receiveShadow=true;scene.add(m)}
+cells.clear();
 
 /* ---------- trees, lamps ---------- */
 function merge(parts){const G=new Geo();for(const[g,m,col]of parts){const q=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m);q.computeVertexNormals();const c=C(col);G.p.push(...q.attributes.position.array);G.n.push(...q.attributes.normal.array);const k=q.attributes.position.count;for(let i=0;i<k;i++){G.u.push(0,0);G.c.push(c.r,c.g,c.b)}}return G.build()}

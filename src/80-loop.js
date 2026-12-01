@@ -99,7 +99,7 @@ ren.setAnimationLoop(t=>{
     loading?.ready();
     const directoryPlace=new URLSearchParams(location.search).get('place');
     if(directoryPlace)openDirectory('all',directoryPlace);
-    if(terrainPreview){
+    if(terrainPreview&&!touch){
       // Let the cover paint and accept input before downloading and uploading the large texture.
       setTimeout(()=>{
         if(window.requestIdleCallback)requestIdleCallback(loadTerrainDetail,{timeout:5000});

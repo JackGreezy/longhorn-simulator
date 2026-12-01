@@ -12205,7 +12205,8 @@ for(const s of SP){const L=blds.filter(b=>b.name&&s.re.test(b.name)&&!done.has(b
 /* generic mid and high rises (unnamed, 3+ floors, large footprints) so nothing in the zone stays a plain shell */
 for(const b of blds){if(done.has(b)||WN.some(p=>insideP(b.poly,p[0],p[1]))||b.name||b.code||b.house||!inReg(b)||trisOf()>TRI_MAX)continue;const H=Math.max(b.roof,b.top||0)-b.mid;if(H<9.5||areaR(b.poly)<500)continue;
  const g=GEN[hsh(Math.round(b.cx),Math.round(b.cz))%GEN.length];try{if(build(b,Object.assign({},g))){done.add(b);nBuilt++}}catch(err){console.warn('38m gen',err)}}
-const add=(M0,m)=>{for(const G of M0.values()){if(!G.p.length)continue;const o=new T.Mesh(G.build(),m);o.castShadow=m===AM;o.receiveShadow=true;scene.add(o)}};
+const builtTriangles=trisOf();
+const add=(M0,m)=>{for(const G of M0.values()){if(!G.p.length)continue;const o=new T.Mesh(G.finish(),m);o.castShadow=m===AM;o.receiveShadow=true;scene.add(o)}};
 add(GA,AM);add(GS,SM);
 if(cottagesShingles.size){
  const map=rep(canvas(128,128,g=>{
@@ -12223,10 +12224,10 @@ if(cottagesShingles.size){
  }));
  const material=new T.MeshLambertMaterial({map,vertexColors:true});
  for(const G of cottagesShingles.values()){
-  const mesh=new T.Mesh(G.build(),material);
+  const mesh=new T.Mesh(G.finish(),material);
   mesh.castShadow=mesh.receiveShadow=true;
   scene.add(mesh);
  }
 }
-window.__wcs38m={slots:DRW.length,built:nBuilt,tris:trisOf(),rep:REP,done:[...done].map(b=>b.name||('@'+Math.round(b.cx)+','+Math.round(b.cz)))};
+window.__wcs38m={slots:DRW.length,built:nBuilt,tris:builtTriangles,rep:REP,done:[...done].map(b=>b.name||('@'+Math.round(b.cx)+','+Math.round(b.cz)))};
 }catch(e){console.warn('38m wcsouth failed',e)}}

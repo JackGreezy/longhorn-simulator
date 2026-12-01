@@ -2,7 +2,7 @@
 const WX={cloud:0,rain:0,fog:0};
 const _wg=new T.Color();
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
-const SDEF=()=>({c:{sens:1,invY:false,view:'third',side:1},p:{fly:true,rivals:true,rivalF:1,chat:true,powerups:true,heat:true,traffic:true,crowd:2,infScoot:false,bigHead:false,lowG:false,wx:'live'},d:{quality:touch?1:2,fov:60,camDist:1,mapNames:true,mini:true,hud:1,clockwx:true,signs:true,reduce:false,vol:1},n:{names:true}});
+const SDEF=()=>({c:{sens:1,invY:false,view:'third',side:1},p:{fly:true,rivals:true,rivalF:1,chat:true,powerups:true,heat:true,traffic:true,crowd:2,infScoot:false,bigHead:false,lowG:false,wx:'live'},d:{quality:touch?0:2,fov:60,camDist:1,mapNames:true,mini:true,hud:1,clockwx:true,signs:true,reduce:false,vol:1},n:{names:true}});
 const SET=(()=>{const d=SDEF();let s={};try{s=store.get('settings',{})||{}}catch{}for(const g in d)for(const k in d[g]){const v=s[g]&&s[g][k];if(v!==undefined&&typeof v===typeof d[g][k]&&(typeof v!=='number'||isFinite(v)))d[g][k]=v}return d})();
 const saveSet=()=>store.set('settings',SET);
 const reduced=()=>calm||SET.d.reduce;
