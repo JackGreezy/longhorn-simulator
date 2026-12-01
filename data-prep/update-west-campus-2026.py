@@ -3477,6 +3477,8 @@ def correct_addressed_footprints(records):
 
 # Audit ID: (former building, status, interior point, measured model area).
 REMOVED_FOOTPRINTS = {
+    714831: ("Former Summit Apartments west building, 1008 West 25½", "demolished", (-866.78, -463.10), 366.41),
+    718850: ("Former Summit Apartments east building, 1008 West 25½", "demolished", (-849.65, -458.20), 310.87),
     465626: ("Former duplex at 2609 San Pedro", "demolished", (-612.2, -613.7), 127.52),
     503673: ("Former apartments at 1900 San Gabriel", "demolished", (-886.2, 246.1), 1207.12),
     485079: ("Former apartments at 1904 San Gabriel", "demolished", (-883.3, 219.9), 294.95),

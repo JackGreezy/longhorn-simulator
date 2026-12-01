@@ -87,6 +87,46 @@
   const mesh=new T.Mesh(G.build(),mats.r);
   scene.add(mesh);
  }
+ // West Forty, 1008 West 25½. November 20, 2026 street photos show
+ // the cleared site and street barriers. See wc-exterior-references.md.
+ {
+  const G=new Geo(),westNorth=[-877.8,-481.92],eastNorth=[-841.35,-479.56];
+  const eastSouth=[-844.25,-440.75],westSouth=[-880.58,-442.49];
+  const screen=C('#303130'),post=C('#656663'),soil=C('#9b8769');
+  const lot=[westNorth,eastNorth,eastSouth,[-865.2,-440.94],[-869.5,-441.25],westSouth];
+  const ground=(u,v)=>{
+   const x=lerp(lerp(westNorth[0],eastNorth[0],u),lerp(westSouth[0],eastSouth[0],u),v);
+   const z=lerp(lerp(westNorth[1],eastNorth[1],u),lerp(westSouth[1],eastSouth[1],u),v);
+   return [x,Y(x,z)+.094,z];
+  };
+  for(let i=0;i<14;i++)for(let j=0;j<15;j++)
+   G.quad(ground(i/14,j/15),ground(i/14,(j+1)/15),ground((i+1)/14,(j+1)/15),ground((i+1)/14,j/15),UP,soil);
+  for(let side=0;side<lot.length;side++){
+   const a=lot[side],b=lot[(side+1)%lot.length];
+   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+   const angle=Math.atan2(dz,dx),count=Math.ceil(length/2.28);
+   const at=(s,d=0)=>{
+    const x=lerp(a[0],b[0],s)-dz/length*d,z=lerp(a[1],b[1],s)+dx/length*d;
+    return [x,Y(x,z),z];
+   };
+   addSeg(a,b);
+   for(let i=0;i<count;i++){
+    const [x,y,z]=at((i+.5)/count);
+    box(G,...at(i/count),.075,2.12,.075,post,angle);
+    box(G,x,y+.035,z,length/count+.02,1.96,.054,screen,angle);
+    if(side<2||side===lot.length-1)continue;
+    const [cx,cy,cz]=at((i+.5)/count,-.65);
+    const paint=(i+side)%2?ORG:WHT;
+    box(G,cx,cy,cz,length/count-.10,.30,.51,paint,angle);
+    box(G,cx,cy+.30,cz,length/count-.19,.43,.32,paint,angle);
+    for(const u of [-.31,.31])
+     box(G,cx+dx/length*u+dz/length*.168,cy+.42,cz+dz/length*u-dx/length*.168,.19,.095,.023,screen,angle);
+   }
+  }
+  const mesh=new T.Mesh(G.build(),mats.r);
+  mesh.castShadow=mesh.receiveShadow=true;
+  scene.add(mesh);
+ }
  /* UT Whitis Court Residence Hall (CP1003754), Whitis Ave, work 2024-06-12 to 2027-06-01 */
  site([[-164,-571],[-77,-563],[-83,-484],[-172,-493]],[-122,-528],-.4,1);
  /* UT Law residence hall, NW corner of E Dean Keeton St and Medical Arts St, groundbreaking Mar 2026, opens Aug 2028 */
