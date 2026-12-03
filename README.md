@@ -45,6 +45,8 @@ Upload the staged folder or ZIP to Cloudflare Pages. The included Worker serves 
 
 Online free roam uses a separate Cloudflare Worker. Deploy it with `wrangler deploy --config online/wrangler.jsonc`, then add the `CAMPUS_ROOM` Durable Object binding on the production Pages project, pointing at the `CampusRoom` class in `longhorn-campus-room`. Deploy Pages after saving the binding and confirm `GET /api/online` returns `{"online":true,"players":0}` when nobody is connected. The free roam HUD shows the number of connected players and lets players join or leave the online campus. Online sessions share Austin time and keep chat in memory.
 
+The title screen's lifetime plays total comes from `GET /api/plays`. The public site records one play per browser tab session after the player moves a cumulative meter with movement controls. The counter uses its own Durable Object instance and an anonymous session ID to deduplicate retries and reloads. Open `https://longhornsimulator.com/?qa=1` when testing in production. Test mode stays on for that tab across refreshes.
+
 The packaged room archive works without setup. For current course updates, configure an approved HTTPS `PP_COURSE_SCHEDULE_URL` serving a Longhorn Rooms snapshot, or set `PP_COURSE_SCHEDULE_FILE` to a snapshot while building. The source snapshot includes `meta.termCode`, `meta.termLabel`, `meta.captured`, and room meetings under `buildings`. For new terms, include `meta.classDates.first`, `meta.classDates.last`, and `meta.classDates.breaks` as Austin calendar dates.
 
 ## Credits

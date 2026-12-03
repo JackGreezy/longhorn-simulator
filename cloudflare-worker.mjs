@@ -43,6 +43,16 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { method } = request;
+    if (url.pathname === '/api/plays') {
+      if (method !== 'GET' && method !== 'POST') {
+        return new Response(null, { status: 405, headers: { Allow: 'GET, POST' } });
+      }
+      if (method === 'POST' && request.headers.get('Origin') !== url.origin) {
+        return new Response(null, { status: 403 });
+      }
+      if (!env.CAMPUS_ROOM) return response({ error: 'Play counter is unavailable.' }, { status: 503 });
+      return env.CAMPUS_ROOM.get(env.CAMPUS_ROOM.idFromName('lifetime-plays')).fetch(request);
+    }
     if (url.pathname === '/api/online') {
       if (method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
       if (!env.CAMPUS_ROOM) return response({ error: 'Online campus is unavailable.' }, { status: 503 });

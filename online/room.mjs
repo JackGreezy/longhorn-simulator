@@ -1,6 +1,7 @@
 // The live room keeps positions and rate limits in memory. Hibernating
 // sockets carry only their server-generated identifiers across wakeups.
 const MAX_PLAYERS = 48;
+const playSessionId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const validNumber = (n, min, max) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
 const nickname = value => String(value ?? '').slice(0, 60).replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 18) || 'Student';
 
@@ -30,6 +31,7 @@ export class CampusRoom {
   }
 
   fetch(request) {
+    if (new URL(request.url).pathname === '/api/plays') return this.lifetimePlays(request);
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return Response.json({ online: true, players: this.players.size }, { headers: {
         'Cache-Control': 'no-store',
@@ -47,6 +49,29 @@ export class CampusRoom {
     server.send(JSON.stringify({ type: 'hello', id, now: Date.now(), peers, players }));
     this.broadcast({ type: 'presence', players }, server);
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  lifetimePlays(request) {
+    const sessionId = request.headers.get('X-Play-Session');
+    if (request.method === 'POST' && !playSessionId.test(sessionId)) {
+      return new Response(null, { status: 400 });
+    }
+
+    const { sql } = this.ctx.storage;
+    if (!this.playsInitialized) {
+      sql.exec(`CREATE TABLE IF NOT EXISTS play_sessions (id TEXT PRIMARY KEY NOT NULL);
+        CREATE TABLE IF NOT EXISTS play_total (singleton INTEGER PRIMARY KEY, plays INTEGER NOT NULL);
+        INSERT INTO play_total VALUES (1, 0) ON CONFLICT DO NOTHING;
+        CREATE TRIGGER IF NOT EXISTS count_play AFTER INSERT ON play_sessions
+          BEGIN UPDATE play_total SET plays = plays + 1 WHERE singleton = 1; END;`);
+      this.playsInitialized = true;
+    }
+    if (request.method === 'POST') {
+      sql.exec('INSERT INTO play_sessions (id) VALUES (?) ON CONFLICT DO NOTHING', sessionId);
+    }
+    return Response.json(sql.exec('SELECT plays FROM play_total WHERE singleton = 1').one(), {
+      headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+    });
   }
 
   broadcast(event, except) {

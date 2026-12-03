@@ -44,6 +44,7 @@ function tick(dt){
     const n=Math.ceil(me.v*dt/.25)||1,ox=me.x,oz=me.z;for(let i=0;i<n;i++){const px=me.x,pz=me.z;me.x+=Math.sin(me.yaw)*me.v*dt/n;me.z-=Math.cos(me.yaw)*me.v*dt/n;if(ins){insCollide();continue}{const r=hAt(me.x,me.z),r0=hAt(px,pz);if(st.fly||r0>-90&&me.y>=r0-.9){/* in the air or up on a roof: only a wall taller than you stops you */if(r>-90&&r>me.y+.45){const nx=me.x,nz=me.z;const bl=(x,z)=>{const h=hAt(x,z);return h>-90&&h>me.y+.45};if(!bl(nx,pz))me.z=pz;else if(!bl(px,nz))me.x=px;else{me.x=px;me.z=pz}}me.x=clamp(me.x,westWalkBound(me.z,30),X1-30);me.z=clamp(me.z,Z0+30,Z1-30);continue}}collide(me);
       const g0=floorAt(px,pz,me.y),lim=(x,z)=>floorAt(x,z,me.y+.1)-Math.max(g0,me.air?me.y:g0)>.34;if(lim(me.x,me.z)){const nx=me.x,nz=me.z;if(!lim(nx,pz))me.z=pz;else if(!lim(px,nz))me.x=px;else{me.x=px;me.z=pz}}}
     const moved=Math.hypot(me.x-ox,me.z-oz);st.dist+=moved;const pp=Math.floor(me.ph/Math.PI);me.ph+=moved*(st.ride>0?0:1.25);if(Math.floor(me.ph/Math.PI)!==pp)step();
+    if(mag>.05&&moved>0)playCounter.move(moved);
     st.slow-=dt;st.boost-=dt;st.moon-=dt;st.freeze-=dt;st.chill-=dt;st.wings-=dt;st.bless-=dt;if(st.chill>0){st.cool=100;st.hot=false}if(st.ride>0){st.ride-=dt;if(st.ride<=0){me.sc.visible=false;toast('The scooter battery died.')}}
     st.shade=ins?true:shaded(me.x,me.z,sd);const heatk=.55+sd.y*.6;
     st.cool=clamp(st.cool+dt*(st.shade?(run?1.5:9):(run?-5.2:mag?-1.8:-1.2)*heatk),0,100);if(st.cool<=0&&!st.hot){st.hot=true;toast('You overheated. Find shade or water.');blip(140,.4)}if(st.cool>28)st.hot=false;
