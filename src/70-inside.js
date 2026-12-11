@@ -1,25 +1,25 @@
-/* ---------- inside buildings: real room numbers, made-up hallways ---------- */
-let ins=null;const FL=r=>{const m=/(\d)/.exec(r);return m?+m[1]:1};
-function floorsOf(k){const R=ROOMS[k]||[],f={};for(const r of R)(f[FL(r)]=f[FL(r)]||[]).push(r);return f}
-const CUSTOM_IN={};/* buildings with their own hand-built interiors: CODE -> fn(room) */
-function enter(k,room){const t=targets[k];if(!t)return;if(CUSTOM_IN[k])try{if(CUSTOM_IN[k](room)!==false)return}catch{}const f=floorsOf(k),list=Object.keys(f).map(Number).sort((a,b)=>a-b),fl=room&&ROOMS[k]?.includes(room)?FL(room):list.includes(1)||!list.length?1:list[0];
-  const keep=ins?ins.out:{x:me.x,z:me.z,yaw:me.yaw,y:me.y};if(ins)dispose();hideBubbles();st.fly=false;speedUi();ins={k,b:t.b,f,list:list.includes(1)?list:[1,...list],out:keep,want:room&&ROOMS[k]?.includes(room)?room:ins?.want};st.ride=0;me.sc.visible=false;buildFloor(1,true);$('mini').hidden=true;
-  toast(ins.want?`Room ${ins.want} is on floor ${FL(ins.want)}. ${FL(ins.want)===1?'Follow the hall.':'Take the elevator.'}`:list.length?'The elevator is on your right. Room numbers are real; the hallway layout is not surveyed.':'No classroom numbers on file for this building.',5)}
+/* ---------- building interiors ---------- */
+let ins=null,stadiumEntryPrompt=()=>null;
+const FL=r=>{const m=/(\d)/.exec(r);return m?+m[1]:1};
+function floorsOf(k){const f={};for(const r of ROOMS[k]||[])(f[FL(r)]??=[]).push(r);return f}
+const CUSTOM_IN={};
+
+/* DKR retains its explicitly labeled stadium preview while full plans are verified. */
+const canEnterBuilding=key=>key==='DKR'&&Object.hasOwn(CUSTOM_IN,key);
+const publicFloorPlans={
+  DKR:'https://texaslonghorns.com/sports/2026/9/2/DKRmap',
+  PCL:'https://www.lib.utexas.edu/visit-us/locations/pcl/floor-plan',
+  UNB:'https://universityunions.utexas.edu/visit/texas-union/floor-plan-maps',
+  WCP:'https://universityunions.utexas.edu/visit/wcp',
+};
+function enter(k){
+  if(!canEnterBuilding(k)||!targets[k])return false;
+  return CUSTOM_IN[k]()!==false;
+}
 function dispose(){ins.scene.traverse(o=>{if(o===me.g||me.g.getObjectById(o.id))return;if(o.geometry)o.geometry.dispose();const m=o.material;if(m)for(const x of[].concat(m)){if(x.map)x.map.dispose();x.dispose()}});scene.add(me.g)}
 function leave(){if(!ins)return;const o=ins.out;dispose();ins=null;$('mini').hidden=false;me.x=o.x;me.z=o.z;me.y=o.y;me.yaw=o.yaw+Math.PI;camYaw=me.yaw;me.v=0;collide(me)}
-function buildFloor(n,fromDoor){const s=new T.Scene();s.background=C('#d9d6cd');s.add(new T.HemisphereLight('#fffaf0','#d2c7b4',3.1));const dl=new T.DirectionalLight('#fff',.7);dl.position.set(3,9,4);s.add(dl);
-  const rooms=(ins.f[n]||[]).slice().sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),half=Math.ceil(rooms.length/2),RW=9,RD=9,X1i=14+Math.max(1,half)*RW+6,G=new Geo(),W=C('#eee8db'),BASE=C('#bf5700'),FLO=C('#b9b3a6'),CE=C('#f4f1ea'),segI=[],H=3.3;
-  const wall=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0);if(L<.05)return;const r=Math.atan2(z1-z0,x1-x0);box(G,(x0+x1)/2,0,(z0+z1)/2,L,H,.16,W,r);box(G,(x0+x1)/2,0,(z0+z1)/2,L,.14,.2,BASE,r);segI.push([x0,z0,x1,z1])},door=(x,z0,z,dir)=>{};
-  G.quad([-1,0,-13],[-1,0,13],[X1i+1,0,13],[X1i+1,0,-13],UP,FLO);G.quad([-1,H,-13],[X1i+1,H,-13],[X1i+1,H,13],[-1,H,13],[0,-1,0],CE);
-  /* lobby */wall(0,-7,0,-2);wall(0,2,0,7);wall(0,-7,12,-7);wall(0,7,12,7);wall(12,-7,12,-2.6);wall(12,2.6,12,7);if(n!==1)wall(0,-2,0,2);else{box(G,-.05,0,0,.1,2.9,3.9,C('#86a6b6'));box(G,0,0,0,.14,2.9,.1,C('#444'));segI.push([0,-2,0,2])}
-  /* elevator */box(G,9.5,0,6.86,2.6,2.6,.12,C('#8c8f92'));box(G,9.5,0,6.78,.06,2.6,.06,C('#3b3b3b'));
-  const labels=[];const plate=(x,y,z,ry,txt,on,w=1.1)=>{const m=new T.Mesh(new T.PlaneGeometry(w,w*.36),new T.MeshBasicMaterial({map:canvas(256,92,(g,W2,H2)=>{g.fillStyle=on?'#bf5700':'#15233f';g.fillRect(0,0,W2,H2);g.fillStyle='#fff';g.font='800 46px Besley,Georgia,serif';g.textAlign='center';g.textBaseline='middle';const k=Math.min(1,(W2-20)/g.measureText(txt).width);g.save();g.translate(W2/2,H2/2+3);g.scale(k,1);g.fillText(txt,0,0);g.restore()})}));m.position.set(x,y,z);m.rotation.y=ry;s.add(m)};
-  plate(9.5,2.95,6.74,Math.PI,'ELEVATOR',false,1.7);plate(6,2.3,-6.88,0,ins.b.name,true,6);plate(6,1.35,-6.88,0,'FLOOR '+n,false,1.8);if(n===1)plate(.12,3.08,0,Math.PI/2,'EXIT',false,1);
-  /* hall and rooms */const cells=[];for(const side of[-1,1]){const zz=side*2.6;let px=12;for(let i=0;i<Math.max(1,half);i++){const r=rooms[i*2+(side>0?1:0)],x0=14+i*RW,xc=x0+RW/2;if(r){wall(px,zz,xc-.75,zz);px=xc+.75;box(G,xc-.8,0,zz,.1,2.4,.24,C('#6b4a30'));box(G,xc+.8,0,zz,.1,2.4,.24,C('#6b4a30'));box(G,xc,2.3,zz,1.7,1,.16,W);plate(xc+1.35,1.7,zz-side*.1,side>0?Math.PI:0,ins.k+' '+r,ins.want===r);
-     const zb=side*(2.6+RD);wall(x0,zz,x0,zb);wall(x0+RW,zz,x0+RW,zb);wall(x0,zb,x0+RW,zb);box(G,x0+.12,1,side*(2.6+RD/2),.06,1.3,5.5,C('#f9fbfa'));box(G,x0+1.3,0,side*(2.6+RD/2)-side*2,1.4,.95,.6,C('#7c6149'));for(let a=0;a<4;a++)for(let q=0;q<5;q++){const dx=x0+3.2+a*1.45,dz=side*(2.6+1.6+q*1.5);box(G,dx,.68,dz,.5,.05,.7,C('#c9b48f'));box(G,dx,0,dz,.06,.68,.06,C('#555'));box(G,dx+.5,.42,dz,.42,.05,.42,C('#3d4a57'));box(G,dx+.7,.42,dz,.05,.45,.42,C('#3d4a57'));box(G,dx+.5,0,dz,.06,.42,.06,C('#555'))}
-     cells.push({r,x0,x1:x0+RW,z0:Math.min(zz,zb),z1:Math.max(zz,zb)})}}wall(px,zz,X1i,zz)}wall(X1i,-2.6,X1i,2.6);
-  for(let x=4;x<X1i;x+=5)box(G,x,H-.06,0,1.6,.05,.5,C('#ffffff'));
-  s.add(new T.Mesh(G.build(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));s.add(me.g);ins.scene=s;ins.segs=segI;ins.cells=cells;ins.n=n;ins.len=X1i;me.x=fromDoor?1.6:9.5;me.z=fromDoor?0:5;me.y=0;me.vy=0;me.v=0;me.yaw=camYaw=fromDoor?Math.PI/2:0;ins.room=null}
 function insCollide(){for(let n=0;n<3;n++)for(const a of ins.segs){const[d,ex,ez]=segDist(me.x,me.z,a);if(d<.45&&d>1e-6){me.x+=ex/d*(.45-d);me.z+=ez/d*(.45-d)}}}
-function elevator(){mode='card';release();sheet(`<h2>Elevator</h2><p>${esc(ins.b.name)}${ins.want?'. Your room is '+esc(ins.want)+'.':''}</p>`,[...ins.list.map(f=>[`Floor ${f}`+(ins.f[f]?`, ${ins.f[f].length} room${ins.f[f].length>1?'s':''}`:''),()=>{dispose();buildFloor(f,false);mode='play'}]),['Stay here',()=>mode='play']])}
-function insTick(){if(ins&&ins.tick)return ins.tick();if(ins&&ins.gym)return gymIns();const atEl=Math.hypot(me.x-9.5,me.z-6.2)<1.9,atEx=ins.n===1&&Math.hypot(me.x-.5,me.z)<1.7;let act=null;if(atEl&&ins.list.length>1)act=['E  Elevator',elevator];else if(atEx)act=['E  Go outside',leave];const c=ins.cells.find(c=>me.x>c.x0&&me.x<c.x1&&me.z>c.z0&&me.z<c.z1);if(c&&ins.room!==c.r){ins.room=c.r;toast(c.r===ins.want?`This is it. ${ins.k} ${c.r}.`:`${ins.k} ${c.r}`,2.5);if(c.r===ins.want){chime([523,659,784]);ins.want=null}}else if(!c)ins.room=null;return act}
+function insTick(){
+  if(ins&&ins.tick)return ins.tick();
+  return null;
+}

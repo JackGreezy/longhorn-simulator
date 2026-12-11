@@ -53,8 +53,10 @@ function tick(dt){
       if(i.k==='scooter'){if(d<2.600&&st.ride<=0)nearSc=i}else if(d<1.9&&POW[i.k]){i.cd=POW[i.k][0];toast(POW[i.k][1](),2.4);chime([520,660,780])}}
     const eerGuide=$('beer-guide');
     if(eerGuide.hidden===Boolean(ins?.eer))eerGuide.hidden=!ins?.eer;
-    act=ins?insTick():null;if(!ins&&!st.leg)for(const f of[typeof capAct==='function'?capAct:0,typeof gymAct==='function'?gymAct:0,typeof dormAct==='function'?dormAct:0,typeof museumAct==='function'?museumAct:0,typeof smokeyAct==='function'?smokeyAct:0,typeof bandAct==='function'?bandAct:0])if(!act&&f)try{act=f()||null}catch{}if(!act&&!ins)act=spotAct();if(ins)nearSc=null;if(!act&&!ins&&!st.leg&&!st.guide)for(const k in targets){const b=targets[k].b;if(!b.door||Math.abs(b.cx-me.x)>170||Math.abs(b.cz-me.z)>170)continue;if((b.doors||[b.door]).some(d=>Math.abs(d[0]-me.x)<4.5&&Math.abs(d[1]-me.z)<4.5&&Math.hypot(d[0]-me.x,d[1]-me.z)<4&&Math.abs((d[2]??me.y)-me.y)<5)){act=['E  Go inside '+k,()=>enter(k)];break}}
-    if(!act&&!ins&&!st.leg){if(onField(me.x,me.z)){const t=TUN.find(t=>Math.hypot(t.x-me.x,t.z-me.z)<5);if(t)act=['E  Leave the field',()=>{const g=GATES.slice().sort((a,b)=>Math.hypot(a.x-t.x,a.z-t.z)-Math.hypot(b.x-t.x,b.z-t.z))[0];place({x:g.x,z:g.z},Math.atan2(g.x-FC[0],-(g.z-FC[1])));toast(g.n+'.',1.5)}]}else{const g=GATES.find(g=>Math.hypot(g.x-me.x,g.z-me.z)<6);if(g)act=['E  Go onto the field',()=>{const t=TUN.slice().sort((a,b)=>Math.hypot(a.x-g.x,a.z-g.z)-Math.hypot(b.x-g.x,b.z-g.z))[0];st.ride=0;me.sc.visible=false;place({x:t.x+t.nx*2,z:t.z+t.nz*2},Math.atan2(t.nx,-t.nz));toast('You are on the field at DKR. Press G for game day.',3.5);chime([392,523,659,784])}]}}
+    act=ins?insTick():null;
+    if(!ins&&!st.leg)act=stadiumEntryPrompt()||smokeyAct()||bandAct();
+    if(!act&&!ins)act=spotAct();
+    if(ins)nearSc=null;
     if(!act&&!ins&&rivalNear())act=['Q  Hook ’em',hookEm];
     $('prompt').hidden=!(act||nearSc);if(act)$('prompt').textContent=touch?act[0].slice(3):act[0];else if(nearSc)$('prompt').textContent=touch?'Take the scooter':'F  Take the scooter';
     if(ins){$('dist').textContent='Floor '+ins.n;$('bell').textContent=''}else if(st.leg){const d=polyDist(st.leg.t.b,me.x,me.z),left=st.leg.h-st.clock;if(d<2.2)arrive(false);else if(left<-10)arrive(true);

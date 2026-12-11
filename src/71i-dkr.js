@@ -811,14 +811,13 @@ function enter(opt){opt=opt||{};if(typeof T==='undefined'||!T.Scene)return false
  ins={k:'DKR',b:{name:'Darrell K Royal Texas Memorial Stadium'},f:{},list:[1],out:keep,want:null,n:1,len:120,segs:[],cells:[],hi:6,tick,scene:sc};
  st.ride=0;me.sc.visible=false;$('mini').hidden=true;
  if(opt.field)put(0,36,0,0);else{const g=gateSpot[gk]||gateSpot.W;put(g.x,g.z,g.yaw+PI,1)}
- drawBoard();toast(opt.field?'On the field at Darrell K Royal Texas Memorial Stadium. Walk to the wall and press E to pick a seat.':'Inside DKR. About 100,000 seats. Take a portal to your section, follow the ramps up, or press E at a portal for the full menu.',5);return true}
+ drawBoard();toast(opt.field?'On the field at Darrell K Royal Texas Memorial Stadium. Walk to the wall and press E to pick a seat.':'DKR preview. The layout is approximate. Follow the ramps up or use a seating portal.',5);return true}
 function dkrAct(){if(ins||st.fly||st.leg)return null;const g=nearGate();if(!g||hyp(g.x-me.x,g.z-me.z)>=6)return null;
- return['E  Enter DKR • '+g.n,()=>{mode='card';release();const k=g.key;sheet('<h2>Darrell K Royal Texas Memorial Stadium</h2><p>Inside: concourses, portals into every section, suites, the press box, the Hall of Fame, the locker room and the tunnel.</p>',[[hallGates.some(h=>h.key===k)?'Enter Hall of Fame':'Enter concourse',()=>{mode='play';if(!DKRI.enter({gate:k}))goFld(g)}],['Field',()=>{mode='play';if(!DKRI.enter({gate:k,field:true}))goFld(g)}],['Never mind',()=>{mode='play'}]])}]}
+ return['E  Enter DKR • '+g.n,()=>{mode='card';release();const k=g.key;sheet('<h2>Darrell K Royal Texas Memorial Stadium</h2><p>Explore the modeled concourses, ramps and seating. The indoor layout is approximate. <a href="https://texaslonghorns.com/sports/2026/9/2/DKRmap" target="_blank" rel="noopener noreferrer">Official stadium map</a>.</p>',[[hallGates.some(h=>h.key===k)?'Enter Hall of Fame':'Enter concourse',()=>{mode='play';if(!DKRI.enter({gate:k}))goFld(g)}],['Field',()=>{mode='play';if(!DKRI.enter({gate:k,field:true}))goFld(g)}],['Never mind',()=>{mode='play'}]])}]}
 const goFld=(g)=>{/* fallback: the old outdoor 'Go onto the field' */const t=TUN.slice().sort((a,b)=>Math.hypot(a.x-g.x,a.z-g.z)-Math.hypot(b.x-g.x,b.z-g.z))[0];st.ride=0;me.sc.visible=false;place({x:t.x+t.nx*2,z:t.z+t.nz*2},Math.atan2(t.nx,-t.nz));toast('You are on the field at DKR. Press G for game day.',3.5);chime([392,523,659,784])};
 return{enter,tick,dkrAct,fyOf,ceilAt,nextLv,ringOf,RP,get S(){return S},build:()=>S,ent:{LCY,SLY,GATES:gateSpot,LB,UB,SB,RMP,TUNX,AX,AZ,DC0,DC1,DU0,CEIL2,f0,f2},test:{put,seatAt,menu,ramps:DKR_RAMPS}}
 })();
 window.__dkr=DKRI;
 CUSTOM_IN.DKR=(room)=>{const ok=DKRI.enter({});return ok!==false};
-function dkrAct(){return DKRI.dkrAct()}
-{const _ga=gymAct;gymAct=function(){const r=_ga();if(r)return r;try{return dkrAct()}catch{return null}}}
+stadiumEntryPrompt=DKRI.dkrAct;
 }

@@ -361,7 +361,7 @@ let gt=0;function guideTick(){const g=st.guide,d=g.to.b?polyDist(g.to.b,me.x,me.
   $('bell').textContent=Math.max(1,Math.ceil(g.left/1.34/60))+' min';$('bell').classList.remove('late');$('dist').textContent=Math.round(Math.max(d,g.left)*3.281/10)*10+' ft left';
   if(d<3.2||(!g.to.b&&d<6)||Math.hypot(g.x-me.x,g.z-me.z)<3){mode='card';release();chime([523,659,784]);drawRoute(null);beam.visible=false;const next=g.next&&g.next.n!==g.to.n&&walkOf(g.to,g.next),dd=itemsOn(pdate),kk=Math.max(g.k+1,dd.findIndex((q,j)=>j>g.k&&spotOf(q)));st.guide=null;st.route=null;st.wander=true;
     $('bell').textContent='';$('dist').textContent='Arrived';
-    sheet(`<h2>You made it</h2><p>${esc(g.it.name)} meets at ${g.to.b?esc(meetingPlace(g.it)):'your pin'}. In real life this walk takes about ${Math.ceil(g.w.min)} minutes.</p>`,[...(g.to.b&&g.it.room&&ROOMS[g.to.key]?.includes(g.it.room)?[['Go inside to '+g.it.room,()=>{mode='play';hud();enter(g.to.key,g.it.room)}]]:[]),...(next?[['Walk to the next stop',()=>startGuide(kk)]]:[]),['Back to my week',()=>{toTitle();openPlan('routes')}],['Look around',()=>{mode='play';hud()}]])}}
+    sheet(`<h2>You made it</h2><p>${esc(g.it.name)} meets at ${g.to.b?esc(meetingPlace(g.it)):'your pin'}. In real life this walk takes about ${Math.ceil(g.w.min)} minutes.</p>`,[...(next?[['Walk to the next stop',()=>startGuide(kk)]]:[]),['Back to my week',()=>{toTitle();openPlan('routes')}],['Look around',()=>{mode='play';hud()}]])}}
 function switchPlanTab(tab){
   editingProfessor='';
   pend=pendingImport=null;

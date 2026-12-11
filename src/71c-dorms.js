@@ -227,9 +227,8 @@ enterDorm=key=>{const dr=DORMS[key],b=dr?dr.b:(targets[key]&&targets[key].b);if(
  ins={k:b.name,b,f:{},list:[1],out:keep,want:null,n:1,segs:[],cells:[],hi:sp.H,scene:null,len:60,dorm:{sp,seed:hash(b.name),X:null,lvl:1,came:false}};ins.dtick=()=>{const now=performance.now()/1000,d=ins.dorm,dt=Math.min(.1,d.t?now-d.t:.016);d.t=now;return dormTick(dt)};
  st.ride=0;me.sc.visible=false;$('mini').hidden=true;goLevel(1,false);toast(sp.lab+'. Walk in. The layout is made up; the names are real.',5)};
 dormAct=()=>{if(ins)return null;let best=null,bd=4.6;for(const k in DORMS){const d=DORMS[k],q=Math.hypot(d.x+d.nx*1.2-me.x,d.z+d.nz*1.2-me.z);if(q<bd&&Math.abs(me.y-d.y)<4){bd=q;best=k}}if(!best)return null;return['E  Go inside '+DORMS[best].lab+' Hall',()=>enterDorm(best)]};
-/* hooks that need no edits elsewhere: wrap insTick, dispose and spotAct (all are function declarations, so they can be rebound) */
+/* hooks that need no edits elsewhere: wrap insTick and dispose (all are function declarations, so they can be rebound) */
 try{const oi=insTick;insTick=function(){return ins&&ins.dtick?ins.dtick():oi()};
  const od=dispose;dispose=function(){const d=ins&&ins.dorm;if(d&&d.X){for(const t of d.X.tex)try{t.dispose()}catch{}for(const m of d.X.mats)try{m.dispose()}catch{}for(const b of d.X.bubs)try{b.tx.dispose();b.s.material.dispose()}catch{}}od()};
 }catch(e){console.warn('71c hooks',e)}
-try{const os=spotAct;spotAct=function(){return dormAct()||os()}}catch(e){console.warn('71c spotAct',e)}
 }
