@@ -55,6 +55,13 @@ function tick(dt){
     if(eerGuide.hidden===Boolean(ins?.eer))eerGuide.hidden=!ins?.eer;
     act=ins?insTick():null;
     if(!ins&&!st.leg)act=stadiumEntryPrompt()||smokeyAct()||bandAct();
+    if(!act&&!ins&&!st.leg&&!st.guide&&!st.fly&&canEnterBuilding('PCL')){
+      const door=targets.PCL?.b.door;
+      if(door&&Math.hypot(door[0]-me.x,door[1]-me.z)<4&&
+        Math.abs((door[2]??Y(door[0],door[1]))-me.y)<3){
+        act=['E  Enter PCL Level 2',()=>enter('PCL')];
+      }
+    }
     if(!act&&!ins)act=spotAct();
     if(ins)nearSc=null;
     if(!act&&!ins&&rivalNear())act=['Q  Hook ’em',hookEm];

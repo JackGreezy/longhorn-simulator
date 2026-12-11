@@ -111,8 +111,9 @@ function drawRooms(){
   const canEnter=canEnterBuilding(rq.k);
   const floorPlan=Object.hasOwn(publicFloorPlans,b.code)?publicFloorPlans[b.code]:null;
   let h='<div class="go"><button class="btn hot" id="r-walk">Walk there</button><button class="btn" id="r-tele">Teleport outside</button>'+
-    (canEnter?'<button class="btn" id="r-in">Explore stadium preview</button>':'')+'</div>';
-  if(floorPlan)h+='<p>'+sourceLink(floorPlan,b.code==='DKR'?'Official stadium maps':'Official floor plans')+'</p>';
+    (canEnter?'<button class="btn" id="r-in">'+entryLabels[rq.k]+'</button>':'')+'</div>';
+  if(floorPlan)h+='<p>'+sourceLink(floorPlan,b.code==='DKR'?'Official stadium maps':b.code==='MAI'?'Official Life Science Library guide':'Official floor plans')+'</p>';
+  if(b.code==='MAI')h+='<p>'+sourceLink('https://news.utexas.edu/2026/11/10/video-touring-the-tower-the-library/','UT’s tour of the reading rooms')+'</p>';
   if(!RDATA||RDATA.fail)h+='<p class="warn">Room data could not be loaded.</p>';
   const covered=dateCovered(RDATA,rq.date);
   if(!rq.item){
@@ -168,7 +169,7 @@ function drawRooms(){
   };
   on('r-walk',()=>{if(st.leg){toast('Finish your class walk first, or teleport.',2.4);return}const k=rq.k;start();walkTo(k)});
   on('r-tele',()=>{const n=targets[rq.k].n;start();mode='play';teleport(n.x,n.z);if(st.wander)hud()});
-  on('r-in',()=>{const k=rq.k;if(!canEnterBuilding(k))return;start();mode='play';enter(k);if(st.wander)hud()});
+  on('r-in',()=>{const k=rq.k;if(!canEnterBuilding(k))return;start();mode='play';const n=targets[k].n,b=targets[k].b;arrive(n.x,n.z,b);if(st.wander)hud()});
 }
 function walkTo(k){const to=place0(k),w=walkOf({n:near(me.x,me.z)},to)||{min:2,d:80,up:0,p:[]};st.leg=null;st.wander=true;st.guide={it:{name:to.b.name,room:'',start:'10:00'},to,k:0,n:1,x:to.n.x,z:to.n.z,w};st.rate=w.min/Math.max(20,w.d/7.5);reroute();mode='play';hud();toast(`To ${to.b.name}. About ${Math.ceil(w.min)} min at a normal walk.`,3.5)}
 const inPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};

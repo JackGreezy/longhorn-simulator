@@ -143,7 +143,8 @@ function walkPin(){if(!MP)return;if(st.leg){toast('Finish your class walk first,
 function pinCard(){const c=$('pincard'),big=$('big');if(!c)return;if(!MP){c.hidden=true;big.classList.remove('haspin');return}c.hidden=false;big.classList.add('haspin');
  const s=pinStats(),k=MP.key,rooms=k&&targets[k]&&targets[k].b.code&&(ROOMS[k]||(RDATA&&RDATA.b&&RDATA.b[k]));
  const b=(t,f,hot)=>{const e=el('button','btn sm'+(hot?' hot':''),t);e.type='button';e.onclick=f;return e},row=el('div','go');
- row.append(b(typeof wayIn==='function'&&!st.leg&&wayIn(k&&targets[k]?targets[k].b:bldAt(MP.rx??MP.x,MP.rz??MP.z))?'Explore stadium preview':'Teleport',()=>{const p=MP;clearPin();arrive(p.rx??p.x,p.rz??p.z,p.key&&targets[p.key]?targets[p.key].b:null)},true),b('Walk there',walkPin));if(rooms)row.append(b('Rooms',()=>{const q=k;openRooms(q)}));row.append(b('Clear pin',clearPin));
+ const pinnedBuilding=k&&targets[k]?targets[k].b:bldAt(MP.rx??MP.x,MP.rz??MP.z);
+ row.append(b(typeof wayIn==='function'&&!st.leg&&wayIn(pinnedBuilding)?entryLabels[pinnedBuilding.code]:'Teleport',()=>{const p=MP;clearPin();arrive(p.rx??p.x,p.rz??p.z,p.key&&targets[p.key]?targets[p.key].b:null)},true),b('Walk there',walkPin));if(rooms)row.append(b('Rooms',()=>{const q=k;openRooms(q)}));row.append(b('Clear pin',clearPin));
  c.replaceChildren(el('b','pn',MP.name),...(MP.sub?[el('span','',MP.sub)]:[]),el('span','',`${fmtD(s.lin)} straight line · ${s.w===null?'no walking route found':fmtD(s.w)+' on foot, about '+s.min+' min'}`),row)}
 function pinTick(dt){if(!MP){return}const d=Math.hypot(MP.x-me.x,MP.z-me.z);
  if(mode==='play'&&!ins&&d<5){const nm=MP.name;clearPin();if(!st.guide)toast('You reached '+nm+'.',2);return}

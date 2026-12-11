@@ -355,7 +355,12 @@ for(const k in targets){const{b,n}=targets[k];if(b.code==='DKR'||!b.code)continu
    const x=e.px+e.n[0]*1.2,z=e.pz+e.n[1]*1.2;
    b.door=[x,z,Y(x,z)];continue;
   }}
-  const L=DOORS[b.code];
+  // PCL's two plaza doors are mapped above grade. Its lower-level
+  // entrance must not lead to the Level 2 model.
+  const mapped=DOORS[b.code];
+  const L=b.code==='PCL'&&mapped
+    ?[...mapped.filter(d=>d[4]==='main'&&d[5]>0),...mapped.filter(d=>d[4]!=='main'||d[5]<=0)]
+    :mapped;
   if(L&&L.length){const m=L.filter(d=>d[4]==='main'||d[4]==='accessible'),pick=(m.length?[...m,...L.filter(d=>d[4]==='yes'&&!m.includes(d))]:L.filter(d=>d[4]!=='service').length?L.filter(d=>d[4]!=='service'):L).slice(0,5),at=(d,y)=>[d[0]+d[2]*1.2,d[1]+d[3]*1.2,y];
     b.doors=L.map(d=>at(d,Y(d[0]+d[2]*1.2,d[1]+d[3]*1.2)));
     if(b.code!=='EER')pick.forEach((d,i)=>{const y=doorAt(d[0],d[1],d[2],d[3],d[4]==='main'?4.6:3.4,d[4]==='main');if(d===L[0])b.door=at(d,y)});

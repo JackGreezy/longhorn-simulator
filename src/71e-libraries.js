@@ -13,10 +13,7 @@
  const SHIRT=['#bf5700','#2d6a4f','#2d4a73','#8a3d2e','#6a4c93','#c9a24a','#f4f1ea','#3a3a44'];
  const vs=()=>({sh:pick(SHIRT),pt:pick(['#2d3f5e','#4b4b4f','#6b5a3e','#2f3340']),hat:pick([null,null,'cap','visor'])});
  const STAFF=(sh='#1b2a4a')=>({sh,pt:'#2f3340',hair:'#3a2a1e'});
- const BOOKS=['The Complete Guide to Finishing Things Later','Introductory Statistics (Seventh Edition, Slightly Used)','A Brief History of Brief Histories','Organic Chemistry, With Feelings','Texas Wildflowers of the Hill Country','Calculus for the Moderately Concerned','The Art of the Group Project','How to Cite Everything','Cartography for People Who Are Lost','Principles of Economics and Lunch','Shakespeare, Abridged by a Sophomore','Thermodynamics: A Warm Welcome'];
- const LC=()=>pick(['PS','QA','HF','TX','QH','PR','HD','QC','TL','NA'])+(100+Math.floor(Math.random()*880))+' .'+pick(['A','B','C','D','H','M','R','S'])+(10+Math.floor(Math.random()*89));
  const tally=()=>(ins.tal=ins.tal||{b:0,p:0,c:0,f:0});
- const findBook=tag=>{const t=tally();t.b++;toast(`Stack ${tag}. Call number ${LC()}: "${pick(BOOKS)}". ${t.b>=5?'Five books found. A librarian nods at you.':'It was on the shelf this time.'}`,5);chime([523,659])};
  const printPage=()=>{const t=tally();t.p++;toast(`Printing page ${t.p}. It is your own handwriting, scanned. Student printing is billed to your account, so enjoy a free pretend one.`,5)};
  const coffee=(v,d)=>{const t=tally();t.c++;toast(`${v}: ${pick(d)}. Warm hands, cold drink, ${t.c>2?'a very busy afternoon.':'a good afternoon.'}`,4.5);if(typeof st.cool==='number')st.cool=Math.min(100,st.cool+12);chime([440,587])};
  const bowl=()=>{const t=tally();t.f++;const a=Math.floor(Math.random()*11);if(a===10){toast('STRIKE. All ten pins. The Underground cheers. Several people look up from their pool game.',5);chime([523,659,784,1047]);return}const b=Math.floor(Math.random()*(11-a)),s=a+b;toast(`Frame ${t.f}: ${a} then ${b}. ${s===10?'A spare! ':''}${s<4?'The gutters send their regards.':'Not bad for rental shoes.'}`,5);chime([392,494])};
@@ -127,42 +124,82 @@
    if(n===1&&!o.openNorth)0;if(n===1)c.staff(0,rz-1,S.pool)}});
   return S};
 
- /* ================= PCL ================= */
- {const S={code:'PCL',name:'Perry-Castañeda Library',hx:34,hz:22,entry:'2',pool:'lib',hello:'The main entrance is on the second floor. Stacks, study rooms and quiet floors are above.',lv:[],
-   facts:['PCL is UT’s largest library. The entrance level is the second floor.','The Map Room on the first floor holds more than 250,000 maps.','Prufrock’s coffee shop is on the entrance level. Grab-and-go pastries, serious coffee.','Stacks on floors 3 to 6 run from A to S. Floor 5 has the Collaborative Commons.','The University Writing Center is on the entrance level. Free feedback at any stage of a paper.','Student printing is on the entrance level, near the research help desk.'],
-   rf:r=>'2'};
-  const core=c=>{c.core(25,13,34,22,'w')},groups='ABCDEFGHIJKLMNOPQRS';
-  const stacks=(c,n,extra)=>{c.shell({door:false});c.lights(-34,-22,34,22,6,5);core(c);
-   for(let k=0;k<19;k++){const row=k<10?0:1,col=row?k-10:k,gx=row?-24+col*6:-27+col*6,z0=row?-1.5:-13,z1=z0+8,tag=n+groups[k];for(const dx of[-1.9,0,1.9])c.stack(gx+dx,(z0+z1)/2,8,'z');c.plate(tag,gx,2.9,row?z1+.3:z0-.3,0,row?1:-1,1.2,'#15233f','#fff');c.zone(gx-3,z0,gx+3,z1,'E  Look for a book in '+tag,()=>findBook(tag))}
-   for(let k=0;k<7;k++)c.room(-34+k*9.7,-22,-34+(k+1)*9.7,-15.6,'s',{title:'STUDY ROOM',kind:'study',pw:1.5,msg:'A study room. Book it online, and then forget to show up.'});
-   c.tbl(-8,17,6,1.2);c.seat(-8,17,6,1.2,0,3);c.tbl(8,17,6,1.2);c.seat(8,17,6,1.2,0,3);for(const x of[-25,-18,16,22])c.lamp(x,.77,17);
-   c.plate('PERRY-CASTAÑEDA LIBRARY  FLOOR '+n,0,3.8,21.8,0,-1,4.6,'#bf5700','#fff');extra?.(c);
-   c.crowd(5,-30,3,20,20,'lib');c.staff(0,12,'lib');c.npc(vs(),'lib',{fixed:[-20,18]})};
-  const quiet=c=>{c.plate('QUIET FLOOR',0,3.3,8,0,1,2.4,'#8a1f24','#fff');c.plate('WHISPERS ONLY',-30,2.5,8,0,1,1.8,'#8a1f24','#fff')};
-  S.lv.push({id:'1',name:'First floor: Map Room and Welcome Center',H:4.3,n:1,f:c=>{c.shell();c.lights(-34,-22,34,22,6,5);core(c);
-    for(let a=0;a<4;a++)for(let b=0;b<8;b++)c.i(-26+b*4.8,0,-12+a*3.6,3.2,1.05,.9,a%2?'#8c9096':'#7c8186',0);
-    for(let a=0;a<4;a++)for(let b=0;b<8;b++)for(let d=0;d<3;d++)c.i(-26+b*4.8+(d-1)*1,.7,-12+a*3.6+.48,.8,.04,.02,'#dcd6c4');
-    c.plate('PCL MAP COLLECTION',-14,3,-21.8,0,1,3.8);c.plate('MORE THAN 250,000 MAPS',-14,2.35,-21.8,0,1,3,'#f4f1ea','#15233f');
-    c.tbl(-8,10,6,1.6);c.seat(-8,10,6,1.6,0,3);c.i(14,1.3,-21.7,5.4,2.4,.06,'#c9b48f');c.plate('TEXAS AND THE WORLD',14,3,-21.6,0,1,3.2);
-    c.room(8,12,22,22,'n',{title:'ADMISSIONS WELCOME CENTER',kind:'lounge',pw:3.8,msg:'Where visitors start. Please do not give them the real shortcuts.'});
-    c.zone(-26,-13,10,-2,'E  Slide open a map drawer',()=>toast(`Drawer ${LC()}: a ${pick(['1927 county map','trail map of the Hill Country','chart of the Gulf coast','street plan of Austin, 1950s'])}. It is flat, large and very well kept.`,5));
-    c.crowd(3,-30,3,20,20,'lib');c.staff(-8,2,'lib')}});
-  S.lv.push({id:'2',name:'Second floor: entrance level',H:4.3,n:2,f:c=>{c.shell({door:true});c.lights(-34,-22,34,22,6,5);core(c);
-    c.i(0,0,9,12,1.05,1,'#7c6149');c.plate('RESEARCH HELP AND CHECKOUT',0,2.6,9.5,0,1,3.8);c.staff(-3,7.4,'lib');c.staff(3,7.4,'lib',STAFF('#bf5700'));
-    for(let k=0;k<5;k++){c.i(10+k*2.6,0,13,1.1,1.1,.8,'#d4d4d0');c.i(10+k*2.6,1.1,13,1.0,.12,.7,'#9aa0a6')}c.plate('QUICK PRINT',14,2.4,12.4,0,1,2.2);c.zone(8,11,25,15,'E  Print a page',printPage);
-    c.i(14,0,20.4,7,1.05,1,'#5a3a24');for(let k=0;k<3;k++){c.o(12+k*2,1.05,20.4,.25,.35,.25,'#e8e2d2')}c.plate('PRUFROCK’S',14,2.7,20.9,0,-1,3,'#3a2a1e','#f2d27a');c.act(14,18.6,2.8,'E  Get a coffee at Prufrock’s',()=>coffee('Prufrock’s',['an iced latte','a cortado','a drip coffee, black','a pastry and a cold brew']));
-    for(let a=0;a<4;a++)for(let b=0;b<6;b++){const X=-31+b*2.3,Z=2+a*2.6;c.i(X,.72,Z,1.1,.04,.7,'#c9b48f');c.pc(X,Z-.1,PI/2);c.chair(X,Z+.65,-PI/2)}c.plate('COMPUTER LAB',-24,3.2,1,0,1,2.8);c.cell(-32,1,-16,13,'Computer lab','Rows of screens. Some of them are even used for work.');
-    c.room(-34,-22,-24,-14,'s',{title:'LEBERMANN MEDIA LAB',kind:'lab',pw:3.4,msg:'Cameras, editing bays and big monitors.'});c.room(-24,-22,-14,-14,'s',{title:'LEARNING LAB',kind:'study',pw:2.2,msg:'A learning lab. Whiteboards and quiet bravery.'});
-    c.room(-13,-22,-1,-9,'s',{title:'UNIVERSITY WRITING CENTER',kind:'study',pw:3.6,msg:'Free feedback on papers at any stage.'});c.room(1,-22,13,-9,'s',{title:'UFCU ROOM AND POETRY CENTER',kind:'lounge',pw:3.6,msg:'The UT Poetry Center shares this room. Please clap with your fingers.'});
-    c.room(15,-22,25,-14,'s',{title:'SCHOLARS COMMONS',kind:'study',pw:2.6,msg:'Silent study space, a Data Lab, and the Graduate Landing Spot.'});c.room(25,-22,34,-14,'s',{title:'DATA LAB',kind:'lab',pw:1.8,msg:'Statistics software and more monitors than hope.'});
-    c.crowd(7,-30,-10,20,12,'lib');c.plate('QUIET STUDY ABOVE',24,3.5,-8,0,1,3.2,'#8a1f24','#fff')}});
-  for(const n of[3,4,5,6])S.lv.push({id:String(n),name:`Floor ${n}${n===3?': periodicals and stacks':n===4?': stacks and U.S. Documents':n===5?': Collaborative Commons and stacks':': stacks, youth collection and textbooks'}`,H:4.3,n,f:c=>{stacks(c,n,cc=>{
-    if(n>3)quiet(cc);
-    if(n===3){for(let k=0;k<6;k++){cc.i(-20+k*3.2,0,12.5,2.6,1.7,.5,'#6a4630');for(let y=0;y<4;y++)cc.i(-20+k*3.2,.3+y*.4,12.8,2.2,.32,.05,BK[(k+y*3)%BK.length])}cc.plate('CURRENT JOURNALS AND PERIODICALS',-14,3.4,12,0,1,5,'#15233f','#fff');cc.plate('OVERSIZE BOOKS 3A  3B',-27,3.3,-14,0,1,3,'#15233f','#fff')}
-    if(n===4)cc.plate('U.S. DOCUMENTS COLLECTION',-14,3.5,-14.4,0,1,5,'#15233f','#fff');
-    if(n===5){for(let k=0;k<5;k++){const X=-30+k*4.2,Z=18.5;cc.tbl(X,Z,2.4,1.1,0,'#e8e0cc');cc.seat(X,Z,2.4,1.1,0,2,['#bf5700','#2d6a4f','#2d4a73','#c9a24a','#6a4c93'][k]);cc.i(X,2,Z-1.6,2.2,1.2,.04,'#f9fbfa')}cc.plate('COLLABORATIVE COMMONS',-23,3.5,13,0,1,4.6,'#bf5700','#fff');cc.zone(-34,14,-10,21,'E  Sketch on a whiteboard',()=>toast(pick(['You drew a flowchart. It has a loop. The loop is you.','You wrote the word EUREKA and then erased it quickly.','You drew a bar chart of your sleep. It is mostly bars.']),4.5))}
-    if(n===6){for(let k=0;k<5;k++){cc.i(-30+k*2.6,0,-20.8,2,1.2,.5,BK[k*2%10]);cc.i(-30+k*2.6,.7,-20.8,1.8,.3,.5,BK[(k*2+1)%10])}cc.plate('YOUTH COLLECTION',-26,3,-21.8,0,1,3,'#2d6a4f','#fff');cc.plate('TEXTBOOKS AND CURRICULUM GUIDES',-6,3,-21.8,0,1,5,'#15233f','#fff');cc.plate('6AA  U.S. DOCUMENTS',-30,3.4,-3.4,0,1,3,'#15233f','#fff');cc.plate('6BB  SERIAL SET',26,3.4,-3.4,0,1,3,'#15233f','#fff')}})}});
-  CUSTOM_IN.PCL=room=>enterS(S,room)}
+ /* PCL Level 2 public circulation traced from UT Libraries' published plan.
+    Coordinates use the plan's image axes. Furniture and vertical dimensions
+    are representative because the public map does not specify them. */
+ {
+  const S={code:'PCL',name:'Perry-Castañeda Library',hx:37,hz:30,entry:'2',pool:'lib',
+    hello:'You entered on level 2. Explore the public floor and use the official maps for levels 1 and 3–6.',
+    facts:['The plaza entrance is on level 2.','The Map Room and Admissions Welcome Center are on level 1.',
+      'The book stacks are on levels 3 through 6.'],lv:[]};
+  const scale=.064,point=([x,z])=>[(x-600)*scale,(z-505)*scale];
+  const boundary=[[100,130],[179,219],[194,204],[285,106],[678,106],[951,402],
+    [853,497],[1133,807],[610,807],[560,857],[481,857],[481,934],[426,982],
+    [100,656]];
+  const partitions=[
+    [[100,649],[160,700],[208,654],[230,680],[257,651],[257,582],[433,582],[433,724],[480,724],[480,800],[457,825],[481,857]],
+    [[100,220],[183,269],[251,269],[251,329]],
+    [[251,352],[251,489]],[[251,511],[251,582]],
+    [[279,341],[279,269],[423,269],[423,304],[506,304],[506,369]],
+    [[506,395],[506,444],[279,444],[279,370]],[[279,354],[423,354]],
+    [[279,462],[481,462],[481,490]],[[481,540],[481,572],[279,572],[279,462]],
+    [[506,345],[540,345]],[[562,345],[701,345],[701,422]],
+    [[701,283],[701,168],[742,168]],[[701,310],[701,346]],
+    [[701,452],[775,452],[775,480]],[[775,507],[775,544],[701,544],[701,452]],
+    [[775,496],[820,496]],[[701,544],[701,572],[609,572]],
+    [[578,572],[552,572],[552,674]],[[552,698],[552,799],[582,799]],
+    [[672,627],[766,627],[766,618],[854,618],[854,747],[672,747],[672,674]],
+    [[854,511],[814,547],[974,709],[1012,670]],
+    [[1008,792],[1008,856],[1046,856],[1046,807]],
+    [[385,912],[410,887]],[[433,867],[479,867]],
+  ];
+  const landmarks=[
+    [510,833,'Main entry'],[466,684,'Research help and checkout'],[633,452,'Printers and scanners'],
+    [549,221,'UFCU Room'],[628,312,'Poetry Center'],[789,407,'Silent study'],
+    [474,410,'Lebermann Media Lab'],[616,680,'Scholars Lab'],[738,695,'Data Lab'],
+    [439,919,'Prufrock’s Coffee'],[457,511,'Main stairs and elevators'],
+  ];
+  S.lv.push({id:'2',name:'Level 2: plaza entrance',H:4.3,n:2,f:c=>{
+    const positions=boundary.map(point);
+    const triangles=T.ShapeUtils.triangulateShape(positions.map(([x,z])=>new T.Vector2(x,z)),[]);
+    for(const tri of triangles){
+      const floor=tri.map(i=>[positions[i][0],0,positions[i][1]]);
+      const [a,b,d]=floor;
+      if((b[2]-a[2])*(d[0]-a[0])-(b[0]-a[0])*(d[2]-a[2])<0)floor.reverse();
+      c.G.tri(...floor,UP,C('#c6bfb2'));
+      const ceiling=floor.map(([x,,z])=>[x,c.H,z]).reverse();
+      c.G.tri(...ceiling,[0,-1,0],C('#f0eee7'));
+    }
+    const walls=path=>path.slice(1).forEach((p,i)=>c.wall(...point(path[i]),...point(p)));
+    walls([...boundary,boundary[0]]);
+    for(const partition of partitions)walls(partition);
+    for(const [px,pz,name] of landmarks){
+      const [x,z]=point([px,pz]);
+      c.plate(name,x,2.65,z,0,1,Math.min(4.1,Math.max(2,name.length*.14)));
+    }
+    const [deskX,deskZ]=point([468,642]);
+    c.i(deskX,0,deskZ,1.05,1.04,5.3,'#8f6e53');
+    const [printX,printZ]=point([628,476]);
+    c.i(printX,0,printZ,2.3,1.02,.75,'#9ba3a8');
+    c.act(printX,printZ+1,1.5,'E  Print a page',printPage);
+    const [coffeeX,coffeeZ]=point([429,923]);
+    c.i(coffeeX,0,coffeeZ,2.6,1.05,.8,'#624737');
+    c.act(coffeeX+.8,coffeeZ-1.3,1.45,'E  Order coffee at Prufrock’s',
+      ()=>coffee('Prufrock’s',['an iced latte','a cold brew','a drip coffee']));
+    const exit=point([515,837]),core=point([497,518]);
+    c.L.door=[...point([516,802]),0];
+    c.act(...exit,2.35,'E  Exit to the plaza',leave);
+    c.act(...core,2.15,'E  Floor maps',()=>{
+      mode='card';release();
+      sheet('<h2>PCL floor maps</h2><p>'+sourceLink(publicFloorPlans.PCL,'View all six official floor plans')+'</p>',[['Back to Level 2',()=>{mode='play'}]]);
+    });
+    for(const [px,pz] of [[515,766],[575,742],[615,635],[627,478],[618,376],[787,388],[565,218],[348,493],[180,502],[453,909]]){
+      const [x,z]=point([px,pz]);
+      c.i(x,c.H-.06,z,1.4,.05,.55,'#fffbe8');
+    }
+   }});
+  CUSTOM_IN.PCL=()=>enterS(S);
+ }
 
  /* ================= Texas Union ================= */
  {const S={code:'UNB',name:'Texas Union',hx:30,hz:24,entry:'2',pool:'union',hello:'Five levels: the Underground below, food and the Cactus Cafe at ground level, the ballroom above.',lv:[],
