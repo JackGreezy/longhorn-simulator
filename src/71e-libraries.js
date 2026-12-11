@@ -129,7 +129,7 @@
     are representative because the public map does not specify them. */
  {
   const S={code:'PCL',name:'Perry-Castañeda Library',hx:37,hz:30,entry:'2',pool:'lib',
-    hello:'You entered on level 2. Explore the public floor and use the official maps for levels 1 and 3–6.',
+    hello:'You entered on Level 2. Use the main elevator to explore all six public floor layouts.',
     facts:['The plaza entrance is on level 2.','The Map Room and Admissions Welcome Center are on level 1.',
       'The book stacks are on levels 3 through 6.'],lv:[]};
   const scale=.064,point=([x,z])=>[(x-600)*scale,(z-505)*scale];
@@ -159,8 +159,8 @@
     [474,410,'Lebermann Media Lab'],[616,680,'Scholars Lab'],[738,695,'Data Lab'],
     [439,919,'Prufrock’s Coffee'],[457,511,'Main stairs and elevators'],
   ];
-  S.lv.push({id:'2',name:'Level 2: plaza entrance',H:4.3,n:2,f:c=>{
-    const positions=boundary.map(point);
+  const drawLayout=(c,outline,walls,project)=>{
+    const positions=outline.map(project);
     const triangles=T.ShapeUtils.triangulateShape(positions.map(([x,z])=>new T.Vector2(x,z)),[]);
     for(const tri of triangles){
       const floor=tri.map(i=>[positions[i][0],0,positions[i][1]]);
@@ -170,9 +170,41 @@
       const ceiling=floor.map(([x,,z])=>[x,c.H,z]).reverse();
       c.G.tri(...ceiling,[0,-1,0],C('#f0eee7'));
     }
-    const walls=path=>path.slice(1).forEach((p,i)=>c.wall(...point(path[i]),...point(p)));
-    walls([...boundary,boundary[0]]);
-    for(const partition of partitions)walls(partition);
+    const drawWalls=path=>path.slice(1).forEach((p,i)=>c.wall(...project(path[i]),...project(p)));
+    drawWalls([...outline,outline[0]]);
+    for(const partition of walls)drawWalls(partition);
+  };
+  const elevator=()=>{
+    mode='card';release();
+    const buttons=S.lv.filter(level=>level.id!==ins.id).map(level=>[level.name,()=>{
+      go(level.id,'core');mode='play';
+    }]);
+    buttons.push(['Stay on this floor',()=>{mode='play'}]);
+    sheet('<h2>PCL elevator</h2><p>'+sourceLink(publicFloorPlans.PCL,'Official maps for all six floors')+'</p>',buttons);
+  };
+  for(const [id,plan] of Object.entries(PCL_PUBLIC_FLOORS)){
+    const project=([x,z])=>[(x-285)*.1333,(z-245)*.1333];
+    S.lv.push({id,name:'Level '+id+': '+plan.name,H:4.3,n:Number(id),f:c=>{
+      drawLayout(c,plan.outline,plan.walls,project);
+      const [x,z]=project(plan.core);
+      c.L.core=[x,z,Math.PI/2];
+      c.act(x,z,2,'E  Take the elevator',elevator);
+      c.plate('ELEVATOR',x-1.3,2.6,z+1,1,0,2.1);
+      for(const [px,pz,label] of plan.points){
+        const [lx,lz]=project([px,pz]);
+        c.plate(label,lx,2.6,lz,0,1,Math.min(3.8,label.length*.16));
+      }
+      for(const [px,pz,length,angle,label] of plan.stacks||[]){
+        const [sx,sz]=project([px,pz]);
+        for(const offset of[-1.25,1.25]){
+          c.i(sx-Math.sin(angle)*offset,0,sz+Math.cos(angle)*offset,length*.1333,1.85,.58,'#6f6254',angle);
+        }
+        c.plate(label,sx,2.25,sz,0,1,1.05);
+      }
+    }});
+  }
+  S.lv.push({id:'2',name:'Level 2: plaza entrance',H:4.3,n:2,f:c=>{
+    drawLayout(c,boundary,partitions,point);
     for(const [px,pz,name] of landmarks){
       const [x,z]=point([px,pz]);
       c.plate(name,x,2.65,z,0,1,Math.min(4.1,Math.max(2,name.length*.14)));
@@ -189,15 +221,14 @@
     const exit=point([515,837]),core=point([497,518]);
     c.L.door=[...point([516,802]),0];
     c.act(...exit,2.35,'E  Exit to the plaza',leave);
-    c.act(...core,2.15,'E  Floor maps',()=>{
-      mode='card';release();
-      sheet('<h2>PCL floor maps</h2><p>'+sourceLink(publicFloorPlans.PCL,'View all six official floor plans')+'</p>',[['Back to Level 2',()=>{mode='play'}]]);
-    });
+    c.L.core=[...core,Math.PI/2];
+    c.act(...core,2.15,'E  Take the elevator',elevator);
     for(const [px,pz] of [[515,766],[575,742],[615,635],[627,478],[618,376],[787,388],[565,218],[348,493],[180,502],[453,909]]){
       const [x,z]=point([px,pz]);
       c.i(x,c.H-.06,z,1.4,.05,.55,'#fffbe8');
     }
    }});
+  S.lv.sort((a,b)=>a.n-b.n);
   CUSTOM_IN.PCL=()=>enterS(S);
  }
 
